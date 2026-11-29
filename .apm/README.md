@@ -1,24 +1,12 @@
 # Agent Army skills catalog
 
-Agent Army 0.9.1 installs 21 skills: five engineering workflows and sixteen product skills (fifteen
+Agent Army 0.10.0 installs 19 skills: three engineering workflows and sixteen product skills (fifteen
 advisors plus the `/product` navigator). Every skill is optional and callable on its own. Nothing runs
 another skill for you: `/product` recommends a step, you run it.
 
 Call a skill as a slash command (`/product`) where your tool offers installed skills that way (Claude
 Code does); otherwise ask the agent to follow the skill's `SKILL.md` in your tool's skill folder
 (`.agents/skills/<name>/` or, for Claude, `.claude/skills/<name>/`).
-
-## Package-local teams in monorepos
-
-Engineering workflows can use an existing Army such as `plugins/vento/.agent-army/`.
-The read-only `bootstrap/army.py` resolver selects the nearest profile on the task directory's path
-to the Git root, never a sibling/descendant team. To select it from the monorepo root, pass
-`locate --cwd <git-root> --army-root plugins/vento`; pass the same selection to `role <name>`.
-Git root and Army root are reported separately. Root/nested instructions and repository quality
-controls still apply; writes stay in the approved package scope. Legacy `.agent.md` contracts are
-readable without migration; unavailable metadata requires confirming policy rather than ignoring it.
-This does not add nested installation: `bootstrap.py` still generates only Git-root profiles.
-See [the scope and path contract](skills/bootstrap/references/repository-context.md).
 
 ## Not sure where to start? Run `/product`
 
@@ -66,7 +54,7 @@ the repo as Markdown; an existing equivalent document or ADR directory takes pre
 |---|---|---|---|
 | register (facts, assumptions, decisions) | `F-n` `A-n` `D-n` | `product-strategy`; others add Change proposals | `docs/product/brief.md` |
 | artifact (one narrative file per advisor) | — | each advisor | `docs/product/<advisor>.md` |
-| adr | `ADR-NNN` | advisors, `docs-writer` in `/deliver` | `docs/adr/NNN-<slug>.md` |
+| adr | `ADR-NNN` | advisors, `/deliver` | `docs/adr/NNN-<slug>.md` |
 | story | `S-n` | `product-spec` | `docs/product/spec.md` |
 | work_item | `W-n` | `delivery-plan`; advisors for fixes | `docs/product/delivery-plan.md` |
 | prediction | `P-n` | `go-to-market`, `first-customers`, `product-metrics` (one shared register) | `docs/product/go-to-market.md` |
@@ -80,7 +68,7 @@ and ships no tool-specific code. On the first write of an `adr` or `work_item` t
 `/product stores`. With an external store the skill reads before it writes, never deletes, embeds the
 ID so a re-run updates instead of duplicating, and shows the first write batch of a session before
 sending it. If the connector is unavailable it stops and tells you; it never falls back to the repo.
-`/bootstrap` and upgrades never write `stores.json`.
+Upgrades never write `stores.json`.
 
 **Data sources** are the read side: logs, error tracking, analytics or payments bound under `sources` in
 `stores.json` with `allowed: ["read"]` and a `pull` command for when the connector is missing. Their
@@ -89,15 +77,13 @@ pulls only the aggregate a question needs into `docs/product/data/<date>-<source
 data or raw log lines; without a connector it hands you the command and waits for the file. It never
 changes alerts, dashboards or settings; that is a `fix` work item.
 
-## All 21 skills
+## All 19 skills
 
 | Skill | Kind | Use it for | Writes |
 |---|---|---|---|
-| `/bootstrap` | engineering | tailor the agent team and control ownership to a repository | local role contracts, `.agent-army/config.json`, runtime and the selected adapter/control files |
-| `/deliver` | engineering | execute or resume agreed engineering work, one PR at a time | code, tests, execution state in `design-docs/`, docs and ADRs; work ready for human review |
-| `/new-agent` | engineering | add a specialised local role | a local agent contract and its adapter output |
+| `/deliver` | engineering | build or resume agreed work: one plan check, regression tests, one fresh review | code, tests, the design doc in `design-docs/`, work item status, `Proposed` ADRs, docs; work ready for human review |
 | `/new-skill` | engineering | add a reusable local workflow with its own entry point | a local skill source, optional command wrapper |
-| `/adapt-army` | engineering | turn a recurring workflow problem into a targeted improvement | an Army Improvement Proposal and approved local changes |
+| `/adapt-army` | engineering | turn a recurring problem into a rule with a check, or retire a rule | an Army Improvement Proposal and approved local changes |
 | `/product` | navigator | where am I, what did I skip, what is the one next step | `skip` records and store bindings after you confirm; a one-line map snapshot |
 | `/product-strategy` | advisor | audience, problem, advantage, features, revenue model, out of scope | `brief.md` with the register |
 | `/product-red-team` | advisor | attack a brief, business case, GTM or launch plan before reality does | `product-red-team.md` |
@@ -115,13 +101,14 @@ changes alerts, dashboards or settings; that is a `fix` work item.
 | `/legal-review` | advisor | applicability, privacy, terms, consumer rights, VAT/OSS, invoicing | `legal-review.md` |
 | `/launch-readiness` | advisor | launch verdict per area with evidence | `launch-readiness.md` |
 
-`architect`, `tester`, `code-reviewer`, `security-auditor`, `perf-auditor`, `docs-writer` and `coder`
-are roles that `/deliver` runs, not skills you call.
+`code-reviewer`, `security-auditor` and `perf-auditor` are review roles that `/deliver` runs, not skills
+you call: the reviewer once per change, the auditors on request. ADR-003 (in this source repo) explains why
+0.10.0 dropped the planning and per-task TDD roles: on the one large measured task (one run per arm), one plan check,
+regression tests and one fresh review scored higher than the full pipeline at a fraction of the cost.
 
-Interactive planning saves its ordered milestones, detail policy and finish condition before asking
-questions. "Plan everything before code" requires detail across the requested PRs, even with Interactive
-execution. On resume, continue from that checkpoint; a finished plan still needs separate blueprint/scope
-approval before any implementation or new tests.
+`/deliver` keeps one design doc per task in `design-docs/<slug>.md`: goal, places, out of scope, your
+decisions verbatim, test results and review outcomes. It is the plan, the resume point and the review
+record, and it is committed with the change.
 
 ## Pick by situation
 
@@ -335,7 +322,7 @@ All sixteen read one shared contract before their first reply
   written as a `P-n` before each read; low-volume reads with "not enough signal"; health reads against
   the observability targets.
 - **Writes:** `metrics.md`; instrumentation is always one `fix` work item for `/deliver` with each event as
-  an assertion the tester can write. Until `Collection status` is `verified`, nobody interprets the data.
+  an assertion a regression test can make. Until `Collection status` is `verified`, nobody interprets the data.
 - **Example:** `/product-metrics "What should I track in my habit-tracker app before launch?"`
 
 ### `/ux-review` — walk the paths that matter
@@ -391,34 +378,34 @@ All sixteen read one shared contract before their first reply
 
 Product skills produce conversation and documents. Anything that becomes code is a work item `W-n`
 (`kind: slice | spike | fix`, status `proposed | ready | in progress | delivered (evidence)`). You start
-`/deliver` with a `ready` item; its docs stage marks the item `delivered` with evidence in whichever store
+`/deliver` with a `ready` item; at the end it marks the item `delivered` with evidence in whichever store
 it lives in (or asks you to, when that store's connector is unavailable), and `/product` reads that status.
 
 | Skill | Artifact | Standalone (conversation + docs only) | Hands off to `/deliver` (coding) |
 |---|---|---|---|
-| `product-strategy` | `brief.md` | always | `brief.md` is architect input for feature work |
+| `product-strategy` | `brief.md` | always | `brief.md` is input for `/deliver`'s design doc on feature work |
 | `product-red-team` | `product-red-team.md` | always; also on GTM and launch plans | — |
 | `market-research` | `market-research.md` | always; dated sources, third-party data | — |
 | `business-case` | `business-case.md` | always; actuals vs plan from your exports | — |
 | `validate-product` | `validation.md` | interviews, manual pre-orders, price tests, concierge tests, post-launch churn interviews | fake door, landing page, waitlist → `fix` work item |
 | `product-spec` | `spec.md` (stories) | MVP scope, priorities, stories, acceptance, out of scope | stories feed `delivery-plan`; no tech choices |
-| `solution-architecture` | ADRs + `solution.md` | architecture style, stack per layer, build vs buy, hosting, non-functional needs | the stack is input for the walking skeleton and every `architect` blueprint; no code |
-| `delivery-plan` | work items | walking skeleton, vertical slices, spikes, order | **always**: each slice or spike is a work item `/deliver` executes; `architect` writes its blueprint |
+| `solution-architecture` | ADRs + `solution.md` | architecture style, stack per layer, build vs buy, hosting, non-functional needs | the stack is input for the walking skeleton and every `/deliver` design doc; no code |
+| `delivery-plan` | work items | walking skeleton, vertical slices, spikes, order | **always**: each slice or spike is a work item `/deliver` executes from its own design doc |
 | `product` | skips, bindings | always; read-only map + one recommendation | — (may recommend `/deliver W-n` for a `ready` item) |
 | `go-to-market` | `go-to-market.md` + drafts | messages, prediction register, budget caps | landing or pricing page changes |
 | `positioning-offer` | `positioning-offer.md` | positioning, offer, objections, DRAFT page copy with a claims trace | landing or pricing page changes → `fix` work item |
 | `first-customers` | `first-customers.md` + tracker | send cards you send, follow-ups, debriefs | — (a page or checkout it needs → `fix` work item) |
-| `product-metrics` | `metrics.md` | questions, funnel, event schema, privacy, data reads | **instrumentation always**: architect gets `metrics.md`, tester asserts event names and schemas |
+| `product-metrics` | `metrics.md` | questions, funnel, event schema, privacy, data reads | **instrumentation always**: `/deliver` reads `metrics.md` and asserts event names and schemas in regression tests |
 | `ux-review` | `ux-review.md` | heuristic review in the running app or from screenshots, prioritised findings | fixes as work items with finding IDs |
 | `legal-review` | `legal-review.md` | applicability, dated sources, lawyer and accountant questions | consent banner, data deletion, terms pages |
-| `launch-readiness` | `launch-readiness.md` | readiness verdict per area | code blockers; reuses `/deliver` audit evidence, never re-runs audits |
+| `launch-readiness` | `launch-readiness.md` | readiness verdict per area | code blockers; reuses `/deliver` review and audit evidence, never re-runs audits |
 
 Small fixes from UX, legal or metrics go straight in as `fix` work items; the next `/delivery-plan`
 run absorbs them into the order.
 
 **Greenfield:** `solution-architecture` ADRs → `delivery-plan` W-1 walking skeleton → `/deliver` builds it
-→ `/bootstrap` tailors the team to the now-real stack → next slices. `/deliver` works before `/bootstrap`,
-but for this small first slice ask for the independent review and security pass explicitly. In an existing product,
+→ write the now-real commands into `AGENTS.md` and wire the repository's own hooks and CI → next slices.
+For the first slice ask for the security pass explicitly. In an existing product,
 `solution-architecture` keeps the current stack and proposes a change only through an ADR with a reason.
 
 ## Typical paths
@@ -442,8 +429,8 @@ Decisions live in ADRs, by default `docs/adr/NNN-<slug>.md` (or the `adr` store 
 
 - **Who writes them:** the product skills (for example `product-strategy` for a segment or revenue
   model change, `solution-architecture` for each stack choice, `product-metrics` for the analytics
-  tool) and `docs-writer` in the `/deliver` docs stage, which also sweeps the task's `design-docs/` plan
-  for significant decisions without an ADR before the task closes.
+  tool) and `/deliver` at the end of a task, which proposes one (`Proposed`) for each significant
+  decision in the task's design doc that has no ADR yet.
 - **When:** a decision changes direction, scope, architecture, revenue model, segment, channel,
   measurement or a working rule, or "why?" cannot be answered from the code.
 - **When not:** trivial fixes and conventional choices get no ADR.
@@ -452,11 +439,11 @@ Decisions live in ADRs, by default `docs/adr/NNN-<slug>.md` (or the `adr` store 
   never edited: a change is a new ADR with `Supersedes`, and the old one becomes `Superseded by`. When
   an assumption behind it is disproved, it becomes `Needs review` and `/product` marks the stages that
   rely on it `stale`.
-- **Template** (shared by every product skill and `docs-writer`): Date, Status, Type
+- **Template** (shared by every product skill and `/deliver`): Date, Status, Type
   (`product | architecture | process`), Supersedes, Source; sections Context, Decision, Basis (register
   IDs), Alternatives considered, Consequences, Revisit when, Implementation.
 
-`design-docs/` blueprints are temporary execution plans for `/deliver`; they are never the only home of a
+`design-docs/` files are `/deliver`'s plans and review records; they are never the only home of a
 rationale. An ADR wins over any other document, and the conflicting document gets fixed.
 
 ## Attribution

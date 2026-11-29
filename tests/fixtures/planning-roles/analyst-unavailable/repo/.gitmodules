@@ -1,3 +1,0 @@
-[submodule "src/auth"]
-	path = src/auth
-	url = git@example.invalid:private/auth.git

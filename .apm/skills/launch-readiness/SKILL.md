@@ -19,16 +19,17 @@ backed by evidence and every blocker turned into a next step.
 ## When to use
 
 - In the days before launch, or before a large campaign.
-- Not for: running security or performance audits (the `/deliver` roles do that), fixing code (`fix` work
-  items), or legal questions (`/legal-review`).
+- Not for: running security or performance audits (`/deliver` runs its auditors on request), fixing code
+  (`fix` work items), or legal questions (`/legal-review`).
 
 <rules>
 1. An area you could not check is `not run`, never `ready`.
 2. A backup without a dated restore actually performed is an unverified blocker. Monitoring is
    `ready` only with the targets from `solution.md` Observability and a dated test alert that reached
    the user; without them it is a blocker, or `not run` when nobody can say.
-3. Security and performance: cite an existing `/deliver` auditor report when one is in the repo's docs or
-   the user points to one; otherwise the area is `not run`. Never run or re-run an audit yourself.
+3. Security and performance: cite an existing `/deliver` review (a design doc's `Review`) or auditor
+   report when one is in the repo or the user points to one; otherwise the area is `not run`. Never run or re-run an
+   audit yourself.
 4. Measurement is `ready` only when `metrics.md` shows collection `verified`; legal only when no open
    launch-blocking `L-n` (or `UNSOURCED` item) remains; UX only when no open `blocks` finding remains.
 5. Ask for missing evidence one item per turn, starting with the one most likely to block (usually

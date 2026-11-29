@@ -20,7 +20,7 @@ architecture ADR the user confirms, within the business case's operating-cost ce
 ## When to use
 
 - After the spec has must stories, before the first slice is built; or when a layer must change.
-- Not for: per-task technical design (the `architect` inside `/deliver`), writing code or scaffolding,
+- Not for: per-task technical design (the design doc `/deliver` writes), writing code or scaffolding,
   ordering the work (`/delivery-plan`).
 
 <rules>

@@ -20,7 +20,7 @@ that `/deliver` can execute one at a time, riskiest assumption first.
 
 - After `spec.md` and the architecture ADRs exist; again after a delivered slice, a spec delta, a new
   `fix` item or an ADR in `Needs review`.
-- Not for: technical design of a slice (the `architect` in `/deliver`), sprint or story-point planning,
+- Not for: technical design of a slice (the design doc `/deliver` writes), sprint or story-point planning,
   choosing the stack.
 
 <rules>
@@ -43,7 +43,7 @@ that `/deliver` can execute one at a time, riskiest assumption first.
    `in progress` and `delivered`.
 8. A re-plan touches only items not yet delivered: say what moved, what was added or dropped and why,
    and absorb new `fix` items into the order.
-9. Never design tasks inside a slice; that is the `architect`'s job in `/deliver`.
+9. Never design tasks inside a slice; that is the design doc `/deliver` writes for the item.
 </rules>
 
 ## Method

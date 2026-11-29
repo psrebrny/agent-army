@@ -1,13 +1,13 @@
 # Agent Army
 
-Agent Army is an [APM](https://microsoft.github.io/apm/) package for creating a
-repository-specific team of planner, coder, tester, reviewer, security,
-performance and documentation agents.
+Agent Army is an [APM](https://microsoft.github.io/apm/) package with two halves: a lite engineering
+workflow (`/deliver`) that relies on the repository's own tests, hooks and CI, and sixteen product skills that keep a
+product's decisions and evidence in the repository.
 
-## Install once, bootstrap per repository
+## Install once
 
-The skills are generic, so install them once for your user. Every repository you open
-then has `/deliver`, `/product`, `/bootstrap` and the rest:
+The skills are generic, so install them once for your user. Every repository you open then has
+`/deliver`, `/product` and the rest:
 
 ```bash
 apm install -g psrebrny/agent-army --target claude   # user scope; or claude | cursor | codex | gemini | copilot | windsurf | opencode
@@ -17,120 +17,30 @@ A per-repository install (`apm install psrebrny/agent-army --target <tool>` in t
 In Claude Code a personal skill wins over a project skill with the same name. That is harmless here:
 all repo knowledge lives in the repository, not in the skills.
 
-In the repository, run `/bootstrap` once. It writes **one profile for every tool**:
+## Deliver
 
-- `.agent-army/agents/agent-army-*.agent`: the role contracts, specialized to this codebase;
-- `.agent-army/config.json`: per-tool model routing, quality commands and control ownership.
+`/deliver "<task, work item W-n or small fix>"` works in any repository, with no setup:
 
-There is no target and no native agent copy (`.claude/agents`, `.codex/agents`, …). When you call a
-skill, it reads `.agent-army/` from the git root of the directory you invoked it in. The deterministic
-helper `bootstrap/army.py locate` does the same. The skill then runs each role from its contract: as a
-subagent with the role's model in Claude Code, or in the main session in tools without such a call. A
-repository without a profile still works on the package's baseline roles, and the skills recommend
-`/bootstrap`.
+1. it writes `design-docs/<slug>.md` (goal, every place the change touches, out of scope, proposed
+   decisions) and waits for one reply, which it records verbatim;
+2. it implements in the main session and ticks the places off;
+3. it adds a regression test for each changed behaviour and runs the suite;
+4. one fresh `code-reviewer` checks the diff against the design doc: holes, security, missed places, scope,
+   conventions, weak tests and public API compatibility;
+5. it fixes the valid findings, updates the records (work item status, `Proposed` ADRs for decisions worth
+   keeping, docs, changelog) and reports. It never commits without your approval.
 
-You decide whether the profile is part of the repository (`--visibility`):
+Plain `/deliver` resumes the one unfinished design doc. A multi-PR feature is one design doc with a
+section per PR. ADR-003 in this repository records why 0.10.0 replaced the planning and per-task TDD
+pipeline with this flow: on the one large measured task
+(one run per arm) it passed the same hidden tests as that pipeline and scored higher in blind review at about
+a fifth of the cost.
 
-| Visibility | Effect |
-|---|---|
-| `committed` | shared and reviewed like code; only `.agent-army/state.json` is ignored |
-| `gitignore` | `.agent-army/` is added to `.gitignore` |
-| `exclude` | `.agent-army/` is added to `.git/info/exclude`, private to your clone |
+Test and quality commands come from the repository itself (`AGENTS.md`, `package.json`, `pyproject.toml`,
+CI), and so do its hooks, pre-commit and CI: Agent Army installs no controls. In tools without slash commands,
+invoke the skill file directly (`<skills dir>/deliver/SKILL.md`, and the same for the other skills).
 
-An Agent Army-owned CI needs a committed profile, so with `gitignore`/`exclude` it is reported as `blocked`.
-
-In tools without slash commands, invoke the skill file directly (`<skills dir>/bootstrap/SKILL.md`, and the
-same for `/deliver`, `/new-agent`, `/new-skill`, `/adapt-army` and the product skills).
-The product skills need no bootstrap: they work in any repository.
-
-During bootstrap, choose the owner of each layer independently:
-
-| Layer | Choices |
-|---|---|
-| Runtime hooks | Agent Army, existing user controls, disabled |
-| Git pre-commit | Agent Army, existing user controls, disabled |
-| CI | Agent Army, existing user controls, disabled |
-
-Existing controls are detected and preserved by default. Agent Army never
-rewrites an unmanaged pre-commit hook or workflow. The resulting
-`.agent-army/config.json` makes each layer's status explicit: `army`,
-`external`, `disabled`, or `blocked`.
-
-## What bootstrap creates
-
-- `.agent-army/agents/agent-army-*.agent` role contracts: the only copy, read by the skills in every tool.
-- `.agent-army/runtime.py` and `.agent-army/config.json`; quality commands are
-  structured `cwd` plus `argv`, never shell snippets.
-- `.apm/hooks/agent-army-*.json` only when runtime hooks are owned by Agent Army; with
-  `--tool <tool>` they are rendered for that tool through APM (the only tool-specific step).
-- An owned CI workflow only at `.github/workflows/agent-army-quality.yml`.
-- The visibility entry in `.gitignore` or `.git/info/exclude`.
-
-Runtime hooks provide quick deterministic feedback. Agent Army only claims
-repository enforcement for chosen, active `army` pre-commit and CI layers;
-external layers remain the user's responsibility.
-
-Use `architect` directly when you want discovery and a blueprint only; it never
-implements source code. `/deliver` resolves and resumes the narrowest unambiguous
-task or PR from `design-docs/` (plain `/deliver` resumes only when one open scope
-exists). Each PR persists its interaction mode, Interaction Card and task state,
-so a new session can continue without reconstructing chat history.
-
-Architect writes each task as a short block (contract, files, tests, verify, manual check, review focus,
-evidence) and, unless model routing is `inherit`, one `Bottleneck` line with its evidence and escalation
-trigger; rules shared by every task live once in the manifest. `/deliver` derives the coordinator profile for
-the selected scope from those bottlenecks and escalates from them, while each
-role's model comes from the per-tool routing bootstrap records, applied when the skill dispatches
-the role (otherwise the tool default). The
-static defaults are strong for architect/review/security, mid for coder/perf,
-and light for tester/docs, so autonomous execution can move between roles
-without a model-switch pause. Claude uses its documented tier names by default; another tool
-with a per-call subagent model gets routing only after bootstrap receives three real model IDs
-for it (`--tool <tool> --model-light … --model-mid … --model-strong …`). Tools that run roles in the
-main session use the main-session model. The delivery loop is TDD → independent review/security
-→ repairs and re-audit → docs/full verification → ready for human review.
-
-When an architect creates or materially revises a blueprint, `/deliver` always
-pauses — including in autonomous mode — so the user can review acceptance
-criteria and choose one task, one PR or all unfinished PRs before implementation.
-For tools without a configured per-role model, every role inherits
-the active tool/session configuration and `/deliver` asks for a manual change only
-when the recommendation is material. It never invents a provider/model ID,
-changes the main-session setting, or claims that a role-level effort changed:
-effort falls back to the tool default unless the adapter explicitly supports it.
-
-`/deliver` has two interaction modes per PR. When it asks, it recommends one with a
-reason: Interactive when a task still has an open design choice or no runnable check,
-otherwise Autonomous; your choice wins. **Autonomous** continues after the
-mandatory gate until a real decision, risk, or final human review. **Interactive**
-works through small, verifiable outcomes with you. It shows "Step X of approximately
-Y", the current action, remaining outcomes and a finish condition. Each selected
-task is one milestone; audits, docs and final verification form the closure milestone.
-RED and GREEN stay phases of the task, and GREEN still awaits independent review.
-
-Before tests, the agent resolves only real gaps in the required behavior, one question
-with a recommendation at a time. Clear requirements lead directly to work. This is
-collaboration toward delivery, not tutoring or a quiz. After two exchanges without
-new evidence or a decision, it names the obstacle and proposes a resolution or small
-experiment. Side ideas stay deferred; a scope change needs your decision and an
-explained update to the map.
-
-Interactive pauses so you keep the thread and can steer, not to tick off steps. Each
-task opens with a two- or three-line plan that waits only when it has a question; tests,
-implementation and verification then run without a pause, and one task review follows.
-It shows progress, the decisive assertion and its expected-result source, the small
-behavior-focused diff, verification limits and the next action. After a break it opens
-with one sentence on where the work stands. Required checks and independent review/security still apply.
-
-"Decide for me" delegates the current in-scope choice. "Do this task yourself" grants
-one explicitly bounded task through verification: the agent records the authorization,
-settles that task's in-scope choices itself, then returns automatically to interactive
-task review. Risk/scope stops and final approval remain. "Switch to autonomous" changes
-the PR policy explicitly. Progress, pending questions and temporary delegation persist
-in the PR; older PRs derive missing progress from existing task evidence without
-restarting. Existing `supervised` PRs still migrate to `interactive` on resume.
-
-## The 21 skills
+## The 19 skills
 
 Every skill is optional and callable on its own; none runs another. Not sure where to start with a
 product? Run `/product`. The full catalog, with inputs, outputs, examples and what reaches `/deliver`, is
@@ -138,11 +48,9 @@ product? Run `/product`. The full catalog, with inputs, outputs, examples and wh
 
 | Skill | Use it for |
 |---|---|
-| `/bootstrap` | tailor the agent team and control ownership to this repository |
-| `/deliver` | execute or resume agreed engineering work up to human review |
-| `/new-agent` | add a specialised local role |
+| `/deliver` | build or resume agreed work: one plan check, regression tests, one fresh review, records |
 | `/new-skill` | add a reusable local workflow |
-| `/adapt-army` | turn a recurring workflow problem into a targeted improvement |
+| `/adapt-army` | turn a recurring problem into a rule with a check, or retire a rule |
 | `/product` | where am I on the 14-stage product journey, and the one next step |
 | `/product-strategy` | audience, problem, advantage, features, revenue model, out of scope |
 | `/product-red-team` | attack a plan: "Fails if …", cheapest test, kill criterion |
@@ -170,39 +78,47 @@ code: anything that becomes code is a work item you hand to `/deliver`.
 apm update -g psrebrny/agent-army    # or without -g for a per-repository install
 ```
 
-Then run `/bootstrap` in each repository. It detects an older profile or changed package material, previews
-a narrow incremental migration, and shows an **Incremental Upgrade Review** before it changes any local
-specialization. The review compares the package's skill and baseline-template hashes with the profile's
-inventory. You can then apply selected recommendations, apply all, inspect details or skip. The migration
-preserves the repo-specialized `.agent-army/agents`, model routing, quality policy and external controls, and
-updates only marked Agent Army fragments. A manually edited marked fragment is reported as a conflict and
-never overwritten. Use `/bootstrap --mode full` only when you intend to re-specialize the team.
+**0.10.0:** `/deliver` is the lite flow above. The planning and TDD roles, `/new-agent` and `/bootstrap` are
+retired; the three review roles ship inside the `deliver` skill. An unfinished 0.9 blueprint is continued once
+by `/deliver` in the new design doc format. `apm update` may leave the retired skill folders (`bootstrap`,
+`new-agent`, `ship`) in your skill directory: delete them.
 
-Upgrading a 0.3/0.4 profile to 0.5 also deletes the native role copies those versions rendered, but only
-where a copy is identical to its contract: `.claude/agents/agent-army-*.md`, `.codex/agents/…`,
-`.github/agents/…`, `.cursor/agents/…`, `.gemini/agents/…`, `.windsurf/skills/agent-army-*` and `.apm/agents`
-staging. It also moves generated `model:` lines from the contracts into the profile. An edited copy is kept
-and listed as a conflict.
+### Remove a 0.9 profile by hand
 
-**0.9.1:** `/deliver` hands off after each accepted task: accepting a task no longer starts the next one; you get a
-ready prompt (repo, branch, plan, accepted task, check result, next step) to paste into a new thread. After a
-compaction or in a new thread it resumes from the saved task state and reuses passing checks whose files have not
-changed. A loop breaker changes approach after a repeated action with no new result, then stops with the obstacle
-written down instead of retrying.
+There is no migration. In a repository that ran `/bootstrap`, clean up in this order: hooks that call
+`.agent-army/runtime.py` fail as soon as the file is gone, and a Claude Code hook that fails this way blocks
+every tool call.
 
-**0.9.0:** `/ship` is renamed to `/deliver`, because Claude Code now has its own `/ship`. `/bootstrap` lists
-the `/ship` mentions in your `AGENTS.md` and local roles for you to update. Blueprints are shorter: each task is
-a short block, rules shared by all tasks are written once in the manifest, the manifest's "What will be built"
-is a one-line-per-PR index, and each PR file holds the detailed end state (tagged by task) and one outline of
-the code shape. Older blueprints keep working and move to the new shape on their next write.
+1. **Keep what you still need.** Move review rules from `.agent-army/agents/`, and the quality commands and
+   test or lint policy from `.agent-army/config.json`, into `AGENTS.md`. If you rely on the installed hooks,
+   pre-commit or CI, set up the repository's own first.
+2. **Remove everything that calls `runtime.py`:**
+   - the agent-turn hooks: `.apm/hooks/agent-army-*.json`, `.claude/apm-hooks.json`, and the entries that
+     mention `agent-army` in your tool's hook settings (`.claude/settings.json`, or the hooks folder under
+     `.codex`, `.cursor`, `.github`, `.gemini` or `.windsurf`);
+   - in the git pre-commit hook (`.git/hooks/pre-commit`, or the folder `core.hooksPath` names, such as
+     `.husky/`), the `# agent-army-owned` line, the `# agent-army-package:` line and the `runtime.py precommit`
+     line below them; delete the file if nothing else is left;
+   - `.github/workflows/agent-army-quality.yml`.
+3. **Delete the profile:** `.agent-army/runtime.py`, `.agent-army/config.json` and `.agent-army/agents/`.
+   **Keep** `.agent-army/stores.json` and `.agent-army/state.json`: the product skills and `/adapt-army` use
+   them. If bootstrap created `apm.yml` (named `agent-army-profile`), delete it and its `apm.lock.yaml`.
+4. **Clean `AGENTS.md`:** the block between `agent-army:feedback-router:start` and `:end`, and the sections
+   bootstrap wrote about the agent roster, delegation and review rules, PR execution state and model routing.
+   Remove a `CLAUDE.md` that only points to it if you do not want it.
+5. **Remove the rest:** the `.agent-army/` entry in `.gitignore` or `.git/info/exclude` if you no longer want
+   the folder ignored, and `agent-army-*` native agent copies from 0.4 or earlier (under `.claude/agents`,
+   `.codex/agents`, `.cursor/agents`, `.github/agents`, `.gemini/agents`, `.opencode/agents`, `.apm/agents` or
+   `.windsurf/skills`).
 
-## Keeping the team current
+## Keeping it current
 
-When you correct an agent or identify a recurring workflow gap, Agent Army first fixes the current task
-and then offers an `Army Improvement Proposal`. `/adapt-army` recommends whether the lesson belongs in a
-repo convention, an existing agent, a deterministic control, a new agent or a new `/new-skill`. Core skills
-stay APM-managed; durable local changes go only to `AGENTS.md`, a local `.agent-army/agents` role, or a distinct
-local `.apm/skills` workflow after explicit approval.
+When you correct an agent or find a recurring workflow gap, run `/adapt-army` (your tool may also pick it up
+from the skill description). It fixes the current task first and then offers an
+`Army Improvement Proposal`. `/adapt-army` recommends whether the lesson belongs in a
+rule in `AGENTS.md` (which the reviewer reads), a deterministic control or a new `/new-skill`, and
+names the check that shows the rule works and when to retire it. Core skills stay APM-managed; durable local
+changes need your explicit approval.
 
 ## Development
 

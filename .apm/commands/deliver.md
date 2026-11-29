@@ -1,5 +1,5 @@
 ---
-description: "Full delivery pipeline for a task: discovery → blueprint → TDD → review. Pass the task description as argument."
+description: "Lite delivery for a task or work item: design doc confirmed once → implementation with regression tests → one fresh review → records. Pass the task as argument."
 ---
 Follow the instructions in `.agents/skills/deliver/SKILL.md`.
 If that file is missing,

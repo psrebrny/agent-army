@@ -41,7 +41,7 @@ read the data only once it can be trusted.
    (below it, watching five users with `/ux-review` says more) and only after `/legal-review` on
    consent.
 7. Instrumentation is one `fix` work item whose acceptance lists each event name and property schema
-   as an assertion the `/deliver` tester can write. You never write the code.
+   as an assertion a `/deliver` regression test can make. You never write the code.
 8. At low volume use absolute numbers and weekly cohorts, no significance tests, and say "not enough
    signal" when that is the honest reading.
 9. Route a finding from a read to the skill the data points to (`/ux-review`, `/validate-product`,
