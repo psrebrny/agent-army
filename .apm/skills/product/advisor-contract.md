@@ -79,7 +79,7 @@ A `D-n` register row is one line that links its ADR.
 |---|---|---|---|
 | register | `F-n` `A-n` `D-n` | `product-strategy` (others propose) | `docs/product/brief.md` |
 | artifact | — | each advisor, one narrative file | `docs/product/<advisor>.md` |
-| adr | `ADR-NNN` | advisors, `docs-writer` | `docs/adr/NNN-<slug>.md` |
+| adr | `ADR-NNN` | advisors, `/deliver` | `docs/adr/NNN-<slug>.md` |
 | story | `S-n` | `product-spec` | `docs/product/spec.md` |
 | work_item | `W-n` | `delivery-plan`; advisors for fixes | `docs/product/delivery-plan.md` |
 | prediction | `P-n` | `go-to-market`, `first-customers`, `product-metrics` (one shared register) | `docs/product/go-to-market.md` |
@@ -90,7 +90,7 @@ An existing equivalent document or ADR directory takes precedence over the defau
 
 **Work item**: `W-n | kind: slice | spike | fix | outcome ("a user can …") | acceptance | stories S-n |
 metric/event | depends on ADR/W | size S/M/L | status`, where status is
-`proposed | ready | in progress | delivered (evidence)`. Sizes are never hours. `docs-writer` changes
+`proposed | ready | in progress | delivered (evidence)`. Sizes are never hours. `/deliver` changes
 only `status`.
 
 **Prediction**: `P-n | if (action, segment) | metric ≥ threshold by date | kill below | written on |
@@ -127,8 +127,7 @@ not started | in progress (W-n) | done (evidence)
 <context>
 **Repo root.** These skills may be installed globally. Every repo path here (records, `design-docs/`,
 `.agent-army/stores.json`) is relative to the root of the repository the user invoked you from:
-`python3 ../bootstrap/army.py locate` (relative to this file) prints it as `repo_root`, never the skill's
-own install location.
+`git rev-parse --show-toplevel` prints it. It is never the skill's own install location.
 
 **Stores.** Where each record type lives is the project's choice, recorded in
 `.agent-army/stores.json`; a type missing there lives in the repo. `id_in` is

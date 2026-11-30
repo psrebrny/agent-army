@@ -1,10 +1,11 @@
 # Sources
 
-Attribution for ideas the product skills borrow. Each method was rewritten into the advisor contract;
+Attribution for ideas the skills borrow. Each method was rewritten into the skill that uses it;
 no file was copied verbatim, nothing here is a dependency, and Agent Army does not recommend, link,
 detect or invoke any of these skills. Rows record where an idea came from, nothing more.
 
-Each source was read at the listed commit on 2026-10-09; all three are MIT-licensed.
+Each source was read at the listed commit (on 2026-10-09, `marmicode/skills` on 2026-11-28); all are
+MIT-licensed.
 
 This file stays in the source repo: APM installs only the skill folders, so each skill names its
 source repo and license inline.
@@ -20,6 +21,7 @@ source repo and license inline.
 | Section checklist for privacy documents (checklist only; no text, and no "ready to publish" claim) | `phuryn/pm-skills` · `pm-toolkit/skills/privacy-policy/SKILL.md` · `8607e3b` | MIT | `legal-review` |
 | Loop anatomy (cadence, self-check, state, stop rule) and "When NOT to loop" | `coreyhaines31/marketingskills` · `skills/marketing-loops/SKILL.md` · `5e721d7` | MIT | post-launch automation stages (manifest), `go-to-market` |
 | Ship / Iterate / Kill decision after an experiment | `pratikshadake/claude-product-management-skills` · `skills/experiment-design/SKILL.md` · `0f81a86` | MIT | `validate-product` |
+| One design doc as plan, progress and resume point: non-goals, a checklist ticked as work lands, resume from the doc and the tests | `marmicode/skills` · `skills/charted-continue/SKILL.md` · `e100a64` | MIT | `deliver` |
 
 ## Named, not borrowed
 

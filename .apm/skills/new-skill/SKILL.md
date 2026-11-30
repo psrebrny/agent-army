@@ -1,17 +1,17 @@
 ---
 name: new-skill
-description: Author a new repo-local Agent Army skill when a reusable user-invoked workflow needs its own entry point. Use after /adapt-army has ruled out an existing skill or agent.
+description: Author a new repo-local Agent Army skill when a reusable user-invoked workflow needs its own entry point. Use after /adapt-army has ruled out an existing skill or an `AGENTS.md` rule.
 ---
 # /new-skill — create a focused local workflow
 
 Create a new skill only for a recurring, user-invoked workflow with its own useful entry point. A
-role-specific checklist or orchestration adjustment belongs in the narrowest existing agent or repo rule.
+role-specific checklist or orchestration adjustment belongs in the narrowest `AGENTS.md` or repo control.
 Do not create a skill merely because one task was awkward.
 
 ## 1 · Confirm the capability boundary
 
 Before writing, state the single workflow this skill owns, its trigger, inputs, outputs, read/write
-scope, stop conditions and relationship to existing `/deliver`, `/bootstrap`, `/adapt-army` and agents.
+scope, stop conditions and relationship to existing `/deliver`, `/adapt-army` and the review roles.
 Show the proposed name and get explicit approval. Names are lowercase kebab-case and must not collide
 with an APM-managed core skill or an existing local skill.
 
@@ -68,5 +68,5 @@ user-invoked input/output, create `.apm/skills/release-readiness/SKILL.md`, add 
 report its invocation.
 
 **EX 2 — correctly avoid a new skill.** USER: “Reviewers should always call out public API compatibility.”
-→ This is a `code-reviewer` rule, not a new workflow. Route it to `/adapt-army` and an existing-agent
-change instead of creating `/api-review`.
+→ This is a review rule, not a new workflow. Route it to `/adapt-army`, which adds it to
+`AGENTS.md`, instead of creating `/api-review`.

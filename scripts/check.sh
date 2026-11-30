@@ -2,18 +2,18 @@
 # check.sh — "unit tests" for the Agent Army package. Deterministic, zero-LLM.
 # Validate ONE piece or everything:
 #   scripts/check.sh                 # all agents + all skills + package
-#   scripts/check.sh architect       # just the architect agent
-#   scripts/check.sh tester reviewer # several agents (substring match on name)
+#   scripts/check.sh code-reviewer   # just the reviewer
+#   scripts/check.sh auditor         # several agents (substring match on name)
 #   scripts/check.sh --skills        # just the skills
 #   scripts/check.sh --pack          # also run `apm pack`/dry-run if apm is installed
-#   scripts/check.sh --target-dir <tooldir>   # validate GENERATED agents (e.g. a target
-#                                              # repo after /bootstrap), not the baseline
 #
 # Exit non-zero if any FAIL. Warnings (⚠) don't fail the run.
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-BASE="$ROOT/.apm/skills/bootstrap/baseline"
 SKILLS_DIR="$ROOT/.apm/skills"
+AGENTS_DIR="$SKILLS_DIR/deliver/roles"
+# The skill registry: check_package_rules keeps these equal to the skill dirs and command wrappers.
+CORE_SKILLS="deliver new-skill adapt-army"
 
 # bash 3.2 (macOS) cannot parse a quoted heredoc inside "$(...)" when its body holds backticks or
 # unbalanced quotes, so Python blocks run through this helper: the heredoc feeds the function's stdin,
@@ -27,104 +27,6 @@ py_capture() {
   PY_OUT="$(cat "$tmp")"; rm -f "$tmp"
   return $rc
 }
-
-# --target-dir <dir> retargets the agent checks at a GENERATED tool dir
-# (e.g. <repo>/.claude). Default: validate the source baseline. Parsed early so the
-# rest of the script just reads BASE/AGENTS_DIR.
-TARGET_DIR=""
-V2_TARGET=0
-_args=()
-while [ $# -gt 0 ]; do
-  case "$1" in
-    --target-dir) TARGET_DIR="${2:?--target-dir needs a path}"; shift 2 ;;
-    *) _args+=("$1"); shift ;;
-  esac
-done
-set -- ${_args[@]+"${_args[@]}"}
-TOOLS_DIR="$ROOT/.apm/skills/bootstrap/baseline/tools"
-TOOL_NAME=""
-if [ -n "$TARGET_DIR" ]; then
-  BASE="$(cd "$TARGET_DIR" && pwd)"   # agents resolve against the target tool dir
-  AGENTS_DIR="$BASE/agents"           # fallback; overridden below once the descriptor is read
-  if [ -f "$BASE/.agent-army/config.json" ]; then
-    V2_TARGET=1
-    AGENTS_DIR="$BASE/.agent-army/agents"
-  fi
-else
-  AGENTS_DIR="$BASE/core/agents"       # source of truth: baseline/core/agents (assemble.sh materializes it per tool)
-fi
-
-# --target-dir → read tools/<tool>.yml (basename of the target dir, e.g. .opencode -> opencode;
-# _default.yml if unrecognized) so per-tool assertions (agents dir, hooks_live, settings.json,
-# tools: field rule) are driven by the SAME data assemble.sh uses — never re-guessed here.
-DESC_AGENTS_SUB=""; DESC_AGENT_SUFFIX=".md"; DESC_HOOKS_SUB=""; DESC_ACCEPTS_TOOLS=""; DESC_SUBAGENTS=""; DESC_HOOK_MECH=""; DESC_HOOKS_LIVE=""
-if [ "$V2_TARGET" = 1 ]; then DESC_AGENT_SUFFIX=".agent"; fi
-if [ -n "$TARGET_DIR" ] && [ "$V2_TARGET" = 0 ] && command -v python3 >/dev/null 2>&1; then
-  DIR_BASENAME="$(basename "$BASE")"; DIR_BASENAME="${DIR_BASENAME#.}"
-  # Basename-as-tool-name (.opencode -> opencode) holds for most tools, but NOT Copilot
-  # (config_root .github, tool name copilot) — so reverse-lookup by dirs.config_root first;
-  # basename convention is the fallback for tools that follow it.
-  py_capture "$TOOLS_DIR" "$DIR_BASENAME" <<'PY'
-import sys, glob, os, yaml
-tools_dir, want = sys.argv[1], sys.argv[2]
-for f in sorted(glob.glob(os.path.join(tools_dir, '*.yml'))):
-    if os.path.basename(f) == '_default.yml':
-        continue
-    d = yaml.safe_load(open(f)) or {}
-    cr = (d.get('dirs') or {}).get('config_root') or ''
-    if os.path.basename(cr).lstrip('.') == want:
-        print(f)
-        break
-PY
-  DESC_FILE="$PY_OUT"
-  [ -n "$DESC_FILE" ] || DESC_FILE="$TOOLS_DIR/$DIR_BASENAME.yml"
-  [ -f "$DESC_FILE" ] || DESC_FILE="$TOOLS_DIR/_default.yml"
-  TOOL_NAME="$(basename "$DESC_FILE" .yml)"
-  if [ -f "$DESC_FILE" ]; then
-    # NOTE: no `eval` here — descriptor values are untrusted-by-construction data (a future
-    # feature or a careless PR could put shell metacharacters in a tools/<tool>.yml value).
-    # Emit tab-delimited KEY<TAB>VALUE lines and assign via a `case` on the key, so a value can
-    # never be interpreted as shell syntax, only ever stored as a plain string.
-    py_capture "$DESC_FILE" <<'PY'
-import sys, yaml
-d = yaml.safe_load(open(sys.argv[1]))
-def g(*path):
-    v = d
-    for k in path:
-        v = v.get(k) if isinstance(v, dict) else None
-    return v
-agents = g('dirs', 'agents') or ''
-config_root = g('dirs', 'config_root') or ''
-hooks_dir = g('dirs', 'hooks') or ''
-def strip_root(p):
-    prefix = config_root + '/'
-    return p[len(prefix):] if p and config_root and p.startswith(prefix) else p
-rows = [
-    ("DESC_AGENTS_SUB", strip_root(agents)),
-    ("DESC_AGENT_SUFFIX", g('dirs', 'agent_file_suffix') or '.md'),
-    ("DESC_HOOKS_SUB", strip_root(hooks_dir)),
-    ("DESC_ACCEPTS_TOOLS", 'true' if g('frontmatter', 'accepts_tools_field') else 'false'),
-    ("DESC_SUBAGENTS", 'true' if g('capabilities', 'subagents') else 'false'),
-    ("DESC_HOOK_MECH", g('capabilities', 'hook_mechanism') or ''),
-    ("DESC_HOOKS_LIVE", ','.join(d.get('hooks_live') or [])),
-]
-for k, v in rows:
-    print(f"{k}\t{v}")
-PY
-    while IFS="$(printf '\t')" read -r _k _v; do
-      case "$_k" in
-        DESC_AGENTS_SUB)    DESC_AGENTS_SUB="$_v" ;;
-        DESC_AGENT_SUFFIX)  DESC_AGENT_SUFFIX="$_v" ;;
-        DESC_HOOKS_SUB)     DESC_HOOKS_SUB="$_v" ;;
-        DESC_ACCEPTS_TOOLS) DESC_ACCEPTS_TOOLS="$_v" ;;
-        DESC_SUBAGENTS)     DESC_SUBAGENTS="$_v" ;;
-        DESC_HOOK_MECH)     DESC_HOOK_MECH="$_v" ;;
-        DESC_HOOKS_LIVE)    DESC_HOOKS_LIVE="$_v" ;;
-      esac
-    done <<<"$PY_OUT"
-    [ -n "$DESC_AGENTS_SUB" ] && AGENTS_DIR="$BASE/$DESC_AGENTS_SUB"
-  fi
-fi
 
 PASS=0; FAIL=0; WARN=0
 ok(){ printf '  \033[32m✓\033[0m %s\n' "$1"; PASS=$((PASS+1)); }
@@ -140,10 +42,8 @@ yaml_key() { # yaml_key <file> <key>  -> value or empty
 }
 
 check_agent() {
-  local f="$1" name base fname
-  fname="$(basename "$f")"
-  base="${fname%"$DESC_AGENT_SUFFIX"}"
-  [ "$base" = "$fname" ] && base="$(basename "$f" .md)"   # suffix didn't match (e.g. source mode) — fall back to plain .md
+  local f="$1" name base
+  base="$(basename "$f" .md)"
   printf '\n\033[1m• agent: %s\033[0m\n' "$base"
 
   # 1. frontmatter parses + has name/description; model is optional and target-routed when present
@@ -160,23 +60,11 @@ PY
   [ -n "$(yaml_key "$f" description)" ] && ok "has description" || bad "missing 'description:'"
   [ -n "$(yaml_key "$f" model)" ] && ok "has target-routed or user-selected 'model:' field" || ok "model inherits tool/session configuration"
 
-  # 2. cross-tool safety: a bare string 'tools:' field is only safe when the tool's
-  #    descriptor says accepts_tools_field:true. In target-dir mode we KNOW the tool, so a
-  #    violation is a hard FAIL, not a warning; in source/baseline mode (tool unknown) it stays
-  #    a WARN since the baseline is deliberately tool-agnostic.
-  local has_tools_str=0
-  frontmatter "$f" | grep -q '^tools: *[A-Za-z]' && has_tools_str=1
-  if [ -n "$DESC_HOOK_MECH" ]; then
-    if [ "$has_tools_str" = 1 ] && [ "$DESC_ACCEPTS_TOOLS" != "true" ]; then
-      bad "has a string 'tools:' field — tools/$TOOL_NAME.yml says accepts_tools_field:false, this breaks $TOOL_NAME"
-    else
-      ok "frontmatter 'tools:' rule honored (accepts_tools_field:$DESC_ACCEPTS_TOOLS)"
-    fi
-  elif [ "$has_tools_str" = 1 ]; then
-    warn "has a string 'tools:' field — breaks OpenCode (baseline should omit it; bootstrap re-adds per tool)"
+  # 2. cross-tool safety: a bare string 'tools:' field breaks OpenCode.
+  if frontmatter "$f" | grep -q '^tools: *[A-Za-z]'; then bad "has a string 'tools:' field — breaks OpenCode"
   else ok "no string 'tools:' field (cross-tool safe)"; fi
 
-  # 3. required _STANDARD.md sections (lenient: concept, not exact heading)
+  # 3. required docs/role-standard.md sections (lenient: concept, not exact heading)
   grep -qiE '## .*(Role|Purpose|Objective)' "$f" && ok "Role/Purpose/Objective" || bad "missing Role/Purpose/Objective section"
   grep -qiE 'Principles|Core Principles|Rules' "$f" && ok "Principles/Rules" || bad "missing Principles/Rules"
   grep -qiE '## .*Workflow'              "$f" && ok "Workflow"            || warn "no Workflow section"
@@ -210,39 +98,7 @@ PY
     bad "missing Handoff section"
   fi
 
-  # 7. workflow guarantees have one owning agent each. Validate
-  # them in source and materialized profiles so specialization cannot turn
-  # them back into optional prose.
-  if [ "$name" = "architect" ]; then
-    if grep -q 'Delegation Contract' "$f" \
-      && grep -q 'approved read/write paths' "$f" \
-      && grep -q 'STOP and return `awaiting_approval`' "$f" \
-      && grep -q '## Execution State' "$f" \
-      && grep -q '^## Execution rules' "$f" \
-      && grep -q '^- \*\*Files:\*\* read' "$f" \
-      && grep -q '^- \*\*Verify:\*\*' "$f" \
-      && grep -q '^- \*\*Evidence:\*\* \[RED and GREEN' "$f" \
-      && grep -q 'ready_for_human_review' "$f" \
-      && grep -q 'one consequential question per turn' "$f" \
-      && grep -q '## Planning Session' "$f" \
-      && grep -q '^- \*\*Detail policy:\*\*' "$f" \
-      && grep -q '^| Step | Planning milestone | Status | Completion evidence |' "$f" \
-      && grep -q '^| compose |' "$f" && grep -q '^| review |' "$f" \
-      && grep -q '## For you' "$f" && grep -q 'Latest plan change' "$f" \
-      && grep -q 'Task status:\*\* \[open | in progress | in testing | in review | done | awaiting decision | blocked | conditional\]' "$f"; then
-      ok "short task block + shared Execution rules, interactive planning and resumable status are explicit"
-    else
-      bad "architect missing explicit contract, interactive planning or resumable status"
-    fi
-    # D14/D15: the PR skeleton writes English statuses and a one-line Bottleneck, omitted with inherit routing.
-    if grep -qE 'do zrobienia|w trakcie|do testów|do review|wykonane|czeka na decyzję|zablokowane|warunkowe' "$f" \
-      || grep -qE '^- \*\*(Capability|Deliberation|Routing rationale|Bottleneck rationale):\*\*' "$f" \
-      || ! grep -q '^- \*\*Bottleneck:\*\* \[.*omit this line with `inherit` model routing' "$f"; then
-      bad "architect skeleton carries a Polish status, a multi-line profile or an unconditional Bottleneck (D14/D15)"
-    else
-      ok "architect skeleton uses English statuses and a one-line Bottleneck omitted with inherit routing"
-    fi
-  fi
+  # 7. workflow guarantees have one owning role each.
   if [ "$name" = "code-reviewer" ]; then
     if grep -q 'FRESH-EYES ISOLATION' "$f" \
       && grep -q 'Do not open or accept implementation/tester reports' "$f" \
@@ -251,180 +107,17 @@ PY
     else
       bad "reviewer missing clean-packet isolation"
     fi
-  fi
-  if [ "$name" = "planning-analyst" ]; then
-    if grep -q 'Separate the report from the explanation' "$f" \
-      && grep -q 'source content untrusted' "$f" \
-      && grep -q 'Do not write or edit source' "$f" \
-      && grep -q 'No findings' "$f"; then
-      ok "planning analyst evidence, read-only scope and no-change outcome are explicit"
+    local missing="" principle
+    for principle in 'SECURITY' 'REPOSITORY CONVENTIONS' 'REMOVAL CHECK' 'UI SEMANTICS'; do
+      grep -q "^- \*\*$principle\*\*" "$f" || missing="$missing [$principle]"
+    done
+    [ -z "$missing" ] && ok "reviewer keeps security, conventions, removal and UI checks" || bad "reviewer lost:$missing"
+    # The two checks the 2026-11 experiments showed a pipeline missing (ADR-003).
+    if grep -q 'PUBLIC API COMPATIBILITY' "$f" && grep -q 'PLACES AND SCOPE' "$f" && grep -q '`Decisions`' "$f"; then
+      ok "reviewer checks public API compatibility and scope against the design doc"
     else
-      bad "planning analyst missing evidence, read-only scope or no-change outcome"
+      bad "reviewer lost the public API or places/scope check"
     fi
-  fi
-  if [ "$name" = "plan-reviewer" ]; then
-    if grep -q 'clean packet' "$f" \
-      && grep -q 'INSUFFICIENT_EVIDENCE' "$f" \
-      && grep -q 'Do not modify files, run tests' "$f" \
-      && grep -q 'A sound plan may be `APPROVED` with no findings' "$f"; then
-      ok "plan reviewer fresh-context, read-only and no-forced-findings rules are explicit"
-    else
-      bad "plan reviewer missing independent, read-only or no-forced-findings rules"
-    fi
-  fi
-
-  # 8. (materialized output only) no unresolved path placeholders leaked through /bootstrap
-  if [ -n "$TARGET_DIR" ]; then
-    if grep -qE '<(SKILLS|AGENTS|TOOL)_DIR>' "$f"; then
-      bad "unresolved placeholder(s): $(grep -oE '<(SKILLS|AGENTS|TOOL)_DIR>' "$f" | sort -u | tr '\n' ' ')— /bootstrap must substitute these"
-    else ok "no unresolved path placeholders"; fi
-  fi
-}
-
-check_tools_descriptors() {
-  printf '\n\033[1m• tools/*.yml descriptors\033[0m\n'
-  command -v python3 >/dev/null 2>&1 || { warn "python3 not available — skipping descriptor schema check"; return; }
-  local f name
-  for f in "$TOOLS_DIR"/*.yml; do
-    name="$(basename "$f")"
-    py_capture "$f" <<'PY'
-import sys, yaml
-req = {"dirs", "frontmatter", "capabilities", "model_control", "hooks_live"}
-try:
-    d = yaml.safe_load(open(sys.argv[1]))
-except Exception as e:
-    print(f"PARSE_ERROR {e}")
-    sys.exit(0)
-missing = req - set((d or {}).keys())
-if missing:
-    print(f"MISSING {' '.join(sorted(missing))}")
-    sys.exit(0)
-mc = d.get("model_control") or {}
-need_mc = {"main_session", "subagent_model", "subagent_effort"}
-missing_mc = need_mc - set(mc)
-if missing_mc:
-    print(f"MODEL_CONTROL_MISSING {' '.join(sorted(missing_mc))}")
-    sys.exit(0)
-allowed = {"per_spawn", "per_role_static", "inherit", "unsupported"}
-invalid = {k: v for k, v in mc.items() if k in need_mc and v not in allowed}
-print(f"MODEL_CONTROL_INVALID {invalid}" if invalid else "OK")
-PY
-    RC="$PY_OUT"
-    case "$RC" in
-      OK) ok "$name: valid YAML, all required keys present" ;;
-      PARSE_ERROR*) bad "$name: $RC" ;;
-      MISSING*) bad "$name: missing required key(s): ${RC#MISSING }" ;;
-      MODEL_CONTROL_MISSING*) bad "$name: missing model_control key(s): ${RC#MODEL_CONTROL_MISSING }" ;;
-      MODEL_CONTROL_INVALID*) bad "$name: invalid model_control value(s): ${RC#MODEL_CONTROL_INVALID }" ;;
-    esac
-  done
-  # bootstrap.py reads dirs.skills with a dependency-free line parser; it must agree with YAML.
-  PYTHONDONTWRITEBYTECODE=1 py_capture "$ROOT/.apm/skills/bootstrap/bootstrap.py" "$TOOLS_DIR" <<'PY'
-import importlib.util, pathlib, sys, yaml
-spec = importlib.util.spec_from_file_location("agent_army_bootstrap", sys.argv[1])
-module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
-wrong = []
-for f in sorted(pathlib.Path(sys.argv[2]).glob("*.yml")):
-    want = (yaml.safe_load(f.read_text()).get("dirs") or {}).get("skills")
-    got = module.skills_dir(f.stem)
-    if got != want:
-        wrong.append(f"{f.stem}: {got} != {want}")
-print("WRONG " + "; ".join(wrong) if wrong else "OK")
-PY
-  RC="$PY_OUT"
-  [ "$RC" = OK ] && ok "bootstrap.py skills_dir() matches dirs.skills in every descriptor" || bad "bootstrap.py skills_dir() disagrees with descriptors: ${RC#WRONG }"
-}
-
-check_tool_packaging() {
-  [ "$V2_TARGET" = 1 ] && return
-  [ -n "$DESC_HOOK_MECH" ] || return   # only meaningful in target-dir mode with a resolved descriptor
-  printf '\n\033[1m• tool packaging: %s\033[0m\n' "$TOOL_NAME"
-
-  local hooks_dir="$BASE"
-  [ -n "$DESC_HOOKS_SUB" ] && hooks_dir="$BASE/$DESC_HOOKS_SUB"
-  local IFS=','; local live=($DESC_HOOKS_LIVE); unset IFS
-  local all_hooks=(guard.sh format.sh gate.sh verify.sh detect.sh git-pre-commit.sh) h l want
-  for h in "${all_hooks[@]}"; do
-    want=0
-    for l in "${live[@]}"; do [ "$l" = "$h" ] && want=1; done
-    if [ "$want" = 1 ]; then
-      [ -f "$hooks_dir/$h" ] && ok "hook present (expected): $h" || bad "hook MISSING (descriptor expects it): $h"
-    else
-      [ -f "$hooks_dir/$h" ] && bad "inert hook present (descriptor does NOT list it as live): $h" || ok "inert hook correctly ABSENT: $h"
-    fi
-  done
-
-  local settings="$BASE/settings.json"
-  if [ "$DESC_HOOK_MECH" = "claude-settings" ]; then
-    [ -f "$settings" ] && ok "settings.json present (hook_mechanism=claude-settings)" || bad "settings.json MISSING (hook_mechanism=claude-settings)"
-  else
-    [ -f "$settings" ] && bad "settings.json present but hook_mechanism=$DESC_HOOK_MECH (should be absent — hooks are inert)" || ok "settings.json correctly absent (hook_mechanism=$DESC_HOOK_MECH)"
-  fi
-
-  if [ "$DESC_SUBAGENTS" != "true" ]; then
-    if [ -d "$AGENTS_DIR" ] && ls "$AGENTS_DIR"/*.md >/dev/null 2>&1; then
-      bad "capabilities.subagents=false but agent files exist at $AGENTS_DIR"
-    else
-      ok "capabilities.subagents=false and no agent files materialized (AGENTS.md + git/CI degrade honored)"
-    fi
-  fi
-}
-
-check_v2_profile() {
-  [ "$V2_TARGET" = 1 ] || return
-  printf '\n\033[1m• v0.3.1 profile\033[0m\n'
-  [ -f "$BASE/.agent-army/config.json" ] && ok "config.json present" || return
-  python3 - "$BASE" <<'PY'
-import json, pathlib, sys
-root = pathlib.Path(sys.argv[1])
-try:
-    c = json.loads((root / '.agent-army/config.json').read_text())
-    assert c.get('version') == 2
-    for layer in ('runtime_hooks', 'git_precommit', 'ci'):
-        assert c['enforcement'][layer]['mode'] in {'army','external','disabled','blocked'}
-    for job in c.get('quality', {}).values():
-        if job is not None:
-            assert isinstance(job.get('cwd'), str) and isinstance(job.get('argv'), list)
-except Exception as e:
-    print(e)
-    sys.exit(1)
-PY
-  [ $? -eq 0 ] && ok "config ownership + structured commands valid" || bad "invalid v0.3 config"
-  if grep -q '"mode": "army"' "$BASE/.agent-army/config.json"; then
-    [ -f "$BASE/.agent-army/runtime.py" ] && ok "runtime.py present for owned control" || bad "runtime.py missing for owned control"
-  else
-    [ ! -f "$BASE/.agent-army/runtime.py" ] && ok "no runtime installed when all controls are non-Army" || ok "runtime present without owned control"
-  fi
-  local role
-  for role in architect coder tester code-reviewer security-auditor perf-auditor docs-writer planning-analyst plan-reviewer; do
-    if grep -q '"target": "windsurf"' "$BASE/.agent-army/config.json"; then
-      [ -f "$BASE/.windsurf/skills/agent-army-$role/SKILL.md" ] && ok "fallback role: $role" || bad "fallback role missing: $role"
-    elif grep -q '"target": "gemini"' "$BASE/.agent-army/config.json"; then
-      [ -f "$BASE/.gemini/agents/agent-army-$role.md" ] && ok "Gemini adapter role: $role" || bad "Gemini adapter role missing: $role"
-    else
-      ls "$AGENTS_DIR"/agent-army-"$role".agent >/dev/null 2>&1 && ok "canonical source role: $role" || bad "canonical source role missing: $role"
-    fi
-  done
-}
-
-check_v2_source() {
-  [ -z "$TARGET_DIR" ] || return
-  printf '\n\033[1m• v0.3 generator safety\033[0m\n'
-  if python3 - "$ROOT/.apm/skills/bootstrap/bootstrap.py" "$ROOT/.apm/skills/bootstrap/army.py" "$ROOT/.apm/skills/bootstrap/armylib.py" "$BASE/runtime.py" <<'PY'
-import sys
-for path in sys.argv[1:]:
-    compile(open(path, encoding='utf-8').read(), path, 'exec')
-PY
-  then ok "bootstrap/runtime Python compiles"; else bad "bootstrap/runtime Python does not compile"; fi
-  if rg -n '(^|[^[:alnum:]_])(source|eval)[[:space:]]' "$BASE/hooks" "$BASE/runtime.py" >/dev/null; then
-    bad "runtime contains shell source/eval"
-  else
-    ok "runtime contains no shell source/eval"
-  fi
-  if rg -n '^\.apm/(agents|hooks)/' "$ROOT/.gitignore" >/dev/null 2>&1; then
-    bad "source repo must not ship active local APM agents/hooks"
-  else
-    ok "source repo ships no active local APM agents/hooks"
   fi
 }
 
@@ -435,46 +128,30 @@ check_skill() {
   [ -n "$(yaml_key "$f" name)" ] && ok "has name" || bad "missing 'name:'"
   [ -n "$(yaml_key "$f" description)" ] && ok "has description" || bad "missing 'description:'"
   if [ "$base" = "deliver" ]; then
-    # The skill folder is one contract: SKILL.md plus the reference files it reads on demand.
-    local g; g="$(mktemp)"; cat "$f" "$(dirname "$f")"/references/*.md > "$g"
-    if grep -q 'RESOLVE THE EXECUTION SCOPE' "$g" \
-      && grep -q 'no argument → resume the single unfinished task or PR only when exactly one exists' "$g" \
-      && grep -q 'MODEL & EFFORT ROUTING' "$g" \
-      && grep -q 'MANDATORY BLUEPRINT + ROUTING + SCOPE GATE' "$g" \
-      && grep -q 'SCOPE-AWARE ROUTING' "$g" \
-      && grep -q 'Per-role static routing' "$g" \
-      && grep -q 'Inherit fallback' "$g" \
-      && grep -q 'Autonomous' "$g" \
-      && grep -q 'Interactive' "$g" \
-      && grep -q 'INTERACTION CARD' "$g" \
-      && grep -q 'Interaction policy: supervised' "$g" \
-      && grep -q 'migrated to interactive' "$g" \
-      && grep -q 'resumes as `task plan`' "$g" \
-      && grep -q 'task-review Interaction Card' "$g" \
-      && grep -q 'behavior, significant cases, verification and exact write list' "$g" \
-      && grep -q 'focused diff summary, GREEN' "$g" \
-      && grep -q 'PERSIST EVERY ROLE TRANSITION' "$g" \
-      && grep -q 'switch and continue | stay current' "$g" \
-      && grep -q 'then re-run the selected audits' "$g" \
-      && grep -q 'verdict directly to coder' "$g" \
-      && grep -q 'Final review is a pause in both modes' "$g" \
-      && grep -q 'ready_for_human_review' "$g" \
-      && grep -q 'Never change a' "$g" \
-      && grep -q 'UI/CLI/API model' "$g" \
-      && grep -q 'legacy value on read' "$g" \
-      && grep -q '`do zrobienia` → `open`, `w trakcie` → `in progress`, `do testów` → `in testing`, `do review` → `in review`, `wykonane` → `done`, `czeka na decyzję` → `awaiting decision`, `zablokowane` → `blocked`, `warunkowe` → `conditional`' "$g" \
-      && [ "$(grep -cE 'do zrobienia|w trakcie|do testów|wykonane|czeka na decyzję|zablokowane|warunkowe' "$g")" -eq 1 ]; then
-      ok "deliver interaction modes, routing and closure loop are explicit"
+    if grep -q 'git rev-parse --show-toplevel' "$f" \
+      && grep -q 'design-docs/<slug>.md' "$f" \
+      && grep -q 'wait for one reply' "$f" \
+      && grep -q 'verbatim' "$f" \
+      && grep -q 'fails without the change' "$f" \
+      && grep -q 'fresh context' "$f" \
+      && grep -q 'scripts/removals.py' "$f" \
+      && grep -q 'Never pass your own reasoning' "$f" \
+      && grep -q '`delivered (evidence)`' "$f" \
+      && grep -q '`Proposed`' "$f" \
+      && grep -q 'Never mark one `Accepted` yourself' "$f" \
+      && grep -q 'Loop breaker' "$f" \
+      && grep -q 'Never commit without' "$f"; then
+      ok "deliver: one plan check, regression tests, one fresh review, records, resume and no commit"
     else
-      bad "deliver missing resolve, routing or closure-loop rule"
+      bad "deliver missing a lite-flow rule (plan check, tests, fresh review, records, loop breaker or commit approval)"
     fi
-    rm -f "$g"
   fi
   if [ "$base" = "adapt-army" ]; then
     if grep -q 'Army Improvement Proposal' "$f" \
       && grep -q 'state.json' "$f" \
       && grep -q 'live relevant `<skill>/SKILL.md`' "$f" \
-      && grep -q 'no raw user message, secret, blueprint path or `design-docs` reference' "$f" \
+      && grep -q 'no raw user message, secret or `design-docs` reference' "$f" \
+      && grep -q 'Remove when' "$f" \
       && grep -q '/new-skill' "$f" \
       && grep -q 'Never silently mutate' "$f"; then
       ok "adapt-army feedback routing and approval boundary are explicit"
@@ -492,142 +169,46 @@ check_skill() {
       bad "new-skill missing source, render or safety contract"
     fi
   fi
-  if [ "$base" = "bootstrap" ]; then
-    if grep -q 'Update detection' "$f" \
-      && grep -q -- '--mode auto --dry-run' "$f" \
-      && grep -q 'incremental migration' "$f" \
-      && grep -q 'feedback-router block' "$f"; then
-      ok "bootstrap incremental-update contract is explicit"
-    else
-      bad "bootstrap missing incremental-update contract"
-    fi
-  fi
 }
 
-# Compare public Markdown contracts across their author/executor. This checks
-# structure and synchronization, not whether an LLM follows the instructions.
-check_interaction_contract() {
-  if python3 - "$ROOT" <<'PY_CONTRACT'
+# /deliver's design doc and the review roster agree with each other.
+# This checks structure and synchronization, not whether an LLM follows the instructions.
+check_deliver_contract() {
+  if py_capture --merge "$ROOT" <<'PY_CONTRACT'
 import pathlib, re, sys
-root = pathlib.Path(sys.argv[1])
-deliver_dir = root / '.apm/skills/deliver'
-deliver = (deliver_dir / 'SKILL.md').read_text()
-# Rules moved to references/ still belong to the deliver contract.
-deliver_all = deliver + ''.join(f.read_text() for f in sorted((deliver_dir / 'references').glob('*.md')))
-architect = (root / '.apm/skills/bootstrap/baseline/core/agents/architect.md').read_text()
-agents_dir = root / '.apm/skills/bootstrap/baseline/core/agents'
-
-def fields(text, heading):
-    section = text.split('## ' + heading + '\n', 1)[1]
-    section = re.split(r'\n(?:## |---|`{3,})', section, maxsplit=1)[0]
-    return dict(re.findall(r'^- \*\*(.+?):\*\* (.+)$', section, re.M))
-
-LEGACY_LINE = 'A PR paused at a legacy `RED acceptance`, `baseline acceptance` or `implementation acceptance` card resumes as `task plan`'
-
-def choices(value):
-    return {item.strip() for item in value.strip('[]').split('|')} - {'none'}
-
+root = pathlib.Path(sys.argv[1]); skills = root / '.apm/skills'
+deliver = (skills / 'deliver/SKILL.md').read_text()
+agents = skills / 'deliver/roles'
 try:
-    cards = [fields(text, 'Interaction Card') for text in (deliver, architect)]
-    required = {'Checkpoint', 'Progress', 'Completed', 'Evidence', 'Review focus', 'Question', 'Options', 'Discussion'}
-    assert all(set(card) == required for card in cards), 'interaction card fields differ or are missing'
-    for name in ('Checkpoint', 'Options'):
-        assert choices(cards[0][name]) == choices(cards[1][name]), f'{name} choices drifted between author and executor'
-    assert {'behavior decision', 'task plan', 'task review', 'final review'} <= choices(cards[0]['Checkpoint']), 'missing lifecycle checkpoint'
-    # D19: the separate RED / baseline / implementation acceptance pauses fold into `task plan`.
-    legacy = {'RED acceptance', 'baseline acceptance', 'implementation acceptance'}
-    for name, text in (('deliver', deliver), ('architect', architect)):
-        left = [c for c in legacy if c in text.replace(LEGACY_LINE, '')]
-        assert not left, f'{name} still lists removed checkpoints: {sorted(left)}'
-    # One delivery ledger: Task Roadmap. Planning has its own bounded milestone table.
-    assert '## Task Roadmap' in architect and '\n## Execution Progress\n' not in architect, 'progress must come from the Task Roadmap, not a second ledger'
-    # Two readers: a plain-language section per file, and correction tiers that keep edits small.
-    assert architect.count('## For you\n') == 2, 'manifest and PR skeletons each need a For you section'
-    # One owner per human-facing fact: status once, a per-PR index, a task-tagged end state and one code shape per PR.
-    manifest_you, pr_you = [s.split('\n## ', 1)[0] for s in architect.split('## For you\n')[1:3]]
-    assert manifest_you.index('**What will be built:**') < manifest_you.index('**Where it stands:**'), 'manifest For you must start with What will be built'
-    assert 'one line per PR' in manifest_you and 'no task detail' in manifest_you, 'manifest index must be one line per PR'
-    assert 'Where it stands' in pr_you and 'What changes' not in pr_you, 'PR For you must point at the status, not repeat it'
-    assert pr_you.count('**What you will see at the end:**') == 1 and pr_you.count('**How it will look in code:**') == 1, 'PR For you needs one end state and one code shape'
-    assert '([PR].[n])' in pr_you, 'end-state items and code-shape nodes need task tags'
-    tasks = architect.split('### Task [ID].1:', 1)[1].split('````', 1)[0]
-    assert 'How it will look in code' not in tasks and '**Mirrors:**' in tasks, 'tasks get no diagram; mirroring contracts name their source'
-    assert 'Anchor a mirroring contract in the mirrored code' in architect, 'architect lost the anchored-contract rule'
-    for rule in ('`Where it stands`', 'its own diagram', 'open the mirrored file'):
-        assert rule in ' '.join((agents_dir / 'plan-reviewer.md').read_text().split()), f'plan-reviewer lost readability check: {rule}'
-    assert all(t in architect for t in ('**minor**', '**task**', '**core**', 'consistency check')), 'Rule 9 correction tiers or consistency check missing'
-    assert '**Small corrections stay small.**' in deliver and 'Never ask the user to\n  approve the plan of a fix they just asked for.' in deliver, 'deliver lost the small-correction fast path'
-    reviewer = (root / '.apm/skills/bootstrap/baseline/core/agents/code-reviewer.md').read_text()
-    assert '**UI SEMANTICS**' in reviewer and '**ACCESSIBLE UI:**' in architect, 'UI accessibility basics missing from reviewer or architect'
-    assert '## 1.8 · WHERE ARTIFACTS GO' in deliver and 'never cite `/tmp`' in deliver, 'deliver lost the artifact convention'
-    agents = root / '.apm/skills/bootstrap/baseline/core/agents'
-    for role in ('code-reviewer', 'security-auditor', 'perf-auditor', 'tester', 'coder', 'docs-writer', 'plan-reviewer', 'planning-analyst'):
-        assert '`/deliver` section 1.8' in (agents / f'{role}.md').read_text(), f'{role} does not point at the artifact convention'
-    assert '**README AT FEATURE LEVEL**' in (agents / 'docs-writer.md').read_text(), 'docs-writer lost the README altitude rule'
-    assert '| final | Whole-feature audit' in architect and '**Whole-feature audit.**' in deliver_all and 'reviews/feature-review.md' in deliver_all, 'whole-feature audit missing from plan or executor'
-    assert '**removals across the whole feature:**' in (agents / 'code-reviewer.md').read_text(), 'feature-mode removals check missing'
-    # One closure order, a task is done at its accepted review, and every audit packet carries the removal list.
-    assert '**Closure, in this order, when every task of the PR is `done`:**' in deliver_all and 'references/closure.md' in deliver, 'deliver lost the single closure order'
-    assert 'the task review accepted → `done`' in ' '.join(deliver.split()), 'task done mapping must follow the accepted task review'
-    assert 'scripts/removals.py' in deliver, 'audit packets lost the removal list'
-    session = fields(architect, 'Planning Session')
-    assert set(session) == {
-        'Stage', 'Detail policy', 'Progress', 'Finish condition', 'Open question',
-        'Decisions', 'Evidence', 'Plan revision', 'Review', 'Next action',
-    }, 'Planning Session needs durable detail policy, milestones and finish condition'
-    assert choices(session['Detail policy'].split(';')[0] + ']') == {
-        'next-task', 'all-tasks',
-    }, 'planning depth must be explicit, separate from the interaction mode'
-    assert '| Step | Planning milestone | Status | Completion evidence |' in architect, 'missing planning milestone ledger'
-    assert '| compose |' in architect and '| review |' in architect, 'planning must end with composition and review'
-    author_rules = ' '.join(architect.split())
-    executor_rules = ' '.join(deliver.split())
-    for rule in (
-        'before the first planning question',
-        'explicit user override',
-        'required planning milestones are `done`',
-        'A counter alone is not a finish condition',
-    ):
-        assert rule in author_rules, f'architect lost planning rule: {rule}'
-    for rule in (
-        '**Planning-first resume.**',
-        '**Planning readiness.**',
-        'Never overwrite `Planning Session.Progress`',
-        'A partial architect handoff',
-    ):
-        assert rule in executor_rules, f'deliver lost planning boundary: {rule}'
-    plan_reviewer = (agents / 'plan-reviewer.md').read_text()
-    assert 'Planning Session.Detail policy' in plan_reviewer and 'architect Rule 13' in plan_reviewer, \
-        'plan review must check the requested detail scope, not just the first PR'
-    fixture = root / 'tests/fixtures/planning-roles/architect-full-plan'
-    saved = (fixture / 'repo/design-docs/REPORT-LINKS/00_CORE_MANIFEST.md').read_text()
-    saved_session = fields(saved, 'Planning Session')
-    assert set(saved_session) == set(session), 'full-plan resume fixture drifted from the manifest skeleton'
-    assert saved_session['Stage'] == 'discussion' and saved_session['Detail policy'].startswith('all-tasks;'), \
-        'full-plan fixture must resume unfinished planning with the explicit override'
-    assert '| compose |' in saved and '| review |' in saved and '| current |' in saved, \
-        'full-plan fixture must retain the route after its first completed decision'
-    assert all((fixture / f).is_file() for f in ('request.md', 'expected.md')), 'full-plan fixture packet missing'
-    seeded = root / 'tests/fixtures/planning-roles/reviewer-readability'
-    assert all((seeded / f).is_file() for f in ('request.md', 'expected.md')), 'plan-reviewer readability fixture missing'
-    state = fields(architect, 'Execution State')
-    assert 'Temporary delegation' in state, 'temporary authorization cannot survive resume'
-    assert choices(state['Interaction policy'].split(' — ')[0] + ']') == {'autonomous', 'interactive', 'unset'}, 'unexpected third interaction mode'
-    # D13: the mode recommendation names only bottlenecks the architect can write.
-    rule = re.search(r'Recommend \*\*Interactive\*\* if any selected task has `Bottleneck` `([^`]+)`', deliver)
-    assert rule, 'deliver has no mode recommendation rule'
-    enum = re.search(r'^- \*\*Bottleneck:\*\* \[([^\]]+)\]', architect, re.M)
-    assert enum, 'architect has no Bottleneck enum'
-    unknown = choices(rule.group(1)) - choices(enum.group(1))
-    assert not unknown, f'mode rule names unknown bottlenecks: {sorted(unknown)}'
-except (AssertionError, IndexError) as exc:
-    print(f'Interaction contract: {exc}', file=sys.stderr)
+    skeleton = re.search(r'## Design doc skeleton\n\n```md\n(.*?)```', deliver, re.S)
+    assert skeleton, 'deliver has no design doc skeleton'
+    body = skeleton.group(1)
+    fields = re.findall(r'^- \*\*(.+?):\*\*', body, re.M)
+    sections = re.findall(r'^## (.+)$', body, re.M)
+    assert fields == ['Work item', 'Base', 'Next'], f'design doc header fields: {fields}'
+    assert sections == ['Goal', 'Out of scope', 'Places', 'Decisions', 'Tests', 'Review'], f'design doc sections: {sections}'
+    prose_raw = deliver.split('## Design doc skeleton')[0]
+    for name in sections + ['Next', 'Base']:
+        assert f'`{name}`' in prose_raw, f'rules never name design doc field `{name}`'
+    assert '# ADR-NNN' not in deliver, 'deliver embeds an ADR template; point at the advisor contract'
+    assert 'advisor-contract.md' in deliver, 'deliver does not point at the advisor contract for records'
+    rules = re.search(r'<rules>(.*?)</rules>', deliver, re.S)
+    assert rules and len(re.findall(r'^\d+\. ', rules.group(1), re.M)) <= 12, 'deliver needs <rules> with at most 12 rules'
+    shipped = sorted(f.stem for f in agents.glob('*.md'))
+    assert shipped == ['code-reviewer', 'perf-auditor', 'security-auditor'], f'review roles: {shipped}'
+    for role in shipped:
+        assert f'roles/{role}.md' in deliver, f'deliver never names roles/{role}.md'
+    for role in shipped:
+        text = (agents / f'{role}.md').read_text()
+        assert 'design doc' in text and '`/deliver` section' not in text, f'{role} does not take the design doc packet'
+except (AssertionError, IndexError, KeyError, ValueError) as exc:
+    print(f'deliver contract: {exc}')
     sys.exit(1)
 PY_CONTRACT
   then
-    ok "interaction cards agree; separate planning/delivery ledgers, durable depth and readiness gate are present; correction tiers, delegation and mode rule agree"
+    ok "design doc skeleton and rules agree; deliver names all three review roles"
   else
-    bad "interaction contract mismatch"
+    bad "$PY_OUT"
   fi
 }
 
@@ -752,16 +333,15 @@ PY_ADVISOR
   fi
 }
 
-# The interaction-pace:v1 paragraph is copied verbatim into the advisor contract, /deliver and
-# the baseline AGENTS.md. Every copy that exists must match the contract's.
+# The interaction-pace:v1 paragraph lives in the advisor contract. Any other shipped file that copies it
+# must match the contract's copy.
 check_interaction_pace() {
   local out rc
   py_capture --merge "$ROOT" <<'PY_PACE'
 import pathlib, sys
 root = pathlib.Path(sys.argv[1])
 OPEN, CLOSE = '<!-- interaction-pace:v1 -->', '<!-- /interaction-pace:v1 -->'
-files = ['.apm/skills/product/advisor-contract.md', '.apm/skills/deliver/SKILL.md',
-         '.apm/skills/bootstrap/baseline/AGENTS.md']
+files = ['.apm/skills/product/advisor-contract.md', '.apm/skills/deliver/SKILL.md']
 copies, errors = {}, []
 for rel in files:
     p = root / rel
@@ -773,8 +353,8 @@ for rel in files:
         continue
     copies[rel] = t[t.index(OPEN):t.index(CLOSE)]
 ref = copies.get(files[0])
-if copies and ref is None:
-    errors.append('interaction-pace:v1 copies exist but the advisor contract has none')
+if ref is None:
+    errors.append('the advisor contract has no interaction-pace:v1 block')
 for rel, c in copies.items():
     if ref is not None and c != ref:
         errors.append(f'{rel}: interaction-pace:v1 differs from the advisor contract')
@@ -793,86 +373,64 @@ PY_PACE
   fi
 }
 
-# One ADR dialect per target repo: the docs-writer skeleton and the advisor contract carry the
-# same field names and the same status set (PR 6, Task 6.2).
+# One ADR dialect per target repo: the advisor contract owns the only ADR template; /deliver and every
+# other shipped file point at it instead of carrying a copy.
 check_adr_parity() {
   local out rc
   py_capture --merge "$ROOT" <<'PY_ADR'
 import pathlib, re, sys
-root = pathlib.Path(sys.argv[1])
-srcs = {'docs-writer': '.apm/skills/bootstrap/baseline/core/agents/docs-writer.md',
-        'advisor contract': '.apm/skills/product/advisor-contract.md'}
-def template(rel):
-    blocks = [b for b in re.findall(r'```md\n(.*?)```', (root / rel).read_text(), re.S)
-              if b.startswith('# ADR-NNN')]
-    if len(blocks) != 1:
-        return None
-    b = blocks[0]
-    fields = re.findall(r'^- ([A-Z][A-Za-z ]*):', b, re.M) + re.findall(r'^## (.+)$', b, re.M)
-    status = re.search(r'^- Status: (.+)$', b, re.M)
-    return fields, {x.strip() for x in status.group(1).split('|')} if status else set()
-got = {name: template(rel) for name, rel in srcs.items()}
-errors = [f'{n}: needs exactly one ```md ADR-NNN template' for n, t in got.items() if t is None]
-if not errors:
-    (fa, sa), (fb, sb) = got.values()
-    if fa != fb:
-        errors.append(f'ADR fields differ: docs-writer {fa} vs contract {fb}')
-    if sa != sb or not sa:
-        errors.append(f'ADR statuses differ: docs-writer {sorted(sa)} vs contract {sorted(sb)}')
+root = pathlib.Path(sys.argv[1]); skills = root / '.apm/skills'
+owner = skills / 'product/advisor-contract.md'
+errors = []
+for f in sorted(skills.rglob('*.md')):
+    n = len([b for b in re.findall(r'```md\n(.*?)```', f.read_text(), re.S) if b.startswith('# ADR-NNN')])
+    if f == owner and n != 1:
+        errors.append(f'{f.relative_to(root)}: needs exactly one ```md ADR-NNN template')
+    elif f != owner and n:
+        errors.append(f'{f.relative_to(root)}: carries an ADR template copy; point at product/advisor-contract.md')
 for e in errors:
     print(e)
 sys.exit(1 if errors else 0)
 PY_ADR
   rc=$?; out="$PY_OUT"
   if [ "$rc" -eq 0 ]; then
-    ok "ADR template identical in docs-writer and advisor contract"
+    ok "one ADR template, in the advisor contract"
   else
     while IFS= read -r line; do bad "$line"; done <<<"$out"
   fi
 }
 
 # Package rules (PR 7, Task 7.2). Each rule prints one ok/bad/warn line:
-# (a) registry: bootstrap.py SKILLS == .apm/skills dirs == .apm/commands wrappers, each wrapper
-#     pointing at .agents/skills/<name>/SKILL.md, and the product list here == PRODUCT_SKILLS there;
+# (a) registry: CORE_SKILLS + PRODUCT_SKILLS == .apm/skills dirs == .apm/commands wrappers, each wrapper
+#     pointing at .agents/skills/<name>/SKILL.md;
 # (b) no third-party install guidance (npx skills, /plugin install, apm install of another package);
 # (c) every .apm/SOURCES.md row names repo, file, a 7+ hex commit and a license;
 # (d) WARN for a product-skill description over 300 chars;
 # (e) relative links in .apm/README.md and the product skills resolve.
 check_package_rules() {
   local out line
-  py_capture --merge "$ROOT" $PRODUCT_SKILLS <<'PY_PACKAGE'
-import ast, pathlib, re, sys
-root = pathlib.Path(sys.argv[1]); product = sys.argv[2:]
+  py_capture --merge "$ROOT" "$CORE_SKILLS" $PRODUCT_SKILLS <<'PY_PACKAGE'
+import pathlib, re, sys
+root = pathlib.Path(sys.argv[1]); core = sys.argv[2].split(); product = sys.argv[3:]
 apm = root / '.apm'
 
 def emit(kind, msg):
     print(f'{kind}\t{msg}')
 
 # (a) registry agreement
-names = {}
-for node in ast.parse((apm / 'skills/bootstrap/bootstrap.py').read_text()).body:
-    if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
-        target = node.targets[0].id
-        if target in {'CORE_SKILLS', 'PRODUCT_SKILLS', 'SKILLS'}:
-            value = node.value
-            if isinstance(value, ast.BinOp) and isinstance(value.op, ast.Add):
-                names[target] = names[value.left.id] + names[value.right.id]
-            else:
-                names[target] = tuple(ast.literal_eval(value))
-registry = set(names.get('SKILLS', ()))
+listed = core + product
+registry = set(listed)
 dirs = {d.name for d in (apm / 'skills').iterdir() if (d / 'SKILL.md').is_file()}
 wrappers = {f.stem for f in (apm / 'commands').glob('*.md')}
 errors = []
-if len(registry) != len(names.get('SKILLS', ())):
-    errors.append('SKILLS has duplicates')
+if len(registry) != len(listed):
+    errors.append('the registry has duplicates')
 for label, other in (('.apm/skills dirs', dirs), ('.apm/commands wrappers', wrappers)):
     if other != registry:
-        errors.append(f'SKILLS vs {label}: missing {sorted(registry - other)}, extra {sorted(other - registry)}')
+        errors.append(f'registry vs {label}: missing {sorted(registry - other)}, extra {sorted(other - registry)}')
 for name in sorted(wrappers):
     if f'.agents/skills/{name}/SKILL.md' not in (apm / 'commands' / f'{name}.md').read_text():
         errors.append(f'wrapper {name}.md does not point at .agents/skills/{name}/SKILL.md')
-if set(product) != set(names.get('PRODUCT_SKILLS', ())):
-    errors.append(f'check.sh PRODUCT_SKILLS {sorted(product)} != bootstrap.py PRODUCT_SKILLS')
 if errors:
     emit('BAD', 'registry: ' + '; '.join(errors))
 else:
@@ -1009,10 +567,10 @@ PY_PACKAGE
 }
 
 # Contract hygiene (AGENTS.md "Changing a contract"). Each rule prints one ok/bad/warn line:
-# (a) every place that names the package version agrees with armylib.PACKAGE_VERSION;
+# (a) the package version in apm.yml is readable;
 # (b) a branch that changes shipped content (.apm/skills) carries a version above its base's;
-# (c) retired wording appears in no shipped contract (only the legacy reference may name it);
-# (d) a skill's reference/script files and the paths its SKILL.md names match both ways;
+# (c) retired wording appears in no shipped contract (only a migration note may name it);
+# (d) a skill's reference/script/role files and the paths its SKILL.md names match both ways;
 # (e) helper scripts compile and removals.py runs.
 check_contract_hygiene() {
   local out kind line
@@ -1024,20 +582,12 @@ def git(*a):
     r = subprocess.run(['git', '-C', str(root), *a], capture_output=True, text=True)
     return r.stdout.strip() if r.returncode == 0 else None
 
-# (a) one version everywhere
-ver = re.search(r'PACKAGE_VERSION = "([^"]+)"', (skills / 'bootstrap/armylib.py').read_text()).group(1)
-places = {
-    'apm.yml': (root / 'apm.yml', r'^version: (\S+)'),
-    'bootstrap.py docstring': (skills / 'bootstrap/bootstrap.py', r'\(package (\S+), profile schema'),
-    'bootstrap SKILL.md': (skills / 'bootstrap/SKILL.md', r'Agent Army v(\d[\w.]*)\.'),
-    'AGENTS.md': (root / 'AGENTS.md', r'deterministic (\S+) generator'),
-}
-wrong = []
-for name, (path, rx) in places.items():
-    m = re.search(rx, path.read_text(), re.M)
-    if not m or m.group(1) != ver:
-        wrong.append(f'{name}: {m.group(1) if m else "missing"}')
-emit('BAD' if wrong else 'OK', f'version {ver} disagrees in ' + ', '.join(wrong) if wrong else f'version {ver} is the same in armylib, apm.yml, bootstrap and AGENTS.md')
+# (a) one version, in apm.yml
+def version(text):
+    m = re.search(r'^version: (\d+\.\d+\.\d+)$', text or '', re.M)
+    return m.group(1) if m else None
+ver = version((root / 'apm.yml').read_text())
+emit('OK' if ver else 'BAD', f'package version {ver} (apm.yml)' if ver else 'apm.yml has no X.Y.Z version')
 
 # (b) shipped change => bumped version
 base = None
@@ -1049,10 +599,8 @@ if not base:
     emit('WARN', 'no main branch to compare the version with; skipped the bump check')
 else:
     changed = subprocess.run(['git', '-C', str(root), 'diff', '--quiet', base, '--', '.apm/skills'], capture_output=True).returncode != 0
-    old = git('show', f'{base}:.apm/skills/bootstrap/armylib.py') or ''
-    m = re.search(r'PACKAGE_VERSION = "([^"]+)"', old)
-    old_ver = m.group(1) if m else None
-    key = lambda v: tuple(int(x) for x in re.findall(r'\d+', v))
+    old_ver = version(git('show', f'{base}:apm.yml'))
+    key = lambda v: tuple(int(x) for x in re.findall(r'\d+', v or ''))
     if not changed:
         emit('OK', 'no shipped content changed since main; no version bump needed')
     elif old_ver and key(ver) <= key(old_ver):
@@ -1089,22 +637,40 @@ RETIRED = {
     '**What changes:**': 'PR For you uses What you will see at the end',
     '**Full scope:**': 'PR end states and the manifest index own the scope',
     'Agent Execution Guidelines': 'shared rules live in the manifest Execution rules',
+    # 0.10.0 (ADR-003): the planning/TDD pipeline and its vocabulary are retired.
+    '`architect`': 'role retired in 0.10.0; /deliver writes the design doc itself',
+    '`tester`': 'role retired in 0.10.0; /deliver writes the regression tests',
+    '`coder`': 'role retired in 0.10.0',
+    '`docs-writer`': 'role retired in 0.10.0; /deliver updates the records',
+    'planning-analyst': 'role retired in 0.10.0',
+    'plan-reviewer': 'role retired in 0.10.0',
+    '/new-agent': 'skill retired in 0.10.0; a recurring need is a rule in AGENTS.md or a skill',
+    'Interaction Card': 'one plan check replaces the cards (0.10.0)',
+    'Task Roadmap': 'the design doc Places list replaces it (0.10.0)',
+    '00_CORE_MANIFEST': 'blueprints are read once on migration (0.10.0)',
+    'ARCHITECTURAL_ALIGNMENT_NEEDED': 'the reviewer returns NEEDS_DECISION (0.10.0)',
+    'Micro-Blueprint': 'the reviewer gives a Repair Plan (0.10.0)',
+    '/bootstrap': 'skill retired in 0.10.0; /deliver needs no setup',
+    '../bootstrap': 'skill retired in 0.10.0',
+    'army.py': 'use `git rev-parse --show-toplevel` (0.10.0)',
+    'runtime.py': 'repos keep their own hooks and CI (0.10.0)',
+    '.agent-army/config.json': 'commands come from the repo (0.10.0)',
+    '.agent-army/agents': 'no local role overrides; a review rule goes in AGENTS.md (0.10.0)',
+    'existing agent': 'no roles to extend (0.10.0): AGENTS.md, a repo control or a skill',
+    'existing-agent': 'no roles to extend (0.10.0): AGENTS.md, a repo control or a skill',
+    'agent team': 'no agent team since 0.10.0',
+    'external/disabled': 'bootstrap ownership modes are retired (0.10.0)',
+    '[PR.task]': 'blueprint report paths are retired (0.10.0)',
+    '_STANDARD': 'the role standard is docs/role-standard.md, not shipped (0.10.0)',
 }
-LEGACY_OK = {skills / 'deliver/references/legacy.md'}
-# The migration step that tells users about the rename may name the old command.
-PHRASE_OK = {'/ship': {skills / 'bootstrap/SKILL.md'}}
-contracts = [p for p in skills.rglob('*.md') if p not in LEGACY_OK]
+# The migration notes that tell users about a rename or retirement may name the old wording.
+DELIVER = {skills / 'deliver/SKILL.md'}
+PHRASE_OK = {phrase: DELIVER for phrase in ('00_CORE_MANIFEST', '.agent-army/agents')}
+apm = root / '.apm'
+contracts = list(skills.rglob('*.md')) + list((apm / 'commands').glob('*.md')) + [apm / 'README.md']
 hits = []
 for p in contracts:
-    older_blueprint = False
     for n, line in enumerate(p.read_text().splitlines(), 1):
-        if p == skills / 'bootstrap/baseline/core/agents/architect.md':
-            if line.startswith('- **Older blueprint:**'):
-                older_blueprint = True
-            elif not line.startswith('  '):
-                older_blueprint = False
-        if older_blueprint:
-            continue  # only this bullet and its indented continuation may name legacy fields
         for phrase, why in RETIRED.items():
             if phrase in line and p not in PHRASE_OK.get(phrase, ()):
                 hits.append(f'{p.relative_to(root)}:{n} "{phrase}" ({why})')
@@ -1114,15 +680,15 @@ emit('BAD' if hits else 'OK', 'retired wording still in contracts: ' + '; '.join
 bad = []
 for skill in sorted(d for d in skills.iterdir() if (d / 'SKILL.md').is_file()):
     text = (skill / 'SKILL.md').read_text()
-    named = set(re.findall(r'`((?:references|scripts)/[\w./-]+)`', text))
+    named = set(re.findall(r'`((?:references|scripts|roles)/[\w./-]+)`', text))
     for rel in named:
         if not (skill / rel).is_file():
             bad.append(f'{skill.name}: names missing {rel}')
-    for sub in ('references', 'scripts'):
+    for sub in ('references', 'scripts', 'roles'):
         for f in sorted((skill / sub).glob('*')) if (skill / sub).is_dir() else []:
             if f.is_file() and f'{sub}/{f.name}' not in named:
                 bad.append(f'{skill.name}: {sub}/{f.name} is never named in SKILL.md')
-emit('BAD' if bad else 'OK', '; '.join(bad) if bad else 'every skill reference/script file is named by its SKILL.md and exists')
+emit('BAD' if bad else 'OK', '; '.join(bad) if bad else 'every skill reference/script/role file is named by its SKILL.md and exists')
 
 # (e) helper scripts
 errs = []
@@ -1165,33 +731,15 @@ match() { # match <name>  against filters (empty filters = all)
   return 1
 }
 
-agent_pattern="*.md"
-[ "$V2_TARGET" = 1 ] && agent_pattern="*.agent"
-if [ "$do_agents" = 1 ] && [ -d "$AGENTS_DIR" ] && ls "$AGENTS_DIR"/$agent_pattern >/dev/null 2>&1; then
-  for f in "$AGENTS_DIR"/$agent_pattern; do
-    [ "$(basename "$f")" = "_STANDARD.md" ] && continue
-    agent_name="$(basename "$f")"
-    [ "$V2_TARGET" = 1 ] && agent_name="${agent_name%.agent}" || agent_name="${agent_name%.md}"
+if [ "$do_agents" = 1 ]; then
+  for f in "$AGENTS_DIR"/*.md; do
+    agent_name="$(basename "$f" .md)"
     match "$agent_name" && check_agent "$f"
   done
 fi
-check_tool_packaging
-check_v2_profile
-check_v2_source
-# In materialized output, _STANDARD.md and the repo AGENTS.md also carry placeholders — verify they resolved.
-if [ -n "$TARGET_DIR" ]; then
-  printf '\n\033[1m• materialized placeholders\033[0m\n'
-  for extra in "$BASE/_STANDARD.md" "$BASE/../AGENTS.md" "$BASE/../CLAUDE.md"; do
-    [ -f "$extra" ] || continue
-    if grep -qE '<(SKILLS|AGENTS|TOOL)_DIR>' "$extra"; then
-      bad "unresolved placeholder in $(basename "$extra"): $(grep -oE '<(SKILLS|AGENTS|TOOL)_DIR>' "$extra" | sort -u | tr '\n' ' ')"
-    else ok "$(basename "$extra"): placeholders resolved"; fi
-  done
-fi
-if [ "$do_skills" = 1 ] && [ -z "$TARGET_DIR" ]; then
+if [ "$do_skills" = 1 ]; then
   for d in "$SKILLS_DIR"/*/; do check_skill "${d%/}"; done
-  check_tools_descriptors
-  check_interaction_contract
+  check_deliver_contract
   printf '\n\033[1m• product skills\033[0m\n'
   check_advisor_contract
   check_interaction_pace
