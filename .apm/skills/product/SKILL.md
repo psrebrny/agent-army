@@ -111,11 +111,14 @@ What to read per stage:
 3. **Current stage**: the highest stage being worked on, or the one the user says they are about to
    start ("build" = 7, "ads" = 10). Gaps are earlier stages, per "Should precede", that are not `done`
    or `skipped`.
-4. **Show the map** in your reply (rule 4), about one screen: one line per stage
-   `N. Stage — state — reason (record source)`; consecutive stages with the same state and reason share
-   a line (`10–12. — missing — no records yet`). Then the current stage, then warnings one line each
-   with the consequence ("ads before measurement is verified: you will not know what worked"), then
-   stale items with what they affect.
+4. **Show the map** in your reply (rule 4): run `scripts/progress.py` (relative to this file, with `python3`)
+   with one `N=state:reason (record source)` argument per stage, `--next N` for the stage the next step works
+   on and `--name` for the product, and paste its output unchanged in a `text` fence. It draws a bar of
+   stages done out of those that apply (skipped ones leave the total) and merges consecutive stages with
+   the same state and reason. The bar is evidence progress, not a time estimate; never add a percentage
+   or a duration. If you cannot run it, write the same lines by hand. Then the current stage, then
+   warnings one line each with the consequence ("ads before measurement is verified: you will not know
+   what worked"), then stale items with what they affect.
 5. **One next step** (rules 5–6): name it as a skill or as `/deliver W-n` for a `ready` work item, say why
    and what it unblocks.
 6. **Not assessed**: what the records could not tell you, never silently empty.
@@ -142,7 +145,7 @@ What to read per stage:
    Data sources through `/product-metrics`.
 
 <output_format>
-Reply: the map, current stage, warnings, stale items, one next step, Not assessed, at most one
+Reply: the map (the `progress.py` block), current stage, warnings, stale items, one next step, Not assessed, at most one
 question. Files: `docs/product/journey.md` (Skips table · Conversation state with the one-line
 snapshot); `.agent-army/stores.json` only in a confirmed bindings or data-source change.
 </output_format>
