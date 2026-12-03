@@ -40,7 +40,7 @@ named by its `SKILL.md` and every named one present; and the skill scripts compi
 ## Behaviour
 
 Structural checks do not prove that a model follows `/deliver`. The 2026-11-27 and 2026-11-28 experiments
-(ADR-003, `docs/product/deliver-experiment-2026-11-27.md`) measured it with hidden tests and a blind judge;
+(ADR-003, `docs/product/archive/deliver-experiment-2026-11-27.md`) measured it with hidden tests and a blind judge;
 rerun that protocol, not a new suite, when the flow changes materially.
 
 ## Product skills

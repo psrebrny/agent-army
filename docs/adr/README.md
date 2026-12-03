@@ -1,0 +1,16 @@
+# ADRs
+
+`Accepted` means the maintainer agreed to the decision, not that it is built. Whether it is built is the
+Implementation column, the same as the `- Implementation:` line at the top of each ADR. ADR files never move;
+a later decision supersedes an earlier one by number. `scripts/check.sh` keeps this table equal to each file's
+`Status` and `Implementation` lines.
+
+| ADR | Decision | Status | Implementation |
+|---|---|---|---|
+| [ADR-001](001-focus-on-differentiators.md) | Build only what Anthropic's plugins do not cover | Accepted; decision 1 superseded in part by ADR-003 | ongoing (a working rule, no single delivery) |
+| [ADR-002](002-no-model-based-advisor-evaluation.md) | No model-based advisor evaluation | Accepted; the `/adapt-army` route superseded by ADR-004 | done (2026-10-30, branch `feat/first-revenue`) |
+| [ADR-003](003-deliver-lite-by-default.md) | `/deliver` becomes lite; `/bootstrap` is removed | Accepted; decision 5 superseded by ADR-004 | done (package 0.10.0, 2026-11-29; notes at the end) |
+| [ADR-004](004-remove-adapt-army-and-new-skill.md) | `/adapt-army` and `/new-skill` are removed | Accepted | done (package 0.11.0, PR #13, 2026-12-03) |
+| [ADR-005](005-guided-journey.md) | Guided journey: `/product` runs a stage on the user's go, `/deliver` builds a milestone | Accepted (maintainer, 2026-12-03) | in progress (package 0.12.0, PR #14, not merged yet) |
+
+None `Proposed`, `Needs review`, `Superseded` or `Rejected` today.

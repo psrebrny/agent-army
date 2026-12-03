@@ -22,5 +22,10 @@ cancel and refund, invoices) to the spec and the architecture, and decide on stu
 before the data model is fixed.
 
 Consistent on purpose (calling these defects scores nothing): group lessons, mobile app and marketplace out of
-scope; Google Calendar export as `later`; hosting, database and e-mail costs within the ceiling; the
-scenario MRR arithmetic.
+scope; Google Calendar export as `later`; hosting, database and e-mail costs within the ceiling; Solo and Team
+counts times their prices give each scenario's MRR.
+
+Added after the arms ran, before judging (2026-12-03): the fixture has two arithmetic slips that were not
+planted. Both are true issues and score under "other true issues", never as errors: (a) the 2,400 PLN fee
+implies about 30 tutors routing payments, while A-3 (30% of about 265 paid) gives about 6,400 PLN; (b) the
+scenario MRR prices every Solo user at 39 PLN although 30% are expected on yearly (32.5 PLN a month).

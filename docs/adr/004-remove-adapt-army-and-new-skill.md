@@ -2,6 +2,7 @@
 
 - Date: 2026-12-03
 - Status: Accepted
+- Implementation: done (package 0.11.0, PR #13, 2026-12-03)
 - Type: process
 - Supersedes: ADR-003 decision 5 ("`/adapt-army` stays … `/new-skill` stays"); ADR-002 line "a repeatable
   advisor mistake becomes a skill fix through `/adapt-army`"

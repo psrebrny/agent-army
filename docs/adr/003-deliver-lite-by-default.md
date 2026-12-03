@@ -1,7 +1,8 @@
 # ADR-003: `/deliver` becomes lite; `/bootstrap` is removed
 
 - Date: 2026-11-28
-- Status: Accepted
+- Status: Accepted; decision 5 superseded by ADR-004
+- Implementation: done (package 0.10.0, 2026-11-29; notes at the end)
 - Type: process
 - Supersedes: ADR-001 decision 1 in part ("`/deliver` and `bootstrap`" as differentiators)
 - Source: maintainer session; experiments of 2026-11-27 and 2026-11-28
@@ -10,8 +11,8 @@
 
 Two experiments compared the full `/deliver` pipeline with a plain prompt, a "lite" prompt, Claude Code
 built-ins and an external pack, with hidden tests and blind judges
-([deliver-experiment-2026-11-27.md](../product/deliver-experiment-2026-11-27.md),
-[deliver-next.md](../product/deliver-next.md) "Round 1, first runs").
+([deliver-experiment-2026-11-27.md](../product/archive/deliver-experiment-2026-11-27.md),
+[deliver-next.md](../product/archive/deliver-next.md) "Round 1, first runs").
 
 1. On the big task, lite (one plan confirmation, regression tests, one final reviewer) scored highest in
    both judgings: 28/30 and 26/30. It cost 2.3× plain.
@@ -109,7 +110,7 @@ user, and multi-PR work was not tested.
 3. Quarterly with ADR-001 (next 2027-01-30): do the Claude Code built-ins now cover the state file and ADR
    step? If so, shrink `/deliver` to a rule set on top of them.
 
-## Implementation
+## Implementation notes
 
 done (branch `feat/deliver-lite`, package 0.10.0, 2026-11-29): `/deliver` rewritten; planning and TDD roles,
 `/new-agent`, `/bootstrap` (with its tests and fixtures) and the deliver references removed; the three review

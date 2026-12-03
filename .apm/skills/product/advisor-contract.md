@@ -1,5 +1,5 @@
-<!-- advisor-contract:v2 -->
-# Advisor contract (v2)
+<!-- advisor-contract:v3 -->
+# Advisor contract (v3)
 
 Shared rules for every Agent Army product skill: every advisor and the `/product` navigator.
 Each skill tells you to read this file before your first reply and adds its own method on top. Where
@@ -99,15 +99,20 @@ arrives. Every writer takes the next free number in the one register.
 
 **ADR** — write one when rule 10 applies or when "why?" cannot be answered from the code; not for
 trivial fixes or conventional choices. `Accepted` only after the user confirms the decision itself,
-and `Accepted` ≠ implemented. After acceptance there are no content edits: a changed decision is a new
-ADR with `Supersedes`, and the old one becomes `Superseded by ADR-NNN`. When an underlying `A` is
-disproved, the status becomes `Needs review`. An ADR wins over any other doc; fix the conflicting doc.
-Numbering follows the existing directory (default `NNN`).
+and `Accepted` ≠ implemented: the `Implementation` line under `Status` tracks that. After acceptance only `Status` and
+`Implementation` change. A changed decision is a new ADR with `Supersedes`, and the old one becomes
+`Superseded by ADR-NNN`; when only some of its decisions change, the old one names them (`Accepted;
+decision 2 superseded by ADR-NNN`). A proposal the user declines becomes `Rejected (date, reason)` and
+keeps its number. When an underlying `A` is disproved, the status becomes `Needs review`. An ADR wins
+over any other doc; fix the conflicting doc. Numbering follows the existing directory (default `NNN`).
+The directory's `README.md` lists every ADR as `ADR | decision | status | implementation`, updated in
+the same change as the ADR it lists.
 
 ```md
 # ADR-NNN: <decision in a few words>
 - Date: YYYY-MM-DD
-- Status: Proposed | Accepted | Needs review | Superseded by ADR-NNN
+- Status: Proposed | Accepted | Accepted; decision N superseded by ADR-NNN | Needs review | Superseded by ADR-NNN | Rejected (date, reason)
+- Implementation: not started | in progress (W-n) | done (evidence)
 - Type: product | architecture | process
 - Supersedes: ADR-NNN | none
 - Source: <skill or /deliver task>
@@ -118,8 +123,6 @@ Numbering follows the existing directory (default `NNN`).
 ## Alternatives considered
 ## Consequences
 ## Revisit when
-## Implementation
-not started | in progress (W-n) | done (evidence)
 ```
 
 </output_format>
@@ -172,4 +175,4 @@ pricing · 3 Demand validated · 4 MVP scoped · 5 Architecture decided · 6 Del
 - The user asks for an act rule 1 forbids without a command for it: prepare the draft and say the act
   is theirs to perform or to command explicitly.
 </escalation>
-<!-- /advisor-contract:v2 -->
+<!-- /advisor-contract:v3 -->

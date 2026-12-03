@@ -377,6 +377,64 @@ PY_ADR
   fi
 }
 
+# Repo records stay findable: docs/adr/README.md lists every ADR with the exact Status and Implementation lines, and
+# docs/product/README.md links every file and folder in docs/product (experiments and archive included).
+check_record_indexes() {
+  local out rc
+  py_capture --merge "$ROOT" <<'PY_IDX'
+import pathlib, re, sys
+root = pathlib.Path(sys.argv[1]); errors = []
+adr = root / 'docs/adr'; idx = adr / 'README.md'
+if adr.is_dir():
+    text = idx.read_text() if idx.exists() else ''
+    if not text:
+        errors.append('docs/adr/README.md (ADR index) is missing')
+    for f in sorted(adr.glob('[0-9][0-9][0-9]-*.md')):
+        body = f.read_text()
+        m = re.search(r'^- Status: (.+)$', body, re.M)
+        status = m.group(1).strip() if m else None
+        mi = re.search(r'^- Implementation: (.+)$', body, re.M)
+        impl = mi.group(1).strip() if mi else None
+        row = next((l for l in text.splitlines() if f'({f.name})' in l), None)
+        if status is None:
+            errors.append(f'{f.relative_to(root)}: no "- Status:" line')
+        elif row is None:
+            errors.append(f'docs/adr/README.md: no row for {f.name}')
+        elif f'| {status} |' not in row:
+            errors.append(f'docs/adr/README.md: {f.name} status differs from the file ("{status}")')
+        if impl is None:
+            errors.append(f'{f.relative_to(root)}: no "- Implementation:" line under Status')
+        elif row is not None and not row.rstrip().endswith(f'| {impl} |'):
+            errors.append(f'docs/adr/README.md: {f.name} implementation differs from the file ("{impl}")')
+prod = root / 'docs/product'; pidx = prod / 'README.md'
+if prod.is_dir():
+    text = pidx.read_text() if pidx.exists() else ''
+    if not text:
+        errors.append('docs/product/README.md (records index) is missing')
+    entries = [p for p in prod.iterdir() if p.name != 'README.md' and p.name not in ('experiments', 'archive', 'data')
+               and not p.name.startswith('.')]
+    entries += [p for sub in ('experiments', 'archive') if (prod / sub).is_dir() for p in (prod / sub).iterdir()
+                if not p.name.startswith('.')]
+    for p in sorted(entries):
+        rel = p.relative_to(prod).as_posix()
+        if f'({rel}' not in text:
+            errors.append(f'docs/product/README.md: {rel} is not listed')
+        if p.parent.name == 'experiments' and p.is_dir():
+            readme = p / 'README.md'
+            if not readme.exists() or not re.search(r'^Status: ', readme.read_text(), re.M):
+                errors.append(f'docs/product/{rel}/README.md: needs a "Status:" line')
+for e in errors:
+    print(e)
+sys.exit(1 if errors else 0)
+PY_IDX
+  rc=$?; out="$PY_OUT"
+  if [ "$rc" -eq 0 ]; then
+    ok "ADR and product-record indexes match the files"
+  else
+    while IFS= read -r line; do bad "$line"; done <<<"$out"
+  fi
+}
+
 # Package rules (PR 7, Task 7.2). Each rule prints one ok/bad/warn line:
 # (a) registry: CORE_SKILLS + PRODUCT_SKILLS == .apm/skills dirs == .apm/commands wrappers, each wrapper
 #     pointing at .agents/skills/<name>/SKILL.md;
@@ -729,6 +787,7 @@ if [ "$do_skills" = 1 ]; then
   check_advisor_contract
   check_interaction_pace
   check_adr_parity
+  check_record_indexes
   printf '\n\033[1m• package rules\033[0m\n'
   check_package_rules
   printf '\n\033[1m• contract hygiene\033[0m\n'
