@@ -1,8 +1,8 @@
 # Agent Army skills catalog
 
-Agent Army 0.11.0 installs 17 skills: the `/deliver` engineering workflow and sixteen product skills (fifteen
-advisors plus the `/product` navigator). Every skill is optional and callable on its own. Nothing runs
-another skill for you: `/product` recommends a step, you run it.
+Agent Army 0.12.0 installs 17 skills: the `/deliver` engineering workflow and sixteen product skills (fifteen
+advisors plus the `/product` navigator). Every skill is optional and callable on its own. `/product` names
+the next step and, when you say go, runs that stage's skill with you; nothing starts without your go.
 
 Call a skill as a slash command (`/product`) where your tool offers installed skills that way (Claude
 Code does); otherwise ask the agent to follow the skill's `SKILL.md` in your tool's skill folder
@@ -12,7 +12,8 @@ Code does); otherwise ask the agent to follow the skill's `SKILL.md` in your too
 
 `/product` reads your product records and shows where you stand on a 14-stage journey, which earlier
 gaps put your next move at risk, and **one** next step. It judges stages by evidence, not by whether a
-file exists. It warns, never blocks, and never starts another skill or `/deliver`.
+file exists. It warns, never blocks, and offers to start the step: on your go it follows that stage's skill with you,
+then returns to the map. Stage 7 goes to `/deliver M<n>`, which builds a milestone item by item.
 
 - No product records yet → every stage is `missing` and the step is `/product-strategy`.
 - A stage that does not apply to you → `/product` asks "skip stage N on purpose?"; a yes with a reason
@@ -164,7 +165,8 @@ All sixteen read one shared contract before their first reply
 - **When:** "where am I?", "what next?", before building or spending money, after a pause.
 - **Reads:** only the status-bearing parts of each record, through its bound store.
 - **Output:** the 14-stage map (one line per stage with the reason and record), warnings about earlier
-  gaps, stale items, one next step, Not assessed.
+  gaps, stale items, one next step with the offer to start it, Not assessed. On your go (or "stage N")
+  it runs that stage's skill, then shows the map again; never two stages without a new go.
 - **Writes:** a `skip` record after you confirm it, a one-line map snapshot in `journey.md`, and in
   `/product stores` the bindings and migrated records, after you confirm. Never advisor artifacts.
 - **Example:** `/product "I want to start building next week. What now?"`
@@ -230,11 +232,13 @@ All sixteen read one shared contract before their first reply
 ### `/product-spec` — what version one must do
 
 - **When:** the brief has a validated problem and segment, or new findings change the spec.
-- **Reads:** the brief, `validation.md`, `ux-review.md`, `legal-review.md`, `metrics.md`.
+- **Reads:** the brief, `validation.md`, `business-case.md`, the offer, `ux-review.md`, `legal-review.md`,
+  `metrics.md`.
 - **Output:** an MVP goal tied to `F`/`A` IDs, stories `S-n` with observable acceptance and must/should/
-  later priority, out of scope (never empty), must-haves linked from legal (`L-n`) and metrics, open
-  questions. No stack, data model or estimates. Without an executed experiment it offers only a thin
-  "learning MVP".
+  later priority, out of scope (never empty), must-haves linked from legal (`L-n`) and metrics, the
+  money path as must scope (every way the revenue model takes money or binds the buyer: purchase, trial,
+  plan change, cancellation, refund, invoice, seats), open questions. No stack, data model or estimates.
+  Without an executed experiment it offers only a thin "learning MVP".
 - **Writes:** `spec.md`; a later change is a proposed delta, and confirmed changes mark stories
   `changed` for `/delivery-plan`.
 - **Example:** `/product-spec "My interviews worked, 6 of 8 tutors paid a deposit. What should version one do?"`
@@ -261,7 +265,8 @@ All sixteen read one shared contract before their first reply
 - **Reads:** stories, `solution.md` and its ADRs, `metrics.md`, open `fix` items, existing work items.
 - **Output:** W-1 walking skeleton, then vertical slices ("a user can …") with acceptance, stories,
   metric, dependencies, size S/M/L; time-boxed spikes with an exit criterion; order by riskiest
-  assumption, then value, then dependency; the launch set. Never hours; never tasks inside a slice.
+  assumption, then value, then dependency; the launch set, which always includes the payment slices
+  when the business case charges money. Never hours; never tasks inside a slice.
 - **Writes:** `work_item` records through the bound store (asks once where they live, shows the first
   batch). Items start `proposed` and become `ready` when you confirm the order; a re-plan touches only
   items not yet delivered.
@@ -408,8 +413,8 @@ For the first slice ask for the security pass explicitly. In an existing product
 
 ## Typical paths
 
-These are routes, not gates. Nothing runs automatically; `/product` suggests the next step and you can
-start midway, loop back or skip what does not apply.
+These are routes, not gates. Nothing starts without your go; `/product` offers the next step and you
+can start midway, loop back or skip what does not apply.
 
 | Situation | Path |
 |---|---|

@@ -587,6 +587,9 @@ else:
 
 # (c) retired wording
 RETIRED = {
+    'never runs other skills': '/product runs a stage\'s skill on the user\'s go (ADR-005, 0.12.0)',
+    'never starts another skill': '/product runs a stage\'s skill on the user\'s go (ADR-005, 0.12.0)',
+    'none runs another': '/product runs a stage\'s skill on the user\'s go (ADR-005, 0.12.0)',
     'starts that plan': 'accepting a task no longer starts the next one (handoff, 0.9.1)',
     'RED acceptance': 'removed checkpoint (folded into task plan)',
     'baseline acceptance': 'removed checkpoint',

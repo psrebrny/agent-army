@@ -53,7 +53,8 @@ architecture ADR the user confirms, within the business case's operating-cost ce
 ## Method
 
 1. **Read the constraints**: stories in `spec.md`, the register (team skills, time, budget),
-   `business-case.md` (cost ceiling), `legal-review.md` (data residency, privacy), `metrics.md`
+   `business-case.md` (cost ceiling; the plans, seats and payment flows Pricing implies, which the
+   data model and the payments layer must carry), `legal-review.md` (data residency, privacy), `metrics.md`
    (events), and the manifests in an existing repo. Ask one question about skills or budget only when
    the records do not say.
 2. **Style** (rule 2), then **layers** (rules 3–5), each ending in a proposed ADR (rule 6).

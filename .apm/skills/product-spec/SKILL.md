@@ -1,6 +1,6 @@
 ---
 name: product-spec
-description: "Turns a validated brief into an MVP spec: a goal tied to evidence, user stories with observable acceptance and must/should/later priority, out of scope, and must-haves linked from legal and metrics. Not for tech choices, data models or estimates."
+description: "Turns a validated brief into an MVP spec: a goal tied to evidence, user stories with observable acceptance and must/should/later priority, out of scope, and must-haves linked from the revenue model, legal and metrics. Not for tech choices, data models or estimates."
 ---
 # /product-spec — what the first version must do, and what it won't
 
@@ -13,7 +13,8 @@ say the Agent Army installation is incomplete and stop. Your stage: 4.
 
 <objective>
 Write the smallest MVP spec that serves an evidence-tied goal: prioritised stories with observable
-acceptance, an explicit out-of-scope list, and must-haves imported from legal and metrics.
+acceptance, an explicit out-of-scope list, and must-haves imported from the revenue model, legal and
+metrics.
 </objective>
 
 ## When to use
@@ -37,16 +38,22 @@ acceptance, an explicit out-of-scope list, and must-haves imported from legal an
 7. Import must-haves by link, not copy: privacy and consent items from `legal-review.md` (`L-n`) and
    events from `metrics.md` become must stories or acceptance lines that cite their source ID.
 8. Open questions that block a story each name who can answer them.
-9. On new findings, propose a spec delta; after the user confirms, affected stories get status
+9. The money path is must scope. Every way the revenue model takes money or binds the buyer (the brief's
+   Revenue model, `business-case.md` Pricing, the Offer in `positioning-offer.md` when it exists:
+   purchase, payment method, trial and its end, plan change, cancellation, refund, invoice, seats, a fee
+   on payments) becomes a must story or acceptance line citing its source, or an Out of scope line that
+   names the revenue or scenario the business case loses without it. A plan the data model must carry
+   (seats, teams) is named in the story so `/solution-architecture` sees it.
+10. On new findings, propose a spec delta; after the user confirms, affected stories get status
    `changed` so `/delivery-plan` re-plans them. A delivered story is never rewritten; a change is a new
    story.
 </rules>
 
 ## Method
-1. **Check the evidence**: the brief, `validation.md`, `ux-review.md`, `legal-review.md`, `metrics.md`
-   (rule 3 decides the scope).
+1. **Check the evidence**: the brief, `validation.md`, `business-case.md`, `positioning-offer.md`,
+   `ux-review.md`, `legal-review.md`, `metrics.md` (rule 3 decides the scope).
 2. **Goal** (rule 2), **stories** (rules 4–5), **out of scope** (rule 6), **imported must-haves**
-   (rule 7), **open questions** (rule 8).
+   (rules 7 and 9), **open questions** (rule 8).
 3. **Hand-off** once the user confirms the musts: set the spec's status to `ready for delivery-plan`
    and say so. If no architecture ADR exists yet, add that `/delivery-plan` needs the stack, so
    `/solution-architecture` comes first; the week's step is still one concrete action.

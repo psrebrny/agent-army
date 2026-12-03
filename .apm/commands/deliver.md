@@ -1,5 +1,5 @@
 ---
-description: "Lite delivery for a task or work item: design doc confirmed once → implementation with regression tests → one fresh review → records. Pass the task as argument."
+description: "Lite delivery for a task, a work item or a milestone item by item: design doc confirmed once → implementation with regression tests → one fresh review → records. Pass the task as argument."
 ---
 Follow the instructions in `.agents/skills/deliver/SKILL.md`.
 If that file is missing,

@@ -1,6 +1,6 @@
 ---
 name: deliver
-description: Lite executor for agreed engineering work — one design doc confirmed with the user, implementation with regression tests, one fresh review, then records (work item status, ADRs, docs). Resumable from the design doc.
+description: Lite executor for agreed engineering work (a task, a work item or a milestone item by item) — one design doc confirmed with the user, implementation with regression tests, one fresh review, then records (work item status, ADRs, docs). Resumable from the design doc.
 ---
 # /deliver — one plan check, tests, one fresh review, records
 
@@ -21,6 +21,12 @@ measured task (one run per arm) this flow scored higher than that pipeline at a 
    - a work item `W-n`: read it with its stories, the ADRs it depends on, `solution.md` and, when it names
      a metric or event, `metrics.md`, from the stores the advisor contract names
      ([advisor-contract.md](../product/advisor-contract.md), "Record types");
+   - a milestone `M<n>`, or `next` for the first milestone with an item not `delivered`: take its work
+     items in order from the Milestones section of the delivery plan and build the first one not
+     `delivered` as a work item above, with its own design doc and plan check (an item `in progress`
+     resumes from its design doc, rule 9). After its report (rule 12), show the milestone's tally
+     (`M2: 2/4 delivered`) and ask before starting the next item; a later `/deliver M<n>` resumes at
+     the first item not delivered;
    - an existing design doc or older blueprint to resume (rule 9).
 
    Without an argument, resume the one unfinished design doc (`Next` is not `done`) or older blueprint;
