@@ -1,6 +1,7 @@
 # Experiment: `/product-red-team` vs `llm-council` (prepared 2026-12-03)
 
-Status: **prepared, not run**. One-off comparison, like the `/deliver` experiment of 2026-11-27; not a standing
+Status: **done (2026-12-03)**; results in [results.md](results.md).
+One-off comparison, like the `/deliver` experiment of 2026-11-27; not a standing
 advisor evaluation (ADR-002 rules that out). Results go in this folder as `results.md`.
 
 ## Question

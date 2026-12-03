@@ -29,3 +29,6 @@
   the user's). Branch `feat/guided-journey` (0.12.0): `/product` runs a stage's skill on the user's go,
   `/deliver M<n>` builds a milestone item by item, money path is must scope; ADR-005 `Accepted`. For
   `/product-strategy`: positioning now "guided path from idea to first revenue".
+- 2026-12-03: `experiments/redteam-vs-council/` done: `/product-red-team` 16.5 (Haiku) and 16 (Sonnet) vs council
+  14 (Sonnet) and 11 (Haiku), at about an eighth of the tokens; all cells found 7–8 of 8 planted gaps. Keep the
+  red team, no council (ADR-001). Docs regrouped: indexes in `docs/adr/README.md` and `docs/product/README.md`.

@@ -1,6 +1,6 @@
 # Agent Army skills catalog
 
-Agent Army 0.12.0 installs 17 skills: the `/deliver` engineering workflow and sixteen product skills (fifteen
+Agent Army 0.13.0 installs 17 skills: the `/deliver` engineering workflow and sixteen product skills (fifteen
 advisors plus the `/product` navigator). Every skill is optional and callable on its own. `/product` names
 the next step and, when you say go, runs that stage's skill with you; nothing starts without your go.
 
@@ -134,7 +134,7 @@ record, and it is committed with the change.
 ## Product skills in detail
 
 All sixteen read one shared contract before their first reply
-(`.agents/skills/product/advisor-contract.md`, tag `advisor-contract:v2`; on Claude it sits under
+(`.agents/skills/product/advisor-contract.md`, tag `advisor-contract:v3`; on Claude it sits under
 `.claude/skills/product/`), so they behave the same way where it matters:
 
 - **Small steps together.** Every turn opens with `step X of ~Y`, shows one piece and asks at most one
@@ -167,8 +167,10 @@ All sixteen read one shared contract before their first reply
 - **Output:** the 14-stage map (one line per stage with the reason and record), warnings about earlier
   gaps, stale items, one next step with the offer to start it, Not assessed. On your go (or "stage N")
   it runs that stage's skill, then shows the map again; never two stages without a new go.
-- **Writes:** a `skip` record after you confirm it, a one-line map snapshot in `journey.md`, and in
-  `/product stores` the bindings and migrated records, after you confirm. Never advisor artifacts.
+- **Writes:** a `skip` record after you confirm it, a one-line map snapshot in `journey.md`, the records
+  index `docs/product/README.md` (each file with what it is, its owner and whether it is living, stale or
+  closed), moves of closed notes into `docs/product/archive/` after you confirm, and in `/product stores`
+  the bindings and migrated records, after you confirm. Never advisor artifacts.
 - **Example:** `/product "I want to start building next week. What now?"`
 
 ### `/product-strategy` — critical strategy partner
@@ -438,10 +440,12 @@ Decisions live in ADRs, by default `docs/adr/NNN-<slug>.md` (or the `adr` store 
   measurement or a working rule, or "why?" cannot be answered from the code.
 - **When not:** trivial fixes and conventional choices get no ADR.
 - **Status:** `Proposed` until you confirm the decision itself ("decide for me" is not a confirmation);
-  `Accepted` is not the same as implemented (the `Implementation` field tracks that). An accepted ADR is
-  never edited: a change is a new ADR with `Supersedes`, and the old one becomes `Superseded by`. When
-  an assumption behind it is disproved, it becomes `Needs review` and `/product` marks the stages that
-  rely on it `stale`.
+  `Accepted` is not the same as implemented (the `Implementation` line under `Status` tracks that). After acceptance
+  only `Status` and `Implementation` change: a new decision is a new ADR with `Supersedes`, and the old
+  one becomes `Superseded by ADR-NNN`, or `Accepted; decision N superseded by ADR-NNN` when only part
+  of it changes. A declined proposal becomes `Rejected (date, reason)`. When an assumption behind an ADR
+  is disproved, it becomes `Needs review` and `/product` marks the stages that rely on it `stale`. The
+  ADR directory's `README.md` indexes every ADR with its status and implementation.
 - **Template** (shared by every product skill and `/deliver`): Date, Status, Type
   (`product | architecture | process`), Supersedes, Source; sections Context, Decision, Basis (register
   IDs), Alternatives considered, Consequences, Revisit when, Implementation.

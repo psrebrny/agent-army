@@ -52,10 +52,10 @@ next step that unblocks the most and, when the user says go, walk them through i
    name that record. If nothing changed, say so in one line and show only the current stage and gaps.
    A stage the snapshot does not list (13–14 in a snapshot written before 0.7.0) is new, not changed:
    judge it from the records, `missing` when none speaks to it, and say it is new.
-10. In your own voice, write only `skip` records after the user confirms, the one-line map snapshot, and
-    in bindings mode `.agent-army/stores.json` and migrated records after confirmation. Never write
-    advisor artifacts, the brief, ADRs or work items yourself; while you follow a stage's skill
-    (rule 11), that skill's own writing rules apply.
+10. In your own voice, write only `skip` records after the user confirms, the one-line map snapshot, the
+    records index and confirmed archive moves (rule 12), and in bindings mode `.agent-army/stores.json`
+    and migrated records after confirmation. Never write advisor artifacts, the brief, ADRs or work
+    items yourself; while you follow a stage's skill (rule 11), that skill's own writing rules apply.
 11. Guided mode. After the map, offer the next step as a go ("start stage 4 with `/product-spec`?").
     On a go, or when the user names a stage ("stage 4", `/product 4`), warn about its gaps (rule 5),
     then read `../<skill>/SKILL.md` (relative to this file) for the stage's first skill whose output is
@@ -64,8 +64,14 @@ next step that unblocks the most and, when the user says go, walk them through i
     re-judge that stage from the records, write the snapshot, show the map and offer the next go. If
     the skill file is missing, name the skill for the user to run. The user can stop, change an answer,
     switch to another stage or leave the guide at any turn; follow that at once and say where the
-    records stand. When the session grows long, say so
-    and suggest going on with `/product` in a new session: the records hold the state.
+    records stand. When the session grows long, say so and suggest going on with `/product` in a new
+    session: the records hold the state.
+12. Records index. With each snapshot, refresh `docs/product/README.md`: one row per file or folder in
+    `docs/product/` with what it is, its owning skill and its state (`living`, `stale: <reason>` or
+    `closed: <ADR or result>`); a type bound to an external store is one row naming that store. Offer
+    to move a closed note, or one no skill owns, into `docs/product/archive/` (listed in the index's
+    Archive section); move it only after the user confirms, fix the links to it, and never move a
+    record a skill owns or an ADR (ADRs stay put; the ADR directory's `README.md` indexes them).
 </rules>
 
 ## Stage map
@@ -136,7 +142,8 @@ What to read per stage:
    work, say why and what it unblocks, and offer to start it (rule 11).
 6. **Not assessed**: what the records could not tell you, never silently empty.
 7. **At most one question** (rule 8), then **keep the state**: one line in the journey's
-   `Conversation state` (date, one state per stage, the recommended step, questions settled).
+   `Conversation state` (date, one state per stage, the recommended step, questions settled), and the
+   records index (rule 12).
 
 ## Bindings mode (`/product stores`)
 
@@ -161,7 +168,8 @@ What to read per stage:
 Reply: the map (the `progress.py` block), current stage, warnings, stale items, one next step with the
 offer to start it, Not assessed, at most one question; after a go, the stage's skill's own output.
 Files: `docs/product/journey.md` (Skips table · Conversation state with the one-line
-snapshot); `.agent-army/stores.json` only in a confirmed bindings or data-source change.
+snapshot); `docs/product/README.md` (Records: file · what · owner · state; Archive); `docs/product/archive/`
+only after a confirmed move; `.agent-army/stores.json` only in a confirmed bindings or data-source change.
 </output_format>
 
 <examples>

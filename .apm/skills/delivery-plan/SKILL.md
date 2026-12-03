@@ -19,7 +19,7 @@ that `/deliver` can execute one at a time, riskiest assumption first.
 ## When to use
 
 - After `spec.md` and the architecture ADRs exist; again after a delivered slice, a spec delta, a new
-  `fix` item or an ADR in `Needs review`.
+  `fix` item, a newly `Accepted` ADR or an ADR in `Needs review`.
 - Not for: technical design of a slice (the design doc `/deliver` writes), sprint or story-point planning,
   choosing the stack.
 
@@ -48,14 +48,17 @@ that `/deliver` can execute one at a time, riskiest assumption first.
 8. A re-plan touches only items not yet delivered: say what moved, what was added or dropped and why,
    and absorb new `fix` items into the order.
 9. Never design tasks inside a slice; that is the design doc `/deliver` writes for the item.
+10. Every ADR `Accepted` with `Implementation: not started`, of any type, is named in the dependencies of
+    a work item that builds it; when none does, add one (`proposed`) or write in the Change log that the
+    ADR needs no code and why. An accepted decision never stays without a way to be built.
 </rules>
 
 ## Method
 
-1. **Read inputs**: stories (`spec.md`), architecture ADRs and open technical risks (`solution.md`),
-   events (`metrics.md`), open `fix` work items from other advisors, and existing work items through
-   their bound store.
-2. **Skeleton, slices, spikes** (rules 1–4), **order and milestones** (rule 5).
+1. **Read inputs**: stories (`spec.md`), every ADR with its `Implementation` line (rule 10), open
+   technical risks (`solution.md`), events (`metrics.md`), open `fix` work items from other advisors,
+   and existing work items through their bound store.
+2. **Skeleton, slices, spikes** (rules 1–4), **order and milestones** (rule 5), **ADR coverage** (rule 10).
 3. **Write work items** through the bound store (the contract's first-write question and first-batch
    preview apply), shown in pieces (rule 6).
 

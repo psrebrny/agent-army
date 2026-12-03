@@ -1,7 +1,8 @@
 # ADR-001: Build only what Anthropic's plugins do not cover
 
 - Date: 2026-10-30
-- Status: Accepted
+- Status: Accepted; decision 1 superseded in part by ADR-003
+- Implementation: ongoing (a working rule, no single delivery)
 - Type: product
 - Supersedes: none
 - Source: maintainer session (comparison with Anthropic's plugins)
@@ -64,7 +65,3 @@ overlapping skills is judgment, not measurement (see ADR-002).
    If theirs is as good, simplify or remove ours.
 3. Once a product has paying customers (stage 13): add one incident-runbook rule to `/launch-readiness`
    (who checks what, rollback, what to tell customers, a short postmortem), not a new skill.
-
-## Implementation
-
-not started

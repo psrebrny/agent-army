@@ -1,7 +1,8 @@
 # ADR-002: No model-based advisor evaluation
 
 - Date: 2026-10-30
-- Status: Accepted
+- Status: Accepted; the `/adapt-army` route superseded by ADR-004
+- Implementation: done (2026-10-30, branch `feat/first-revenue`)
 - Type: process
 - Supersedes: none
 - Source: maintainer session
@@ -43,7 +44,3 @@ Run logs from 2026-10-29 and 2026-10-30. S1–S17 fixtures remain in Git history
 
 A reliable, cheap way to run a strong model unattended exists, or a skill regression reaches a user that a
 structural check could not catch.
-
-## Implementation
-
-done (2026-10-30, removal on branch `feat/first-revenue`)

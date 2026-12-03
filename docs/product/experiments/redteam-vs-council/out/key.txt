@@ -1,0 +1,4 @@
+X1=C-haiku
+X2=R-haiku
+X3=C-sonnet
+X4=R-sonnet

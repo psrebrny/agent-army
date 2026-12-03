@@ -3,7 +3,7 @@
 Status: **decided in ADR-003 (2026-11-28), implemented on branch `feat/deliver-lite`**. The text below is
 the record of how the decision was reached.
 
-To resume, open a session in this repo and say: "read `docs/product/deliver-next.md` and continue".
+To resume, open a session in this repo and say: "read `docs/product/archive/deliver-next.md` and continue".
 
 ## The question
 
