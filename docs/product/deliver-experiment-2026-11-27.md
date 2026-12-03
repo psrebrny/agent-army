@@ -34,6 +34,7 @@ subagents. The blind-judge score is out of 25 for the small tasks and out of 30 
 | **pytest #14791, 7 options in 6 modules (big repo, interactive, Sonnet)** | A | 6 min | 1× | 21/22 | 18 |
 | | **C** | 8 min | **~2.3×** | **22/22** | **28** |
 | | B+ | 23 min + 5 min bootstrap | ~11× | 22/22 | 22 |
+| | P, ponytail (added 2026-12-02) | 4.5 min | ~1.2× | 21/22 | 18 (4-diff judge, see below) |
 
 The click #2819 run was cut short by the usage limit. A passed 8/8 there with no tests added; B did not finish.
 
@@ -57,6 +58,46 @@ The click #2819 run was cut short by the usage limit. A passed 8/8 there with no
 6. **The tailored profile (B+) showed no measurable gain** over the generic profile or over lite.
 7. **`/deliver` already has a small-task fast path** (no architect), but it fires inconsistently. It fired in
    the click runs, but not in the Opus discounts run.
+
+## Ponytail round (added 2026-12-02)
+
+Question: does the "lazy senior dev" rule set of [ponytail](https://github.com/dietrichgebert/ponytail) (MIT) do
+better than `/deliver` lite? Arm **P** ran the pytest #14791 task under the same protocol as A and C: Sonnet, the
+same task text, the same persona the arm could ask, the same 22 hidden tests, a fresh venv on the same base commit.
+The prompt was plain A plus ponytail's `AGENTS.md` rules as the session mode; no `/deliver`, no plan check, no review.
+The ponytail rules say nothing about asking the user, so the arm used the channel the same way A did: not at all.
+
+A second blind judge, a separate Sonnet subagent, scored all four diffs at once in shuffled order, on six criteria
+(correctness, public API compatibility, scope fidelity, simplicity, tests, convention fit). It ran the touched tests
+on each diff. Scores are not comparable with the first judge's, which saw three diffs.
+
+| Arm | Time | Cost | Hidden | Diff | Questions | Judge (of 30) |
+|---|---|---|---|---|---|---|
+| C, lite | 8.3 min | 2.3× | 22/22 | +147/−73 | 1 | 26 |
+| B+, `/deliver` 0.9.1 | 22.6 min | 11× | 22/22 | +309/−83 | 6 | 24 |
+| A, plain | 6.1 min | 1× | 21/22 | +76/−33 | 0 | 20 |
+| **P, ponytail** | 4.5 min | ~1.2× | 21/22 | +78/−91 | 0 | **18** |
+
+Findings:
+
+1. **The smallest diff did not buy quality.** P's net diff is −13 lines, and the judge scored its simplicity 4 of 5,
+   but correctness 3 and scope 2. The order C > B+ > A matches the first judge.
+2. **P missed the same maintainer decision as A.** An empty `empty_parameter_set_mark` stays valid
+   (`-o empty_parameter_set_mark=` exits 0) and no test checks it. Only C asked, and its single plan check got the
+   exact scope and both behaviour decisions.
+3. **P added an eighth option** (`parametrize_long_str_id_strategy`) and deleted an existing test to support it. This
+   is the over-building ponytail aims to prevent. Without a scope checkpoint, "do not add what nobody asked for"
+   cannot tell which options were asked for.
+4. **P's report was honest.** It listed what it skipped (list-typed `doctest_optionflags`, late conftests, parse-time
+   timing). The "what I did not check" closing line is worth borrowing; it did not replace the scope question.
+5. **P skipped docs.** It left `reference.rst` alone, and its changelog fragment has no issue number.
+
+Decision: ponytail is not adopted as a mode or a replacement. The cheap, plan-independent rules may be borrowed into
+`/deliver`: reuse before writing, a `shortcut: <limit>, <when to upgrade>` comment, a closing "not checked" line.
+Caveats are the same as below: one run per cell, one judge, a persona instead of a real user, and the arm ran at
+the session's default effort, not an explicit "medium".
+
+Raw data (diffs, judge key, dialog): `~/prv/agent-army-experiments/2026-11-27/ponytail-round/`.
 
 ## Lite mode (candidate default for `/deliver`)
 

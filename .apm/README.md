@@ -1,6 +1,6 @@
 # Agent Army skills catalog
 
-Agent Army 0.10.0 installs 19 skills: three engineering workflows and sixteen product skills (fifteen
+Agent Army 0.10.1 installs 19 skills: three engineering workflows and sixteen product skills (fifteen
 advisors plus the `/product` navigator). Every skill is optional and callable on its own. Nothing runs
 another skill for you: `/product` recommends a step, you run it.
 

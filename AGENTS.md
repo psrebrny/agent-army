@@ -34,6 +34,8 @@ No build step, no test suite, no installer script — apm is the install mechani
 - `.apm/skills/deliver/` — `SKILL.md` (the whole lite flow and the design doc skeleton), `roles/` (the three
   review roles: `code-reviewer`, `security-auditor`, `perf-auditor`) and `scripts/removals.py` (the removal
   list for the reviewer's packet).
+- `.apm/skills/product/scripts/progress.py` — draws the `/product` journey bar from per-stage states the model
+  judged from the records; it reads stage names from the `product/SKILL.md` map, so there is one copy.
 - `docs/role-standard.md` — the quality bar for a review role (source repo only, not shipped).
 
 ## Agent architecture

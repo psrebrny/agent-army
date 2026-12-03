@@ -4,6 +4,7 @@
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 REMOVALS="$ROOT/.apm/skills/deliver/scripts/removals.py"
+PROGRESS="$ROOT/.apm/skills/product/scripts/progress.py"
 PASS=0; FAIL=0
 ok(){ printf '  \033[32m✓\033[0m %s\n' "$1"; PASS=$((PASS+1)); }
 bad(){ printf '  \033[31m✗\033[0m %s\n' "$1"; FAIL=$((FAIL+1)); }
@@ -40,7 +41,24 @@ for needle in deleted.py old_name.py dropped_by_commit dropped_in_worktree; do
 done
 (cd "$REPO" && python3 "$REMOVALS" no-such-base >/dev/null 2>&1) && bad "an unknown base succeeded" || ok "an unknown base fails"
 
-printf '\n\033[1mGATE 2 · apm install\033[0m\n'
+printf '\n\033[1mGATE 2 · /product progress block\033[0m\n'
+STAGES="$(awk -F'|' 'NF==7 && $2 ~ /^ *[0-9]+ *$/' "$ROOT/.apm/skills/product/SKILL.md" | wc -l | tr -d ' ')"
+ALL="$(for i in $(seq 1 "$STAGES"); do printf '%s=missing ' "$i"; done)"
+OUT="$(python3 "$PROGRESS" $ALL 2>&1)"; RC=$?
+[ "$RC" -eq 0 ] && ok "progress.py renders every stage of the SKILL.md map ($STAGES)" || bad "progress.py failed: $OUT"
+case "$OUT" in *"done 0 of $STAGES"*) ok "an empty journey counts 0 of $STAGES" ;; *) bad "empty journey summary wrong: $OUT" ;; esac
+OUT="$(python3 "$PROGRESS" --name demo --next 3 1=done 2=done 3=missing:'E-1 prepared' 4=partial 5=skipped:'no need' \
+  6=missing 7=missing 8=missing 9=missing 10=missing 11=missing 12=missing 13=missing 14=stale 2>&1)"; RC=$?
+[ "$RC" -eq 0 ] && ok "progress.py accepts states and notes" || bad "progress.py failed: $OUT"
+for needle in "done 2 of 13" "1 partial" "1 stale" "1 skipped" "▶3" "E-1 prepared" "6–13"; do
+  case "$OUT" in *"$needle"*) ok "block shows '$needle'" ;; *) bad "block misses '$needle': $OUT" ;; esac
+done
+case "$OUT" in *%*|*" min"*|*" h "*) bad "block shows a percentage or a duration" ;; *) ok "no percentage or duration" ;; esac
+python3 "$PROGRESS" 1=done >/dev/null 2>&1 && bad "an incomplete journey succeeded" || ok "an incomplete journey fails"
+python3 "$PROGRESS" $ALL 1=done >/dev/null 2>&1 && bad "a repeated stage succeeded" || ok "a repeated stage fails"
+python3 "$PROGRESS" 1=maybe >/dev/null 2>&1 && bad "an unknown state succeeded" || ok "an unknown state fails"
+
+printf '\n\033[1mGATE 3 · apm install\033[0m\n'
 if ! command -v apm >/dev/null 2>&1; then
   printf '  \033[33m⚠ apm not installed — install gate SKIPPED\033[0m\n'
 else
@@ -53,7 +71,7 @@ else
     [ -n "$GOT" ] && [ "$GOT" = "$WANT" ] && ok "installs exactly the $(printf '%s\n' "$WANT" | wc -l | tr -d ' ') package skills" \
       || bad "installed skills differ: $(diff <(printf '%s\n' "$WANT") <(printf '%s\n' "$GOT") | tr '\n' ' ')"
     for f in deliver/roles/code-reviewer.md deliver/roles/security-auditor.md deliver/roles/perf-auditor.md \
-             deliver/scripts/removals.py product/advisor-contract.md; do
+             deliver/scripts/removals.py product/advisor-contract.md product/scripts/progress.py; do
       [ -f "$SKILLS/$f" ] && ok "installs $f" || bad "install misses $f"
     done
     find "$APP/.claude/agents" -type f -print -quit 2>/dev/null | grep -q . && bad "a live agent was deployed" || ok "no live agent deployed"

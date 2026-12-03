@@ -20,6 +20,9 @@ the contracts that must agree with each other:
 
 - `deliver/scripts/removals.py` lists deleted, renamed and rewritten content against a base, including
   uncommitted work;
+- `product/scripts/progress.py` draws the journey block for every stage of the `product/SKILL.md` map, counts
+  done stages out of those that apply, shows no percentage or duration, and rejects an incomplete, repeated or
+  unknown-state input;
 - a real `apm install` into a scratch repo deploys the 19 skills with the review roles and the shared advisor
   contract, and no live agent (skipped with a notice when `apm` is not installed).
 
