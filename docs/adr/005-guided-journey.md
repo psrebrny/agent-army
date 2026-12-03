@@ -2,7 +2,7 @@
 
 - Date: 2026-12-03
 - Status: Accepted (maintainer, 2026-12-03)
-- Implementation: in progress (package 0.12.0, PR #14, not merged yet)
+- Implementation: done (package 0.12.0, PR #14, merged 2026-12-03)
 - Type: process
 - Supersedes: `/product` rule 1 ("Never run another skill or start `/deliver`: you name the step, the user
   runs it"); the catalog line "Nothing runs another skill for you"
