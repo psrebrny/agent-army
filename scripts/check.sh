@@ -13,7 +13,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SKILLS_DIR="$ROOT/.apm/skills"
 AGENTS_DIR="$SKILLS_DIR/deliver/roles"
 # The skill registry: check_package_rules keeps these equal to the skill dirs and command wrappers.
-CORE_SKILLS="deliver new-skill adapt-army"
+CORE_SKILLS="deliver"
 
 # bash 3.2 (macOS) cannot parse a quoted heredoc inside "$(...)" when its body holds backticks or
 # unbalanced quotes, so Python blocks run through this helper: the heredoc feeds the function's stdin,
@@ -144,29 +144,6 @@ check_skill() {
       ok "deliver: one plan check, regression tests, one fresh review, records, resume and no commit"
     else
       bad "deliver missing a lite-flow rule (plan check, tests, fresh review, records, loop breaker or commit approval)"
-    fi
-  fi
-  if [ "$base" = "adapt-army" ]; then
-    if grep -q 'Army Improvement Proposal' "$f" \
-      && grep -q 'state.json' "$f" \
-      && grep -q 'live relevant `<skill>/SKILL.md`' "$f" \
-      && grep -q 'no raw user message, secret or `design-docs` reference' "$f" \
-      && grep -q 'Remove when' "$f" \
-      && grep -q '/new-skill' "$f" \
-      && grep -q 'Never silently mutate' "$f"; then
-      ok "adapt-army feedback routing and approval boundary are explicit"
-    else
-      bad "adapt-army missing feedback routing or approval rule"
-    fi
-  fi
-  if [ "$base" = "new-skill" ]; then
-    if grep -q '\.apm/skills/<name>/SKILL.md' "$f" \
-      && grep -q 'apm install --frozen' "$f" \
-      && grep -q 'must not weaken' "$f" \
-      && grep -q '## New Skill Result' "$f"; then
-      ok "new-skill owns a local source, render and safety contract"
-    else
-      bad "new-skill missing source, render or safety contract"
     fi
   fi
 }
@@ -662,6 +639,11 @@ RETIRED = {
     'external/disabled': 'bootstrap ownership modes are retired (0.10.0)',
     '[PR.task]': 'blueprint report paths are retired (0.10.0)',
     '_STANDARD': 'the role standard is docs/role-standard.md, not shipped (0.10.0)',
+    # 0.11.0 (ADR-004): /adapt-army and /new-skill are removed.
+    '/adapt-army': 'skill removed in 0.11.0; fix a skill or AGENTS.md directly (ADR-004)',
+    '/new-skill': 'skill removed in 0.11.0; write a skill directly (ADR-004)',
+    'Army Improvement Proposal': 'went with /adapt-army in 0.11.0',
+    'state.json': 'only /adapt-army used it; removed in 0.11.0',
 }
 # The migration notes that tell users about a rename or retirement may name the old wording.
 DELIVER = {skills / 'deliver/SKILL.md'}

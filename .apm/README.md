@@ -1,6 +1,6 @@
 # Agent Army skills catalog
 
-Agent Army 0.10.1 installs 19 skills: three engineering workflows and sixteen product skills (fifteen
+Agent Army 0.11.0 installs 17 skills: the `/deliver` engineering workflow and sixteen product skills (fifteen
 advisors plus the `/product` navigator). Every skill is optional and callable on its own. Nothing runs
 another skill for you: `/product` recommends a step, you run it.
 
@@ -77,13 +77,11 @@ pulls only the aggregate a question needs into `docs/product/data/<date>-<source
 data or raw log lines; without a connector it hands you the command and waits for the file. It never
 changes alerts, dashboards or settings; that is a `fix` work item.
 
-## All 19 skills
+## All 17 skills
 
 | Skill | Kind | Use it for | Writes |
 |---|---|---|---|
 | `/deliver` | engineering | build or resume agreed work: one plan check, regression tests, one fresh review | code, tests, the design doc in `design-docs/`, work item status, `Proposed` ADRs, docs; work ready for human review |
-| `/new-skill` | engineering | add a reusable local workflow with its own entry point | a local skill source, optional command wrapper |
-| `/adapt-army` | engineering | turn a recurring problem into a rule with a check, or retire a rule | an Army Improvement Proposal and approved local changes |
 | `/product` | navigator | where am I, what did I skip, what is the one next step | `skip` records and store bindings after you confirm; a one-line map snapshot |
 | `/product-strategy` | advisor | audience, problem, advantage, features, revenue model, out of scope | `brief.md` with the register |
 | `/product-red-team` | advisor | attack a brief, business case, GTM or launch plan before reality does | `product-red-team.md` |
