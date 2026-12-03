@@ -167,8 +167,10 @@ All sixteen read one shared contract before their first reply
 - **Output:** the 14-stage map (one line per stage with the reason and record), warnings about earlier
   gaps, stale items, one next step with the offer to start it, Not assessed. On your go (or "stage N")
   it runs that stage's skill, then shows the map again; never two stages without a new go.
-- **Writes:** a `skip` record after you confirm it, a one-line map snapshot in `journey.md`, and in
-  `/product stores` the bindings and migrated records, after you confirm. Never advisor artifacts.
+- **Writes:** a `skip` record after you confirm it, a one-line map snapshot in `journey.md`, the records
+  index `docs/product/README.md` (each file with what it is, its owner and whether it is living, stale or
+  closed), moves of closed notes into `docs/product/archive/` after you confirm, and in `/product stores`
+  the bindings and migrated records, after you confirm. Never advisor artifacts.
 - **Example:** `/product "I want to start building next week. What now?"`
 
 ### `/product-strategy` — critical strategy partner

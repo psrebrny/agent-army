@@ -84,6 +84,7 @@ A `D-n` register row is one line that links its ADR.
 | work_item | `W-n` | `delivery-plan`; advisors for fixes | `docs/product/delivery-plan.md` |
 | prediction | `P-n` | `go-to-market`, `first-customers`, `product-metrics` (one shared register) | `docs/product/go-to-market.md` |
 | skip | — | `product` | `docs/product/journey.md` |
+| records index | — | `product` (others never edit it) | `docs/product/README.md`; closed notes in `docs/product/archive/` |
 | data | — | the user (exports, no personal data); advisors pulling a configured source (dated aggregates); `first-customers` (outreach tracker, anonymised IDs only) | `docs/product/data/*.csv` |
 
 An existing equivalent document or ADR directory takes precedence over the default.
