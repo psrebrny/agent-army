@@ -1,6 +1,6 @@
 # Agent Army skills catalog
 
-Agent Army 0.13.0 installs 17 skills: the `/deliver` engineering workflow and sixteen product skills (fifteen
+Agent Army 0.13.1 installs 17 skills: the `/deliver` engineering workflow and sixteen product skills (fifteen
 advisors plus the `/product` navigator). Every skill is optional and callable on its own. `/product` names
 the next step and, when you say go, runs that stage's skill with you; nothing starts without your go.
 

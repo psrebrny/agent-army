@@ -68,10 +68,13 @@ measured task (one run per arm) this flow scored higher than that pipeline at a 
      measurement or a working rule, or whose "why?" the code cannot answer, becomes an ADR `Proposed` with
      the advisor contract's template and store rules (`Source: /deliver <slug>`; `Basis`: the work item and
      stories). Write `→ ADR-NNN` beside that decision. Never mark one `Accepted` yourself;
-   - an ADR this work implements gets its `Implementation` field updated with the evidence;
-   - a work item goes `in progress` after the plan check and `delivered (evidence)` after its last PR,
-     in its bound store (advisor contract, "Stores"). If that store is unavailable, write the status
-     nowhere else and ask the user in the report to set it there.
+   - an ADR this work implements gets `Implementation: done (evidence)`, or `in progress (W-n)` while
+     items remain;
+   - a work item goes `in progress` after the plan check and `delivered (evidence)` once its last PR is
+     open or its last commit made, without waiting for the merge (the user often merges outside the
+     session); evidence is the PR or commit and the tests. The status goes in the item's bound store
+     (advisor contract, "Stores"); if that store is unavailable, write it nowhere else and ask the user in
+     the report to set it there.
 9. **Resume** from the design doc and `git diff`, never from the conversation. Open with one sentence on
    where the work stands, then do `Next`; with empty `Decisions`, do the plan check of rule 3 first. A
    blueprint from an older version (`00_CORE_MANIFEST.md`, `0X_PR_*.md`) is read once: copy its unfinished

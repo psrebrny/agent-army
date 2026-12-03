@@ -53,9 +53,10 @@ next step that unblocks the most and, when the user says go, walk them through i
    A stage the snapshot does not list (13–14 in a snapshot written before 0.7.0) is new, not changed:
    judge it from the records, `missing` when none speaks to it, and say it is new.
 10. In your own voice, write only `skip` records after the user confirms, the one-line map snapshot, the
-    records index and confirmed archive moves (rule 12), and in bindings mode `.agent-army/stores.json`
-    and migrated records after confirmation. Never write advisor artifacts, the brief, ADRs or work
-    items yourself; while you follow a stage's skill (rule 11), that skill's own writing rules apply.
+    records index and confirmed archive moves (rule 12), confirmed status fixes (rule 12), and in
+    bindings mode `.agent-army/stores.json` and migrated records after confirmation. Never write advisor
+    artifacts, the brief, ADRs or work items otherwise; while you follow a stage's skill (rule 11), that
+    skill's own writing rules apply.
 11. Guided mode. After the map, offer the next step as a go ("start stage 4 with `/product-spec`?").
     On a go, or when the user names a stage ("stage 4", `/product 4`), warn about its gaps (rule 5),
     then read `../<skill>/SKILL.md` (relative to this file) for the stage's first skill whose output is
@@ -66,12 +67,17 @@ next step that unblocks the most and, when the user says go, walk them through i
     switch to another stage or leave the guide at any turn; follow that at once and say where the
     records stand. When the session grows long, say so and suggest going on with `/product` in a new
     session: the records hold the state.
-12. Records index. With each snapshot, refresh `docs/product/README.md`: one row per file or folder in
-    `docs/product/` with what it is, its owning skill and its state (`living`, `stale: <reason>` or
-    `closed: <ADR or result>`); a type bound to an external store is one row naming that store. Offer
-    to move a closed note, or one no skill owns, into `docs/product/archive/` (listed in the index's
-    Archive section); move it only after the user confirms, fix the links to it, and never move a
-    record a skill owns or an ADR (ADRs stay put; the ADR directory's `README.md` indexes them).
+12. Records index and status check. With each snapshot, refresh `docs/product/README.md`: one row per file
+    or folder in `docs/product/` with what it is, its owning skill and its state (`living`, `stale:
+    <reason>` or `closed: <ADR or result>`); a type bound to an external store is one row naming that store.
+    Offer to move a closed note, or one no skill owns, into `docs/product/archive/` (listed in the index's
+    Archive section); move it only after the user confirms, fix the links to it, and never move a record a
+    skill owns or an ADR (ADRs stay put; the ADR directory's `README.md` indexes them). Check every ADR
+    `Implementation: done (…)` and work item `delivered (…)` whose evidence names a PR or commit: with `git`
+    (and `gh` when available), did it reach the default branch? An open PR is fine. A PR closed without
+    merge, or a commit not on the default branch with no later evidence, is a warning; offer to set it back
+    to `in progress (W-n)` and write that (with the ADR index row) only after the user confirms. Without
+    `git` or `gh`, say so in Not assessed.
 </rules>
 
 ## Stage map

@@ -78,6 +78,11 @@ code: anything that becomes code is a work item you hand to `/deliver`.
 apm update -g psrebrny/agent-army    # or without -g for a per-repository install
 ```
 
+**0.13.1:** `/deliver` sets a work item `delivered` and an ADR's `Implementation` to `done` when the work is
+built (PR open or commit made, tests pass), without waiting for the merge. `/product` checks with each map
+that those PRs and commits reached the default branch and, after you confirm, sets back the ones that
+did not (a PR closed without merge).
+
 **0.13.0:** ADR statuses gain `Rejected (date, reason)` and partial supersession (`Accepted; decision N
 superseded by ADR-NNN`), and the ADR directory keeps a `README.md` index of status and implementation
 (advisor contract v3). Existing ADRs stay valid; add the index the next time an ADR changes. `/product` keeps

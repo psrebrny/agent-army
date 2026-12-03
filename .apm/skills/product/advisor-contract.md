@@ -113,7 +113,7 @@ the same change as the ADR it lists.
 # ADR-NNN: <decision in a few words>
 - Date: YYYY-MM-DD
 - Status: Proposed | Accepted | Accepted; decision N superseded by ADR-NNN | Needs review | Superseded by ADR-NNN | Rejected (date, reason)
-- Implementation: not started | in progress (W-n) | done (evidence)
+- Implementation: not started | in progress (W-n) | done (evidence: PR or commit, tests; set when built, not at merge)
 - Type: product | architecture | process
 - Supersedes: ADR-NNN | none
 - Source: <skill or /deliver task>
