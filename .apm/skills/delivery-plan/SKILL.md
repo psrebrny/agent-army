@@ -35,8 +35,12 @@ that `/deliver` can execute one at a time, riskiest assumption first.
 4. A spike has one question, a time box and an exit criterion that says what is measured, on how many
    runs or samples, and which decision each outcome triggers. Put the spike for the riskiest ADR
    assumption before the slices that depend on it.
-5. Order: riskiest assumption first, then value, then dependency. Milestones: skeleton → first useful
-   result → payment → launch-ready set; mark the launch set.
+5. Order: riskiest assumption first, then value, then dependency. Milestones `M1` skeleton → `M2` first
+   useful result → `M3` payment → `M4` launch-ready set, each listing its work items in build order in
+   the Milestones section, so `/deliver M<n>` can build them one by one; mark the launch set. The
+   payment milestone holds the slices of the spec's money-path stories; when the business case charges
+   money and no story takes it, say so as a gap for `/product-spec` and never leave the milestone empty
+   or the launch set without it.
 6. Show the plan in pieces: the skeleton and first milestone first, then one milestone per turn. The
    full table lives in the file; the reply names the one choice to check.
 7. New items start `proposed` and become `ready` when the user confirms the order. Only `/deliver` sets

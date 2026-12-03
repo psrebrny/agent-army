@@ -1,6 +1,6 @@
 ---
 name: product
-description: "Product navigator: maps the 14 journey stages from the records (done, partial, missing, stale, skipped), warns about gaps that should come first, recommends exactly one next step, and shows or changes where each record type is stored. Read-only map; never runs other skills."
+description: "Product navigator: maps the 14 journey stages from the records, warns about gaps that should come first, names one next step and, when you say go, runs that stage's skill and returns to the map. Also shows or changes where each record type is stored."
 ---
 # /product — where am I, what did I skip, what is the one next step
 
@@ -14,8 +14,8 @@ say the Agent Army installation is incomplete and stop. Your stage: all — you 
 place of the contract's result sections and "recommendation first", but keep Not assessed.
 
 <objective>
-Show the user, from evidence in the records, where they stand on the 14 stages and name exactly one
-next step that unblocks the most.
+Show the user, from evidence in the records, where they stand on the 14 stages, name exactly one
+next step that unblocks the most and, when the user says go, walk them through it with that stage's skill.
 </objective>
 
 ## When to use
@@ -23,11 +23,13 @@ next step that unblocks the most.
 - "Where am I?", "what next?", before building or spending money, after a pause, or when a decision
   looks stale. `/product stores` shows and changes where each record type lives and which data sources
   skills may read.
-- Not for: doing an advisor's work (strategy, experiments, numbers, specs), editing advisor artifacts,
+- Not for: doing an advisor's work in your own voice (a stage's work runs through its skill, rule 11),
   or planning tasks inside a work item (`/deliver`).
 
 <rules>
-1. Never run another skill or start `/deliver`: you name the step, the user runs it. Warn, never block.
+1. Start a stage's skill only on the user's go for that stage (rule 11): never on your own, never two
+   stages in a row without a new go. The user decides; the skill's own confirmations all still apply.
+   Warn, never block.
 2. Judge every stage by evidence in the records, never by file presence, with exactly one state per
    stage and no hedges ("done, but thin"). Apply the criterion literally: an untested key `A` that has
    a test is stage 3's gap, not stage 2's.
@@ -50,9 +52,20 @@ next step that unblocks the most.
    name that record. If nothing changed, say so in one line and show only the current stage and gaps.
    A stage the snapshot does not list (13–14 in a snapshot written before 0.7.0) is new, not changed:
    judge it from the records, `missing` when none speaks to it, and say it is new.
-10. Write only `skip` records after the user confirms, the one-line map snapshot, and in bindings mode
-    `.agent-army/stores.json` and migrated records after confirmation. Never write advisor artifacts,
-    the brief, ADRs or work items outside a confirmed migration.
+10. In your own voice, write only `skip` records after the user confirms, the one-line map snapshot, and
+    in bindings mode `.agent-army/stores.json` and migrated records after confirmation. Never write
+    advisor artifacts, the brief, ADRs or work items yourself; while you follow a stage's skill
+    (rule 11), that skill's own writing rules apply.
+11. Guided mode. After the map, offer the next step as a go ("start stage 4 with `/product-spec`?").
+    On a go, or when the user names a stage ("stage 4", `/product 4`), warn about its gaps (rule 5),
+    then read `../<skill>/SKILL.md` (relative to this file) for the stage's first skill whose output is
+    missing and follow it from its first step until its output is written or the user stops. Stage 7
+    goes to `/deliver` with the next milestone of the delivery plan (`/deliver M1`). Then come back:
+    re-judge that stage from the records, write the snapshot, show the map and offer the next go. If
+    the skill file is missing, name the skill for the user to run. The user can stop, change an answer,
+    switch to another stage or leave the guide at any turn; follow that at once and say where the
+    records stand. When the session grows long, say so
+    and suggest going on with `/product` in a new session: the records hold the state.
 </rules>
 
 ## Stage map
@@ -119,8 +132,8 @@ What to read per stage:
    or a duration. If you cannot run it, write the same lines by hand. Then the current stage, then
    warnings one line each with the consequence ("ads before measurement is verified: you will not know
    what worked"), then stale items with what they affect.
-5. **One next step** (rules 5–6): name it as a skill or as `/deliver W-n` for a `ready` work item, say why
-   and what it unblocks.
+5. **One next step** (rules 5–6): name it as a skill or as `/deliver M<n>` or `/deliver W-n` for `ready`
+   work, say why and what it unblocks, and offer to start it (rule 11).
 6. **Not assessed**: what the records could not tell you, never silently empty.
 7. **At most one question** (rule 8), then **keep the state**: one line in the journey's
    `Conversation state` (date, one state per stage, the recommended step, questions settled).
@@ -145,8 +158,9 @@ What to read per stage:
    Data sources through `/product-metrics`.
 
 <output_format>
-Reply: the map (the `progress.py` block), current stage, warnings, stale items, one next step, Not assessed, at most one
-question. Files: `docs/product/journey.md` (Skips table · Conversation state with the one-line
+Reply: the map (the `progress.py` block), current stage, warnings, stale items, one next step with the
+offer to start it, Not assessed, at most one question; after a go, the stage's skill's own output.
+Files: `docs/product/journey.md` (Skips table · Conversation state with the one-line
 snapshot); `.agent-army/stores.json` only in a confirmed bindings or data-source change.
 </output_format>
 
@@ -162,4 +176,8 @@ The examples show the pattern and the format, not the subject matter.
   `missing` (E-1 prepared, not run), stage 6 `partial` (W-4 has no metric), stage 9 `skipped`; warns
   that building before demand is validated risks building what nobody pays for; one step: run E-1 and
   record it with `/validate-product`; asks nothing.
+- Guided: "Go." after the map named stage 4 → warns that stage 3 is `partial` (building before demand is
+  validated), reads `../product-spec/SKILL.md` and follows it: step 1 of ~6, stories, the user confirms
+  the musts; back in `/product` it re-judges stage 4 as `done` from `spec.md`, writes the snapshot, shows
+  the map and offers "start stage 5 with `/solution-architecture`?" without starting it.
 </examples>

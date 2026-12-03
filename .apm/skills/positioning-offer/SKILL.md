@@ -38,7 +38,9 @@ claim traces to a fact or a tested assumption.
 3. Every claim in positioning and copy carries a trace: an `F-n`, or an `A-n` with its test. A claim
    with neither is cut. The Claims trace table lists each claim, its ID and evidence level.
 4. The price and what is included come from `business-case.md` Pricing. A different price or package
-   is a proposal to `/business-case`, whose test goes to `/validate-product`; you never set it.
+   is a proposal to `/business-case`, whose test goes to `/validate-product`; you never set it. An offer
+   promise that `spec.md` has no story for (a payment method, trial, cancellation, refund, invoice,
+   seats) is listed as a spec delta for `/product-spec` and stays out of page copy until a story covers it.
 5. Comparisons with competitors only from dated `market-research.md` rows. No "best", "#1", "only" or
    "fastest" without evidence. Guarantees, refunds, "free", discounts and urgency claims are listed as
    questions for `/legal-review`. A refund or guarantee enters the Offer or any page copy only after

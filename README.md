@@ -19,7 +19,7 @@ all repo knowledge lives in the repository, not in the skills.
 
 ## Deliver
 
-`/deliver "<task, work item W-n or small fix>"` works in any repository, with no setup:
+`/deliver "<task, work item W-n, milestone M<n> or small fix>"` works in any repository, with no setup:
 
 1. it writes `design-docs/<slug>.md` (goal, every place the change touches, out of scope, proposed
    decisions) and waits for one reply, which it records verbatim;
@@ -30,8 +30,10 @@ all repo knowledge lives in the repository, not in the skills.
 5. it fixes the valid findings, updates the records (work item status, `Proposed` ADRs for decisions worth
    keeping, docs, changelog) and reports. It never commits without your approval.
 
-Plain `/deliver` resumes the one unfinished design doc. A multi-PR feature is one design doc with a
-section per PR. ADR-003 in this repository records why 0.10.0 replaced the planning and per-task TDD
+Plain `/deliver` resumes the one unfinished design doc. `/deliver M2` builds milestone M2 of the delivery
+plan one work item at a time, each with its own plan check, and asks before the next.
+A multi-PR feature is one design doc with a section per PR.
+ADR-003 in this repository records why 0.10.0 replaced the planning and per-task TDD
 pipeline with this flow: on the one large measured task
 (one run per arm) it passed the same hidden tests as that pipeline and scored higher in blind review at about
 a fifth of the cost.
@@ -42,14 +44,14 @@ invoke the skill file directly (`<skills dir>/deliver/SKILL.md`, and the same fo
 
 ## The 17 skills
 
-Every skill is optional and callable on its own; none runs another. Not sure where to start with a
-product? Run `/product`. The full catalog, with inputs, outputs, examples and what reaches `/deliver`, is
-[`.apm/README.md`](.apm/README.md).
+Every skill is optional and callable on its own. Not sure where to start with a product? Run
+`/product`: it shows where you stand and, when you say go, walks you through the next stage with its skill.
+The full catalog, with inputs, outputs, examples and what reaches `/deliver`, is [`.apm/README.md`](.apm/README.md).
 
 | Skill | Use it for |
 |---|---|
 | `/deliver` | build or resume agreed work: one plan check, regression tests, one fresh review, records |
-| `/product` | where am I on the 14-stage product journey, and the one next step |
+| `/product` | where am I on the 14-stage product journey, the one next step, and a guided start of it on your go |
 | `/product-strategy` | audience, problem, advantage, features, revenue model, out of scope |
 | `/product-red-team` | attack a plan: "Fails if …", cheapest test, kill criterion |
 | `/market-research` | competitors, alternatives and prices with dated sources |
@@ -75,6 +77,11 @@ code: anything that becomes code is a work item you hand to `/deliver`.
 ```bash
 apm update -g psrebrny/agent-army    # or without -g for a per-repository install
 ```
+
+**0.12.0:** `/product` offers to start the next step and, on your go, follows that stage's skill with you,
+then returns to the map (ADR-005). `/deliver M<n>` builds a delivery-plan milestone one work item at a time.
+`/product-spec` makes the money path (purchase, trial, cancellation, refund, invoice, seats) must scope, so
+the build plan covers what the business case charges for.
 
 **0.11.0:** `/adapt-army` and `/new-skill` are removed (ADR-004). `apm update` may leave their folders in
 your skill directory: delete them.
