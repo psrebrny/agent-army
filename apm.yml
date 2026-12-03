@@ -1,9 +1,8 @@
 name: agent-army
-version: 0.10.1
+version: 0.11.0
 description: >-
-  Lite engineering workflow plus optional product advisors. Installs 19 live
-  skills: three engineering skills (deliver, new-skill, adapt-army), the
-  /product navigator and fifteen product advisors (strategy, red team, market,
+  Lite engineering workflow plus optional product advisors. Installs 17 live
+  skills: the deliver engineering skill, the /product navigator and fifteen product advisors (strategy, red team, market,
   business case, validation, spec, architecture, delivery plan, go-to-market,
   positioning and offer, first customers, metrics, UX, legal, launch
   readiness). /deliver needs no setup: one plan check, regression tests, one
@@ -13,7 +12,7 @@ author: psrebrny
 
 # Only skills live under .apm/. The review roles are bundled INSIDE the deliver skill
 # (skills/deliver/roles/), so apm does NOT deploy them as live agents. `auto` deploys everything
-# in .apm/ (= the 19 skills).
+# in .apm/ (= the 17 skills).
 includes: auto
 
 dependencies:

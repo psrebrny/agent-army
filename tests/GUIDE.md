@@ -23,7 +23,7 @@ the contracts that must agree with each other:
 - `product/scripts/progress.py` draws the journey block for every stage of the `product/SKILL.md` map, counts
   done stages out of those that apply, shows no percentage or duration, and rejects an incomplete, repeated or
   unknown-state input;
-- a real `apm install` into a scratch repo deploys the 19 skills with the review roles and the shared advisor
+- a real `apm install` into a scratch repo deploys the 17 skills with the review roles and the shared advisor
   contract, and no live agent (skipped with a notice when `apm` is not installed).
 
 The suite is offline apart from the locally installed `apm` executable; it does not call an LLM.
@@ -47,5 +47,5 @@ rerun that protocol, not a new suite, when the flow changes materially.
 
 The sixteen product skills are prose, so `check.sh` proves their structure only (frontmatter, the pointer
 to the shared `product/advisor-contract.md`, a stage, an objective, at most 12 rules, links, description
-length). There is no model-based evaluation (ADR-002). Behavior is checked in real use; turn a repeatable
-advisor mistake into a skill fix with `/adapt-army`.
+length). There is no model-based evaluation (ADR-002). Behavior is checked in real use; fix a repeatable
+advisor mistake in the skill itself.

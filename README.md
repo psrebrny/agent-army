@@ -40,7 +40,7 @@ Test and quality commands come from the repository itself (`AGENTS.md`, `package
 CI), and so do its hooks, pre-commit and CI: Agent Army installs no controls. In tools without slash commands,
 invoke the skill file directly (`<skills dir>/deliver/SKILL.md`, and the same for the other skills).
 
-## The 19 skills
+## The 17 skills
 
 Every skill is optional and callable on its own; none runs another. Not sure where to start with a
 product? Run `/product`. The full catalog, with inputs, outputs, examples and what reaches `/deliver`, is
@@ -49,8 +49,6 @@ product? Run `/product`. The full catalog, with inputs, outputs, examples and wh
 | Skill | Use it for |
 |---|---|
 | `/deliver` | build or resume agreed work: one plan check, regression tests, one fresh review, records |
-| `/new-skill` | add a reusable local workflow |
-| `/adapt-army` | turn a recurring problem into a rule with a check, or retire a rule |
 | `/product` | where am I on the 14-stage product journey, and the one next step |
 | `/product-strategy` | audience, problem, advantage, features, revenue model, out of scope |
 | `/product-red-team` | attack a plan: "Fails if …", cheapest test, kill criterion |
@@ -78,6 +76,9 @@ code: anything that becomes code is a work item you hand to `/deliver`.
 apm update -g psrebrny/agent-army    # or without -g for a per-repository install
 ```
 
+**0.11.0:** `/adapt-army` and `/new-skill` are removed (ADR-004). `apm update` may leave their folders in
+your skill directory: delete them.
+
 **0.10.0:** `/deliver` is the lite flow above. The planning and TDD roles, `/new-agent` and `/bootstrap` are
 retired; the three review roles ship inside the `deliver` skill. An unfinished 0.9 blueprint is continued once
 by `/deliver` in the new design doc format. `apm update` may leave the retired skill folders (`bootstrap`,
@@ -101,8 +102,8 @@ every tool call.
      line below them; delete the file if nothing else is left;
    - `.github/workflows/agent-army-quality.yml`.
 3. **Delete the profile:** `.agent-army/runtime.py`, `.agent-army/config.json` and `.agent-army/agents/`.
-   **Keep** `.agent-army/stores.json` and `.agent-army/state.json`: the product skills and `/adapt-army` use
-   them. If bootstrap created `apm.yml` (named `agent-army-profile`), delete it and its `apm.lock.yaml`.
+   **Keep** `.agent-army/stores.json`: the product skills use it. Delete `.agent-army/state.json`
+   (0.11.0 no longer uses it). If bootstrap created `apm.yml` (named `agent-army-profile`), delete it and its `apm.lock.yaml`.
 4. **Clean `AGENTS.md`:** the block between `agent-army:feedback-router:start` and `:end`, and the sections
    bootstrap wrote about the agent roster, delegation and review rules, PR execution state and model routing.
    Remove a `CLAUDE.md` that only points to it if you do not want it.
@@ -113,12 +114,9 @@ every tool call.
 
 ## Keeping it current
 
-When you correct an agent or find a recurring workflow gap, run `/adapt-army` (your tool may also pick it up
-from the skill description). It fixes the current task first and then offers an
-`Army Improvement Proposal`. `/adapt-army` recommends whether the lesson belongs in a
-rule in `AGENTS.md` (which the reviewer reads), a deterministic control or a new `/new-skill`, and
-names the check that shows the rule works and when to retire it. Core skills stay APM-managed; durable local
-changes need your explicit approval.
+When you correct an agent or find a recurring workflow gap, put the lesson where it will be read: a rule in
+`AGENTS.md` (which the reviewer reads), a check in the repository's own hooks or CI, or a local skill. A defect
+in an Agent Army skill itself is fixed in this repository. Core skills stay APM-managed.
 
 ## Development
 

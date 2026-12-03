@@ -11,7 +11,7 @@ repository's own tests, hooks and CI, plus product skills that keep decisions an
 repo is the source, distributed as an **apm package**. `apm install` deploys only skills (globally with `-g`,
 or per repo). There is no setup step, no per-repo profile and no native agent copy: skills take the repo root
 from `git rev-parse --show-toplevel` and commands from the repo's own files. The only state in a target repo is
-`.agent-army/stores.json` and `.agent-army/state.json`.
+`.agent-army/stores.json`.
 ADR-003 (`docs/adr/`) records why 0.10.0 replaced the planning and per-task TDD pipeline with the lite flow
 and removed `/bootstrap`.
 
@@ -20,9 +20,9 @@ No build step, no test suite, no installer script — apm is the install mechani
 ## Key files
 
 - `apm.yml` — apm manifest (name, version, `includes`, deps).
-- `.apm/skills/` — the 19 skills apm deploys (registry: `CORE_SKILLS` and `PRODUCT_SKILLS` in `check.sh`, kept
+- `.apm/skills/` — the 17 skills apm deploys (registry: `CORE_SKILLS` and `PRODUCT_SKILLS` in `check.sh`, kept
   equal to the skill dirs and wrappers):
-  - three engineering workflows: `/deliver`, `/new-skill`, `/adapt-army`;
+  - one engineering workflow: `/deliver`;
   - sixteen product skills: the `/product` navigator and fifteen advisors (`product-strategy`, `product-red-team`, `market-research`, `business-case`, `validate-product`, `product-spec`, `solution-architecture`, `delivery-plan`, `go-to-market`, `positioning-offer`, `first-customers`, `product-metrics`, `ux-review`, `legal-review`, `launch-readiness`). Each points at one shared contract, `.apm/skills/product/advisor-contract.md` (`advisor-contract:v2`; it lives inside the `/product` skill folder because APM installs only skill folders), and names its own stage; the full stage map lives in `product/SKILL.md`. A semantic change to the contract bumps the tag. Skills follow the Prompt Architect shape: purpose, `<objective>`, at most 12 `<rules>` (conditional where judgment is needed), `<output_format>`, optional `<escalation>`, `<examples>`; `check.sh` enforces the pointer, stage, objective and rule cap.
 - `.apm/README.md` — the user-facing catalog:
   stage model, record stores, every skill, the `/deliver` boundary table, ADRs.
@@ -65,7 +65,7 @@ scripts/check.sh                  # everything (roles + skills)
 scripts/check.sh --pack           # also `apm pack` if apm is installed
 ```
 
-**Product skills are checked structurally only** (`check.sh`: pointer, stage, objective, rule cap, links, description length). There is no model-based advisor evaluation; a repeatable advisor mistake found in use becomes a skill fix through `/adapt-army`.
+**Product skills are checked structurally only** (`check.sh`: pointer, stage, objective, rule cap, links, description length). There is no model-based advisor evaluation; a repeatable advisor mistake found in use becomes a skill fix in this repo (ADR-004).
 
 **Decisions and roadmap:** Agent Army is run as a product with its own skills: ADRs in `docs/adr/` (read ADR-001 before adding or growing a skill), product records in `docs/product/`.
 
@@ -75,7 +75,7 @@ scripts/check.sh --pack           # also `apm pack` if apm is installed
 bump: see "Changing a contract" rule 1.
 
 **Smoke test — `scripts/smoke.sh`.** Deterministic gates cover `removals.py` in a scratch repository and a real
-APM install of the 19 skills with their bundled files. See `tests/GUIDE.md` for the full testing guide.
+APM install of the 17 skills with their bundled files. See `tests/GUIDE.md` for the full testing guide.
 
 **End-to-end (the real apm path):**
 

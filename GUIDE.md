@@ -36,8 +36,6 @@ not obvious. `/deliver` needs no setup.
 ## Command cheatsheet
 
 - `/deliver "<task>"` — build or resume agreed work up to human review.
-- `/adapt-army` — turn recurring feedback into a rule with a check, or retire a rule.
-- `/new-skill` — add a focused local workflow when no existing skill is the right owner.
 - `/product` — where you stand on the product journey, and the one next step.
 
 ## Updating
