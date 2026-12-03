@@ -82,7 +82,8 @@ apm update -g psrebrny/agent-army    # or without -g for a per-repository instal
 superseded by ADR-NNN`), and the ADR directory keeps a `README.md` index of status and implementation
 (advisor contract v3). Existing ADRs stay valid; add the index the next time an ADR changes. `/product` keeps
 a records index in `docs/product/README.md` (living, stale or closed) and, after you confirm, moves closed notes
-into `docs/product/archive/`.
+into `docs/product/archive/`. `/delivery-plan` gives every accepted ADR not yet built a work item (or says
+why it needs no code), and `/deliver` asks before building a work item whose order you have not confirmed.
 
 **0.12.0:** `/product` offers to start the next step and, on your go, follows that stage's skill with you,
 then returns to the map (ADR-005). `/deliver M<n>` builds a delivery-plan milestone one work item at a time.
