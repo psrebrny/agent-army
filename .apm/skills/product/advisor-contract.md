@@ -26,7 +26,8 @@ traceable to evidence and every result resumable from files by a later session.
    product's source code: `/deliver` records what was built as work item evidence. Open any other file
    only when the user points to it or your skill names it.
 4. Resume from your artifact's `Conversation state` and never re-ask a settled question. When new
-   evidence contradicts a recorded row or decision, name that row.
+   evidence contradicts a recorded row or decision, name that row. Conversation state is the current
+   state (settled, open, next question), rewritten each run, never a dated log: git keeps the history.
 5. When your artifact already exists, update it instead of starting over and say what changed since
    the last run. A finding becomes `handled with evidence: <W-n or check>` only when its own check
    passes again (its "done when", a re-walk, a restore actually performed); a delivered fix whose check

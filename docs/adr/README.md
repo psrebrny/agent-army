@@ -12,5 +12,6 @@ a later decision supersedes an earlier one by number. `scripts/check.sh` keeps t
 | [ADR-003](003-deliver-lite-by-default.md) | `/deliver` becomes lite; `/bootstrap` is removed | Accepted; decision 5 superseded by ADR-004 | done (package 0.10.0, 2026-11-29; notes at the end) |
 | [ADR-004](004-remove-adapt-army-and-new-skill.md) | `/adapt-army` and `/new-skill` are removed | Accepted | done (package 0.11.0, PR #13, 2026-12-03) |
 | [ADR-005](005-guided-journey.md) | Guided journey: `/product` runs a stage on the user's go, `/deliver` builds a milestone | Accepted (maintainer, 2026-12-03) | done (package 0.12.0, PR #14, merged 2026-12-03) |
+| [ADR-006](006-claude-code-first-tool-support.md) | Claude Code is the one supported tool; the others should work, untested | Accepted (maintainer, 2026-12-03) | not started |
 
 None `Proposed`, `Needs review`, `Superseded` or `Rejected` today.

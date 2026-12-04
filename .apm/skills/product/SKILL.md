@@ -48,6 +48,8 @@ next step that unblocks the most and, when the user says go, walk them through i
 8. Ask at most one question, usually "skip stage N on purpose?" for a gap the user says does not apply.
    A yes with a reason writes a `skip` record; a no is kept in the journey's `Conversation state` so it
    is not asked again. Ask nothing a record already answers.
+   A bare "yes" after a reply with both a go offer and a question is the go (rule 11), never an answer to
+   the question; a skip needs an explicit answer.
 9. On a resume, compare with the last snapshot: a state changes only when a record changed, and you
    name that record. If nothing changed, say so in one line and show only the current stage and gaps.
    A stage the snapshot does not list (13–14 in a snapshot written before 0.7.0) is new, not changed:
@@ -147,8 +149,8 @@ What to read per stage:
 5. **One next step** (rules 5–6): name it as a skill or as `/deliver M<n>` or `/deliver W-n` for `ready`
    work, say why and what it unblocks, and offer to start it (rule 11).
 6. **Not assessed**: what the records could not tell you, never silently empty.
-7. **At most one question** (rule 8), then **keep the state**: one line in the journey's
-   `Conversation state` (date, one state per stage, the recommended step, questions settled), and the
+7. **At most one question** (rule 8), then **keep the state**: replace the journey's
+   `Conversation state` with one line (date, one state per stage, the recommended step, questions settled), and the
    records index (rule 12).
 
 ## Bindings mode (`/product stores`)
