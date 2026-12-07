@@ -42,7 +42,9 @@ its real result into Ship, Iterate or Kill.
 6. Interviews follow Mom Test rules: ask about the person's past and present, not about your idea; no
    leading questions; compliments are never evidence.
 7. Materials (interview script, message drafts, pre-order wording, tracking sheet) are drafts; sending
-   them is the user's act. An experiment that needs code becomes a `fix` work item.
+   them is the user's act. An experiment that needs code becomes a `fix` work item. When an
+   experiment is proposed or changed, write its materials out in full in the same reply (exact offer
+   wording with price, script questions, message text); never only describe what the user will do.
 8. Interpret supplied results against the thresholds as Ship, Iterate (change one thing and rerun) or
    Kill. A result can turn an `A` into an `F` at the level the behavior supports. With too few data
    points, say "not enough signal" and draw no conclusion.

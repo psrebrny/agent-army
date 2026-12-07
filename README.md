@@ -78,6 +78,9 @@ code: anything that becomes code is a work item you hand to `/deliver`.
 apm update -g psrebrny/agent-army    # or without -g for a per-repository install
 ```
 
+**0.13.2:** `/validate-product` writes an experiment's materials out in full (offer wording with price,
+script questions, message text) whenever it proposes or changes one, instead of describing what you will do.
+
 **0.13.1:** `/deliver` sets a work item `delivered` and an ADR's `Implementation` to `done` when the work is
 built (PR open or commit made, tests pass), without waiting for the merge. `/product` checks with each map
 that those PRs and commits reached the default branch and, after you confirm, sets back the ones that
