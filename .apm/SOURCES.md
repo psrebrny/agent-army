@@ -7,8 +7,8 @@ detect or invoke any of these skills. Rows record where an idea came from, nothi
 Each source was read at the listed commit (on 2026-10-09, `marmicode/skills` on 2026-11-28); all are
 MIT-licensed.
 
-This file stays in the source repo: APM installs only the skill folders, so each skill names its
-source repo and license inline.
+This file stays in the source repo: APM installs only the skill folders, so each stage file names its
+source repo and license inline. "Used in" names the skill or the `/product` stage.
 
 | Idea taken | Source (repo · file · commit) | License | Used in |
 |---|---|---|---|

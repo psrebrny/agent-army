@@ -1,13 +1,13 @@
 # Agent Army
 
 Agent Army is an [APM](https://microsoft.github.io/apm/) package with two halves: a lite engineering
-workflow (`/deliver`) that relies on the repository's own tests, hooks and CI, and sixteen product skills that keep a
-product's decisions and evidence in the repository.
+workflow (`/deliver`) that relies on the repository's own tests, hooks and CI, and `/product`, which runs 15
+product stages that keep a product's decisions and evidence in the repository.
 
 ## Install once
 
 The skills are generic, so install them once for your user. Every repository you open then has
-`/deliver`, `/product` and the rest:
+`/deliver` and `/product`:
 
 ```bash
 apm install -g psrebrny/agent-army --target claude   # user scope; or claude | cursor | codex | gemini | copilot | windsurf | opencode
@@ -40,35 +40,26 @@ a fifth of the cost.
 
 Test and quality commands come from the repository itself (`AGENTS.md`, `package.json`, `pyproject.toml`,
 CI), and so do its hooks, pre-commit and CI: Agent Army installs no controls. In tools without slash commands,
-invoke the skill file directly (`<skills dir>/deliver/SKILL.md`, and the same for the other skills).
+invoke the skill file directly (`<skills dir>/deliver/SKILL.md`, and the same for `product`).
 
-## The 17 skills
-
-Every skill is optional and callable on its own. Not sure where to start with a product? Run
-`/product`: it shows where you stand and, when you say go, walks you through the next stage with its skill.
-The full catalog, with inputs, outputs, examples and what reaches `/deliver`, is [`.apm/README.md`](.apm/README.md).
+## The two skills
 
 | Skill | Use it for |
 |---|---|
 | `/deliver` | build or resume agreed work: one plan check, regression tests, one fresh review, records |
-| `/product` | where am I on the 14-stage product journey, the one next step, and a guided start of it on your go |
-| `/product-strategy` | audience, problem, advantage, features, revenue model, out of scope |
-| `/product-red-team` | attack a plan: "Fails if …", cheapest test, kill criterion |
-| `/market-research` | competitors, alternatives and prices with dated sources |
-| `/business-case` | costs, scenarios, break-even and pricing you can recheck; actual revenue vs plan |
-| `/validate-product` | falsifiable experiments and reading their results, incl. post-launch churn |
-| `/product-spec` | MVP goal, stories with acceptance and priority |
-| `/solution-architecture` | architecture style and stack per layer, recorded as ADRs |
-| `/delivery-plan` | walking skeleton and vertical slices as work items for `/deliver` |
-| `/go-to-market` | channels as written predictions with budget caps |
-| `/positioning-offer` | positioning, offer, objections and DRAFT page copy traced to evidence |
-| `/first-customers` | the first paying customers: send cards you send, anonymised tracker, debriefs |
-| `/product-metrics` | decision questions, events, collection checks, honest reads |
-| `/ux-review` | heuristic review of the paths that matter |
-| `/legal-review` | applicability, dated sources, lawyer and accountant questions |
-| `/launch-readiness` | launch verdict per area with evidence |
+| `/product` | where am I on the 14-stage product journey, the one next step, and running the stage that does the job |
 
-Product skills write conversation results to `docs/product/` and decisions to `docs/adr/` by default;
+`/product` shows the map whenever it starts or resumes a stage and picks the stage from what you ask for; you
+never type a stage name. Its 15 stages: strategy (audience, problem, revenue model), red team (attack a
+plan), market research (competitors and prices with dated sources), business case (costs, break-even,
+pricing, actuals vs plan), validation (falsifiable experiments, ready-to-send materials), spec (MVP stories
+with acceptance), solution architecture (stack per layer as ADRs), delivery plan (walking skeleton and slices
+as work items for `/deliver`), go-to-market (predictions with budget caps), positioning and offer (DRAFT copy
+traced to evidence), first customers (send cards you send, debriefs), metrics (decision questions, events,
+honest reads), UX review, legal review, launch readiness. The full catalog, with inputs, outputs, examples
+and what reaches `/deliver`, is [`.apm/README.md`](.apm/README.md).
+
+Product stages write conversation results to `docs/product/` and decisions to `docs/adr/` by default;
 `.agent-army/stores.json` can bind a record type to a connected tool instead. They never write product
 code: anything that becomes code is a work item you hand to `/deliver`.
 
@@ -77,6 +68,13 @@ code: anything that becomes code is a work item you hand to `/deliver`.
 ```bash
 apm update -g psrebrny/agent-army    # or without -g for a per-repository install
 ```
+
+**0.14.0:** two skills instead of 17 (ADR-007). The 15 product advisors are now stages inside `/product`
+(`product/references/<stage>.md`); their slash commands (`/validate-product`, `/legal-review`, …) are gone.
+Tell `/product` what you need, or say go to the step it offers; it shows the map whenever it starts or
+resumes a stage. Records, stage numbers and the advisor contract are unchanged. After `apm update`, run
+`apm install` once (both with `-g` for a global install): it removes the 15 old skill folders (checked for a
+per-repository install in `scripts/smoke.sh`).
 
 **0.13.3:** `/validate-product` recruits only in verified groups, forums and communities you can join or
 post in (checked in the browser when available, across platforms), with a direct link each, reads each place's

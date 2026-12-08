@@ -1,9 +1,9 @@
 <!-- advisor-contract:v3 -->
 # Advisor contract (v3)
 
-Shared rules for every Agent Army product skill: every advisor and the `/product` navigator.
-Each skill tells you to read this file before your first reply and adds its own method on top. Where
-the skill and this contract cover the same point, the skill decides its subject matter and this
+Shared rules for the `/product` skill: the navigator and every stage it runs from `references/<stage>.md`.
+Each stage file tells you to read this file before your first reply and adds its own method on top. Where
+the stage and this contract cover the same point, the stage decides its subject matter and this
 contract decides records, storage, evidence and boundaries.
 
 <objective>
@@ -40,7 +40,7 @@ traceable to evidence and every result resumable from files by a later session.
    parse them.
 8. Write after a finding, not after every message: no transcripts, empty files or placeholders. Long
    content goes into the file; the reply names the one part to check.
-9. Only `product-strategy` edits the brief. Every other skill appends a `proposed` row under the
+9. Only `product-strategy` edits the brief. Every other stage appends a `proposed` row under the
    brief's Change proposals.
 10. Anything that becomes code is a work item `W-n` for `/deliver`. A decision that changes direction,
     scope, architecture, revenue model, segment, channel, measurement or a working rule is an ADR.
@@ -48,7 +48,7 @@ traceable to evidence and every result resumable from files by a later session.
 11. Use the store each record type is bound to. If its connector is unavailable, stop and tell the
     user; never fall back to the repo silently.
 12. End every result with one line: `stage <N> · full picture: /product`, where N is the stage your
-    skill names. `/product` itself ends with the current stage instead.
+    stage file names. `/product` itself ends with the current stage instead.
 </rules>
 
 ## Interaction pace

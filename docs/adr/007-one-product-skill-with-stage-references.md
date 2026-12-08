@@ -2,7 +2,7 @@
 
 - Date: 2026-12-08
 - Status: Accepted (maintainer, 2026-12-08)
-- Implementation: not started
+- Implementation: done (package 0.14.0, `design-docs/adr-007-product-stage-references.md`; check.sh 64/0, smoke.sh 43/0)
 - Type: architecture
 - Supersedes: none (amends the package shape set by ADR-004 and ADR-005 once accepted)
 - Source: maintainer, 2026-12-08, after reading the layout of `angular/skills`

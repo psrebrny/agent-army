@@ -74,12 +74,76 @@ else
              deliver/scripts/removals.py product/advisor-contract.md product/scripts/progress.py; do
       [ -f "$SKILLS/$f" ] && ok "installs $f" || bad "install misses $f"
     done
+    # ADR-007: the stages ship inside product/references/, with their own files.
+    WANT_REFS="$(cd "$ROOT/.apm/skills/product/references" && find . -type f | sort)"
+    GOT_REFS="$(cd "$SKILLS/product/references" 2>/dev/null && find . -type f | sort)"
+    [ -n "$GOT_REFS" ] && [ "$GOT_REFS" = "$WANT_REFS" ] \
+      && ok "installs all $(printf '%s\n' "$WANT_REFS" | wc -l | tr -d ' ') stage files under product/references" \
+      || bad "installed stage files differ: $(diff <(printf '%s\n' "$WANT_REFS") <(printf '%s\n' "$GOT_REFS") | tr '\n' ' ')"
     find "$APP/.claude/agents" -type f -print -quit 2>/dev/null | grep -q . && bad "a live agent was deployed" || ok "no live agent deployed"
     [ ! -e "$APP/.agent-army" ] && ok "no per-repo profile" || bad "install wrote .agent-army"
   else
     bad "apm install failed: $(tail -5 "$WORK/apm.log" | tr '\n' ' ')"
   fi
 fi
+
+printf '\n\033[1mGATE 4 · a skill removed from the package leaves the install on update\033[0m\n'
+if ! command -v apm >/dev/null 2>&1; then
+  printf '  \033[33m⚠ apm not installed — update gate SKIPPED\033[0m\n'
+else
+  # ADR-007 removed 15 skill folders; an update must not leave them behind. Simulate with a copy of
+  # the package that first ships an extra skill, then drops it.
+  PKG="$WORK/pkg"; init_repo "$PKG"
+  cp -R "$ROOT/.apm" "$ROOT/apm.yml" "$PKG/"
+  mkdir -p "$PKG/.apm/skills/retired-skill"
+  printf -- '---\nname: retired-skill\ndescription: "gone in the next version"\n---\n# retired\n' > "$PKG/.apm/skills/retired-skill/SKILL.md"
+  (cd "$PKG" && git add -A && git commit -qm old)
+  APP2="$WORK/update"; init_repo "$APP2"
+  if (cd "$APP2" && apm install "$PKG" --target claude >"$WORK/apm-old.log" 2>&1) && [ -d "$APP2/.claude/skills/retired-skill" ]; then
+    rm -rf "$PKG/.apm/skills/retired-skill"
+    (cd "$PKG" && git add -A && git commit -qm new)
+    if (cd "$APP2" && apm update >"$WORK/apm-up.log" 2>&1 && apm install --target claude >>"$WORK/apm-up.log" 2>&1); then
+      [ ! -e "$APP2/.claude/skills/retired-skill" ] && ok "update removes a skill the package no longer ships" \
+        || bad "update left .claude/skills/retired-skill behind"
+    else
+      bad "apm update failed: $(tail -5 "$WORK/apm-up.log" | tr '\n' ' ')"
+    fi
+  else
+    bad "installing the old package copy failed: $(tail -5 "$WORK/apm-old.log" | tr '\n' ' ')"
+  fi
+fi
+
+printf '\n\033[1mGATE 5 · check.sh catches a broken /product layout (ADR-007)\033[0m\n'
+# Each case breaks a copy of this repository in one way and expects check.sh to fail with a named reason.
+mutate(){ # mutate <label> <expected text in the failure> <shell snippet run inside the copy's product/>
+  local label="$1" want="$2" snippet="$3" copy="$WORK/mutant" out
+  rm -rf "$copy" && cp -R "$ROOT" "$copy"
+  (cd "$copy/.apm/skills/product" && eval "$snippet")
+  out="$(bash "$copy/scripts/check.sh" --skills 2>&1)"
+  if [ $? -ne 0 ] && printf '%s' "$out" | grep -qF -- "$want"; then ok "$label"; else bad "$label: check.sh did not fail with \"$want\""; fi
+}
+mutate "a stage missing from the router fails" '"## Stages" routes' \
+  "sed -i.bak '/^| \\[ux-review\\]/d' SKILL.md && rm SKILL.md.bak"
+mutate "a router link to the wrong file fails" 'legal-review links to references/launch-readiness.md' \
+  "sed -i.bak 's#\\[legal-review\\](references/legal-review.md)#[legal-review](references/launch-readiness.md)#' SKILL.md && rm SKILL.md.bak"
+mutate "a missing stage file fails" 'legal-review: product/references/legal-review.md is missing' \
+  "rm references/legal-review.md"
+mutate "a stage file with frontmatter fails" 'a stage file has no frontmatter' \
+  "printf -- '---\nname: x\n---\n' | cat - references/product-spec.md > t && mv t references/product-spec.md"
+mutate "the old cross-folder contract pointer fails" 'does not point at ../advisor-contract.md' \
+  "sed -i.bak 's#\`../advisor-contract.md\`#\`../product/advisor-contract.md\`#' references/go-to-market.md && rm references/go-to-market.md.bak"
+mutate "a product description over 1024 chars fails" 'over the 1024-char skill limit' \
+  "python3 -c \"import re;p='SKILL.md';s=open(p).read();open(p,'w').write(s.replace('description: \\\"','description: \\\"'+'x'*1100,1))\""
+mutate "a stage's own file the stage never names fails" 'references/business-case/extra.md is never named' \
+  "printf 'x\n' > references/business-case/extra.md"
+mutate "a stage named as a slash command fails" 'a /product stage since 0.14.0' \
+  "printf 'Run \`/validate-product\` next.\n' >> references/product-spec.md"
+mutate "a read path to a removed stage skill fails" "a stage runs from product/references/<stage>.md" \
+  "printf 'Then read \`../ux-review/SKILL.md\`.\n' >> SKILL.md"
+mutate "a sub-file pointing at SKILL.md rules fails" "inside /product, SKILL.md is the navigator" \
+  "printf '\`SKILL.md\` rules 1–3 apply.\n' >> references/business-case/actuals.md"
+mutate "a stage shipped again as its own skill fails" 'registry vs .apm/skills dirs' \
+  "mkdir ../validate-product && printf -- '---\nname: validate-product\ndescription: \"x\"\n---\n' > ../validate-product/SKILL.md"
 
 printf '\n\033[1m%d passed, %d failed\033[0m\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]

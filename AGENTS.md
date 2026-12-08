@@ -20,18 +20,18 @@ No build step, no test suite, no installer script — apm is the install mechani
 ## Key files
 
 - `apm.yml` — apm manifest (name, version, `includes`, deps).
-- `.apm/skills/` — the 17 skills apm deploys (registry: `CORE_SKILLS` and `PRODUCT_SKILLS` in `check.sh`, kept
+- `.apm/skills/` — the 2 skills apm deploys (ADR-007; registry: `CORE_SKILLS` plus `product` in `check.sh`, kept
   equal to the skill dirs and wrappers):
   - one engineering workflow: `/deliver`;
-  - sixteen product skills: the `/product` navigator and fifteen advisors (`product-strategy`, `product-red-team`,
-    `market-research`, `business-case`, `validate-product`, `product-spec`, `solution-architecture`, `delivery-plan`,
-    `go-to-market`, `positioning-offer`, `first-customers`, `product-metrics`, `ux-review`, `legal-review`,
-    `launch-readiness`). Each points at one shared contract, `.apm/skills/product/advisor-contract.md`
-    (`advisor-contract:v3`; it lives inside the `/product` skill folder because APM installs only skill folders), and
-    names its own stage; the full stage map lives in `product/SKILL.md`. A semantic change to the contract bumps the
-    tag. Skills follow the Prompt Architect shape: purpose, `<objective>`, at most 12 `<rules>` (conditional where
-    judgment is needed), `<output_format>`, optional `<escalation>`, `<examples>`; `check.sh` enforces the pointer,
-    stage, objective and rule cap.
+  - `/product`: the navigator (`product/SKILL.md`, with the stage map and the `## Stages` router) and fifteen
+    stages in `product/references/<stage>.md` (`product-strategy`, `product-red-team`, `market-research`,
+    `business-case`, `validate-product`, `product-spec`, `solution-architecture`, `delivery-plan`, `go-to-market`,
+    `positioning-offer`, `first-customers`, `product-metrics`, `ux-review`, `legal-review`, `launch-readiness`;
+    list `PRODUCT_STAGES` in `check.sh`), a stage's own files in `product/references/<stage>/`. Stage files have
+    no frontmatter, point at the shared contract `../advisor-contract.md` (`advisor-contract:v3`) and name their
+    stage. A semantic change to the contract bumps the tag. Stages follow the Prompt Architect shape: purpose,
+    `<objective>`, at most 12 `<rules>` (conditional where judgment is needed), `<output_format>`, optional
+    `<escalation>`, `<examples>`; `check.sh` enforces the pointer, stage, objective, rule cap and routing.
 - `.apm/README.md` — the user-facing catalog:
   stage model, record stores, every skill, the `/deliver` boundary table, ADRs.
 - `.apm/SOURCES.md` — attribution for borrowed methods (repo · file · commit · license). Source repo only: APM installs just the skill folders, so each skill also names its source and license inline.
@@ -73,7 +73,9 @@ scripts/check.sh                  # everything (roles + skills)
 scripts/check.sh --pack           # also `apm pack` if apm is installed
 ```
 
-**Product skills are checked structurally only** (`check.sh`: pointer, stage, objective, rule cap, links, description length). There is no model-based advisor evaluation; a repeatable advisor mistake found in use becomes a skill fix in this repo (ADR-004).
+**Product stages are checked structurally only** (`check.sh`: pointer, stage, objective, rule cap, routing,
+links, description length). There is no model-based advisor evaluation; a repeatable advisor mistake found in
+use becomes a stage fix in this repo (ADR-004).
 
 **Decisions and roadmap:** Agent Army is run as a product with its own skills: ADRs in `docs/adr/` (read ADR-001 before adding or growing a skill), product records in `docs/product/`.
 Each folder has a `README.md` index (ADR status and implementation; living records, experiments with a `Status:`
@@ -85,7 +87,8 @@ line, `archive/` for closed notes) that `check.sh` keeps equal to the files: upd
 bump: see "Changing a contract" rule 1.
 
 **Smoke test — `scripts/smoke.sh`.** Deterministic gates cover `removals.py` in a scratch repository and a real
-APM install of the 17 skills with their bundled files. See `tests/GUIDE.md` for the full testing guide.
+APM install of the 2 skills with their bundled files (all stage files included), and that an update
+removes a skill the package dropped. See `tests/GUIDE.md` for the full testing guide.
 
 **End-to-end (the real apm path):**
 

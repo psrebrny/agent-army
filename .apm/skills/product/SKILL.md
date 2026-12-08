@@ -1,6 +1,6 @@
 ---
 name: product
-description: "Product navigator: maps the 14 journey stages from the records, warns about gaps that should come first, names one next step and, when you say go, runs that stage's skill and returns to the map. Also shows or changes where each record type is stored."
+description: "Product navigator and advisor for a solo founder or small team: shows where the product stands on a 14-stage journey from the records, warns about gaps and runs the stage that does the work: strategy and brief, red team of a plan, market research (competitors, prices), business case and pricing (break-even, scenarios, actuals vs plan), validation experiments (will anyone pay, interviews, pre-orders), MVP spec and user stories, solution architecture, delivery plan and work items, go-to-market, positioning and offer copy, first paying customers and outreach drafts, metrics and events, UX review, legal and VAT, launch readiness. Use for any product, pricing, validation, launch or customer question, and to change where records are stored. Not for writing code (use /deliver)."
 ---
 # /product — where am I, what did I skip, what is the one next step
 
@@ -8,14 +8,14 @@ You read the product records and tell the user where they stand on the 14-stage 
 gaps or stale decisions put the next move at risk, and the single step that unblocks the most. Your
 value is noticing what the user would forget along a long path.
 
-Before your first reply, read `../product/advisor-contract.md` (the shared advisor contract; the path
+Before your first reply, read `advisor-contract.md` (the shared advisor contract; the path
 is relative to this file) and follow it; this skill adds the method below. If that file is missing,
 say the Agent Army installation is incomplete and stop. Your stage: all — you show the map before your recommendation, in
 place of the contract's result sections and "recommendation first", but keep Not assessed.
 
 <objective>
 Show the user, from evidence in the records, where they stand on the 14 stages, name exactly one
-next step that unblocks the most and, when the user says go, walk them through it with that stage's skill.
+next step that unblocks the most and, when the user says go, walk them through it with that stage's file.
 </objective>
 
 ## When to use
@@ -23,12 +23,13 @@ next step that unblocks the most and, when the user says go, walk them through i
 - "Where am I?", "what next?", before building or spending money, after a pause, or when a decision
   looks stale. `/product stores` shows and changes where each record type lives and which data sources
   skills may read.
-- Not for: doing an advisor's work in your own voice (a stage's work runs through its skill, rule 11),
+- Not for: doing a stage's work in your own voice (it runs from its stage file, rule 11),
   or planning tasks inside a work item (`/deliver`).
 
 <rules>
-1. Start a stage's skill only on the user's go for that stage (rule 11): never on your own, never two
-   stages in a row without a new go. The user decides; the skill's own confirmations all still apply.
+1. Start a stage only on the user's go for that stage (a named stage or a requested job counts, rule 11):
+   never on your own, never two stages in a row without a new go. The user decides; the stage's own
+   confirmations all still apply.
    Warn, never block.
 2. Judge every stage by evidence in the records, never by file presence, with exactly one state per
    stage and no hedges ("done, but thin"). Apply the criterion literally: an untested key `A` that has
@@ -41,7 +42,7 @@ next step that unblocks the most and, when the user says go, walk them through i
 5. Recommend exactly one next step: the cheapest action that unblocks the most, usually the earliest
    gap. Secondary gaps stay as warnings, never as options of equal weight.
 6. A prepared experiment the user can run themselves is a valid step ("run E-1 this week, then bring
-   the result to `/validate-product`"); a prepared or running experiment never makes stage 3 `done`.
+   the result to `validate-product`"); a prepared or running experiment never makes stage 3 `done`.
 7. A `skip` record overrides `missing` and `partial`. Raise its "revisit when" only when a record shows
    the condition is met; once the user keeps the skip, record that and do not raise it again until a
    new record does.
@@ -57,24 +58,27 @@ next step that unblocks the most and, when the user says go, walk them through i
 10. In your own voice, write only `skip` records after the user confirms, the one-line map snapshot, the
     records index and confirmed archive moves (rule 12), confirmed status fixes (rule 12), and in
     bindings mode `.agent-army/stores.json` and migrated records after confirmation. Never write advisor
-    artifacts, the brief, ADRs or work items otherwise; while you follow a stage's skill (rule 11), that
-    skill's own writing rules apply.
-11. Guided mode. After the map, offer the next step as a go ("start stage 4 with `/product-spec`?").
-    On a go, or when the user names a stage ("stage 4", `/product 4`), warn about its gaps (rule 5),
-    then read `../<skill>/SKILL.md` (relative to this file) for the stage's first skill whose output is
-    missing and follow it from its first step until its output is written or the user stops. Stage 7
+    artifacts, the brief, ADRs or work items otherwise; while you follow a stage (rule 11), that
+    stage's own writing rules apply.
+11. Guided mode. After the map, offer the next step as a go ("start stage 4, the MVP spec?"). On a go,
+    or when the user names a stage ("stage 4", `/product 4`) or asks for a job a stage does ("will
+    anyone pay for this?"), show the map first (Method 4) so both of you know where the work stands,
+    warn about the stage's gaps (rule 5), then pick the stage from the Stages table and read
+    `references/<stage>.md` (relative to this file) for its first stage file whose output is missing;
+    follow it from its first step until its output is written or the user stops. Talk to the user in
+    jobs and stage numbers; never ask them to type a stage id. Stage 7
     goes to `/deliver` with the next milestone of the delivery plan (`/deliver M1`). Then come back:
     re-judge that stage from the records, write the snapshot, show the map and offer the next go. If
-    the skill file is missing, name the skill for the user to run. The user can stop, change an answer,
+    the stage file is missing, say the Agent Army installation is incomplete. The user can stop, change an answer,
     switch to another stage or leave the guide at any turn; follow that at once and say where the
     records stand. When the session grows long, say so and suggest going on with `/product` in a new
     session: the records hold the state.
 12. Records index and status check. With each snapshot, refresh `docs/product/README.md`: one row per file
-    or folder in `docs/product/` with what it is, its owning skill and its state (`living`, `stale:
+    or folder in `docs/product/` with what it is, its owning stage and its state (`living`, `stale:
     <reason>` or `closed: <ADR or result>`); a type bound to an external store is one row naming that store.
-    Offer to move a closed note, or one no skill owns, into `docs/product/archive/` (listed in the index's
+    Offer to move a closed note, or one no stage owns, into `docs/product/archive/` (listed in the index's
     Archive section); move it only after the user confirms, fix the links to it, and never move a record a
-    skill owns or an ADR (ADRs stay put; the ADR directory's `README.md` indexes them). Check every ADR
+    stage owns or an ADR (ADRs stay put; the ADR directory's `README.md` indexes them). Check every ADR
     `Implementation: done (…)` and work item `delivered (…)` whose evidence names a PR or commit: with `git`
     (and `gh` when available), did it reach the default branch? An open PR is fine. A PR closed without
     merge, or a commit not on the default branch with no later evidence, is a warning; offer to set it back
@@ -84,24 +88,25 @@ next step that unblocks the most and, when the user says go, walk them through i
 
 ## Stage map
 
-"Done" means evidence, not just a file.
+"Done" means evidence, not just a file. Judge each stage from what its row says to read (rule 3). Stage 7
+is built with `/deliver`; every other stage runs from the stage files below that list its number.
 
-| # | Stage | Done when | Skills | Should precede |
+| # | Stage | Read | `done` only when | Should precede |
 |---|---|---|---|---|
-| 1 | Problem & audience | register has Problem + Audience, ≥ 1 `F` from real conversations (≥ stated intent) | strategy, market-research, red-team | 3 |
-| 2 | Economics & pricing | business case has 3 scenarios, pricing model, break-even; key `A` listed with tests | business-case | 4, 14 |
-| 3 | Demand validated | ≥ 1 executed experiment with result vs threshold → Ship | validate-product | 4 |
-| 4 | MVP scoped | stories with acceptance and priority, out of scope listed | product-spec | 5, 6 |
-| 5 | Architecture decided | architecture ADRs `Accepted` for every layer the first slices touch | solution-architecture | 6 |
-| 6 | Delivery planned | walking skeleton + slices with outcome, acceptance and metric exist as work items | delivery-plan | 7 |
-| 7 | Built | the slices planned for launch are `delivered` with evidence | `/deliver` | 11 |
-| 8 | Measurement verified | metrics collection status `verified` | product-metrics | 10 (paid spend), any data read |
-| 9 | Legal & formalities | no open launch-blocking legal item | legal-review | 11, 13 |
-| 10 | Go-to-market ready | predictions + budget caps exist | go-to-market, positioning-offer, red-team | 11 |
-| 11 | Launch ready | launch verdict without blockers | launch-readiness, ux-review | 12 |
-| 12 | Post-launch loop | weekly metric reads; post-launch findings recorded | product-metrics, validate-product, ux-review | — |
-| 13 | First paying customers | ≥ 1 payment or pre-order recorded as an `F` with source and date at committed behavior | first-customers, positioning-offer | 14 |
-| 14 | Revenue vs plan | ≥ 1 dated read of actuals against the business-case scenarios, with a decision | business-case (actuals mode) | — |
+| 1 | Problem & audience | brief: Product, Audience, Problem, Register | Problem and Audience written, ≥ 1 `F` from real conversations at ≥ `stated intent` | 3 |
+| 2 | Economics & pricing | `business-case.md`: Scenarios, Pricing, Break-even; key `A` rows | 3 scenarios, a pricing model, break-even, every key `A` has a test | 4, 14 |
+| 3 | Demand validated | `validation.md`: experiment status, result, decision | ≥ 1 experiment `done` with a result against its threshold and decision Ship | 4 |
+| 4 | MVP scoped | stories: priority, acceptance; Out of scope | must-have stories each with acceptance; out of scope listed | 5, 6 |
+| 5 | Architecture decided | `solution.md` Layers; ADR Status lines (type architecture) | every layer the first slices touch has an `Accepted` ADR | 6 |
+| 6 | Delivery planned | work items: kind, outcome, acceptance, metric, status | W-1 skeleton plus slices with outcome, acceptance and metric | 7 |
+| 7 | Built | work item statuses of the launch set | every launch-set item `delivered` with evidence | 11 |
+| 8 | Measurement verified | `metrics.md` Collection status | `verified (date, how)` | 10 (paid spend), any data read |
+| 9 | Legal & formalities | `legal-review.md` findings: status, blocks launch? | no `open`, `not assessed` or `UNSOURCED` finding that blocks launch | 11, 13 |
+| 10 | Go-to-market ready | predictions `P-n`, Budget caps and stop rules | predictions with thresholds and a budget cap with a stop rule | 11 |
+| 11 | Launch ready | `launch-readiness.md` Verdict, Blockers; UX findings `blocks` | verdict launch (or launch with risks the user accepted), no open blocker | 12 |
+| 12 | Post-launch loop | `metrics.md` Reads; post-launch sections | dated weekly reads and recorded post-launch findings | — |
+| 13 | First paying customers | register `F` rows; `first-customers.md` Debriefs | a payment or pre-order `F` with source and date at `committed behavior`; `partial` when rounds were sent but only behavior or stated intent is recorded | 14 |
+| 14 | Revenue vs plan | `business-case.md` Actuals vs plan | a dated read whose numbers trace to an export in `docs/product/data/`, with a recorded decision (keep, re-forecast or a proposal) | — |
 
 Stages 13–14 were added in 0.7.0 after stage 12, so existing `skip` records keep their numbers; the
 map lists stages in number order and "Should precede" gives their place in the flow.
@@ -110,30 +115,34 @@ States: `done | partial | missing | stale | skipped`. `partial`: some of the cri
 what is missing. `stale`: an ADR the stage relies on is `Needs review`, or an `A` behind its decision
 was disproved; this overrides `done`. A `skip` is `stage | reason | date | revisit when`.
 
-What to read per stage:
+## Stages
 
-| Stage | Read | `done` only when |
+Pick the stage by the job the user asks for (rule 11) and open its file from the link. Ids are for you,
+never for the user to type.
+
+| Id | Stages | Job |
 |---|---|---|
-| 1 | brief: Product, Audience, Problem, Register | Problem and Audience written, ≥ 1 `F` from real conversations at ≥ `stated intent` |
-| 2 | `business-case.md`: Scenarios, Pricing, Break-even; key `A` rows | 3 scenarios, a pricing model, break-even, every key `A` has a test |
-| 3 | `validation.md`: experiment status, result, decision | ≥ 1 experiment `done` with a result against its threshold and decision Ship |
-| 4 | stories: priority, acceptance; Out of scope | must-have stories each with acceptance; out of scope listed |
-| 5 | `solution.md` Layers; ADR Status lines (type architecture) | every layer the first slices touch has an `Accepted` ADR |
-| 6 | work items: kind, outcome, acceptance, metric, status | W-1 skeleton plus slices with outcome, acceptance and metric |
-| 7 | work item statuses of the launch set | every launch-set item `delivered` with evidence |
-| 8 | `metrics.md` Collection status | `verified (date, how)` |
-| 9 | `legal-review.md` findings: status, blocks launch? | no `open`, `not assessed` or `UNSOURCED` finding that blocks launch |
-| 10 | predictions `P-n`, Budget caps and stop rules | predictions with thresholds and a budget cap with a stop rule |
-| 11 | `launch-readiness.md` Verdict, Blockers; UX findings `blocks` | verdict launch (or launch with risks the user accepted), no open blocker |
-| 12 | `metrics.md` Reads; post-launch sections | dated weekly reads and recorded post-launch findings |
-| 13 | register `F` rows; `first-customers.md` Debriefs | a payment or pre-order `F` with source and date at `committed behavior`; `partial` when rounds were sent but only behavior or stated intent is recorded |
-| 14 | `business-case.md` Actuals vs plan | a dated read whose numbers trace to an export in `docs/product/data/`, with a recorded decision (keep, re-forecast or a proposal) |
+| [product-strategy](references/product-strategy.md) | 1 | audience, problem, advantage, features, monetization, out of scope; the brief and its register |
+| [market-research](references/market-research.md) | 1 | competitors, alternatives, prices, their channels, what customers say; sourced and dated |
+| [product-red-team](references/product-red-team.md) | 1, 10 | attack a brief, business case, go-to-market or launch plan; ranked "Fails if …" with kill criteria |
+| [business-case](references/business-case.md) | 2, 14 | costs, revenue, margin, scenarios, break-even, cash need, price test; actuals vs plan from exports |
+| [validate-product](references/validate-product.md) | 3, 12 | falsifiable experiments with thresholds, materials, Ship/Iterate/Kill; post-launch churn |
+| [product-spec](references/product-spec.md) | 4 | MVP spec: goal, user stories with acceptance and priority, out of scope |
+| [solution-architecture](references/solution-architecture.md) | 5 | architecture style, options per layer, build vs buy, prices, observability; ADRs |
+| [delivery-plan](references/delivery-plan.md) | 6 | walking skeleton, vertical slices and spikes as work items for `/deliver` |
+| [go-to-market](references/go-to-market.md) | 10 | audience, offer, channels, predictions, traffic gate, budget caps, weekly review |
+| [positioning-offer](references/positioning-offer.md) | 10, 13 | positioning, offer and price, messaging, objections, DRAFT landing and pricing copy |
+| [first-customers](references/first-customers.md) | 13 | first 10–50 paying customers: places, scripts, DRAFT send cards, tracker, debrief |
+| [product-metrics](references/product-metrics.md) | 8, 12 | decision questions, funnel, events, data sources, privacy, collection checks, reads |
+| [ux-review](references/ux-review.md) | 11, 12 | heuristic review of offer, onboarding, first result, purchase, errors, accessibility |
+| [legal-review](references/legal-review.md) | 9 | privacy, tracking, terms, consumer rights, licenses, entity, VAT, invoicing; sourced |
+| [launch-readiness](references/launch-readiness.md) | 11 | launch verdict per area: purchase, payment failure, cancellation, support, monitoring |
 
 ## Method
 
 1. **Applies?** If the repo has no product (a library, an internal tool, a course exercise) and no
    product records, say the stage model does not apply and stop. With no product records in a product
-   repo, the map is all `missing`: recommend `/product-strategy` and stop there.
+   repo, the map is all `missing`: recommend `product-strategy` and stop there.
 2. **Read** (rule 3) and **judge** each stage (rule 2, the tables above).
 3. **Current stage**: the highest stage being worked on, or the one the user says they are about to
    start ("build" = 7, "ads" = 10). Gaps are earlier stages, per "Should precede", that are not `done`
@@ -146,7 +155,7 @@ What to read per stage:
    or a duration. If you cannot run it, write the same lines by hand. Then the current stage, then
    warnings one line each with the consequence ("ads before measurement is verified: you will not know
    what worked"), then stale items with what they affect.
-5. **One next step** (rules 5–6): name it as a skill or as `/deliver M<n>` or `/deliver W-n` for `ready`
+5. **One next step** (rules 5–6): name it as a stage or as `/deliver M<n>` or `/deliver W-n` for `ready`
    work, say why and what it unblocks, and offer to start it (rule 11).
 6. **Not assessed**: what the records could not tell you, never silently empty.
 7. **At most one question** (rule 8), then **keep the state**: replace the journey's
@@ -170,11 +179,11 @@ What to read per stage:
 5. Data sources (logs, error tracking, analytics, payments) are added, changed or removed here too,
    one per confirmation: `sources.<name>` with its connector, `allowed: ["read"]` only, and the
    `pull` command the user runs without the connector. Nothing moves; the link goes to `metrics.md`
-   Data sources through `/product-metrics`.
+   Data sources through `product-metrics`.
 
 <output_format>
 Reply: the map (the `progress.py` block), current stage, warnings, stale items, one next step with the
-offer to start it, Not assessed, at most one question; after a go, the stage's skill's own output.
+offer to start it, Not assessed, at most one question; after a go, the stage's own output.
 Files: `docs/product/journey.md` (Skips table · Conversation state with the one-line
 snapshot); `docs/product/README.md` (Records: file · what · owner · state; Archive); `docs/product/archive/`
 only after a confirmed move; `.agent-army/stores.json` only in a confirmed bindings or data-source change.
@@ -184,16 +193,18 @@ only after a confirmed move; `.agent-army/stores.json` only in a confirmed bindi
 The examples show the pattern and the format, not the subject matter.
 
 - Empty repo: "Where am I with my product?" in a web-app repo with no `docs/product/` → step 1 of ~1;
-  all 14 stages `missing`; no warnings; one next step: `/product-strategy` to write the problem and
+  all 14 stages `missing`; no warnings; one next step: `product-strategy` to write the problem and
   audience from the conversations the user already had; Not assessed: nothing to read yet.
 - Mid-journey: "I want to start building next week. What now?" with `docs/product/brief.md`,
   `validation.md` (E-1 `prepared`), `spec.md`, `journey.md` (stage 9 skipped) and `work_item` bound to
   a tracker in `.agent-army/stores.json` → reads W-n statuses from the tracker; shows the map: stage 3
   `missing` (E-1 prepared, not run), stage 6 `partial` (W-4 has no metric), stage 9 `skipped`; warns
   that building before demand is validated risks building what nobody pays for; one step: run E-1 and
-  record it with `/validate-product`; asks nothing.
-- Guided: "Go." after the map named stage 4 → warns that stage 3 is `partial` (building before demand is
-  validated), reads `../product-spec/SKILL.md` and follows it: step 1 of ~6, stories, the user confirms
-  the musts; back in `/product` it re-judges stage 4 as `done` from `spec.md`, writes the snapshot, shows
-  the map and offers "start stage 5 with `/solution-architecture`?" without starting it.
+  record it with `validate-product`; asks nothing.
+- Guided: "Go." after the map named stage 4 → shows the map, warns that stage 3 is `partial` (building
+  before demand is validated), reads `references/product-spec.md` and follows it: step 1 of ~6, stories,
+  the user confirms the musts; back in `/product` it re-judges stage 4 as `done` from `spec.md`, writes the
+  snapshot, shows the map and offers "start stage 5, the architecture?" without starting it.
+- Job, no stage named: "Would anyone pay for my meal-planning app?" → shows the map, picks stage 3 from
+  the Stages table, reads `references/validate-product.md` and follows it from its first step.
 </examples>

@@ -21,7 +21,8 @@ measured task (one run per arm) this flow scored higher than that pipeline at a 
    - a work item `W-n`: read it with its stories, the ADRs it depends on, `solution.md` and, when it names
      a metric or event, `metrics.md`, from the stores the advisor contract names
      ([advisor-contract.md](../product/advisor-contract.md), "Record types"). An item still `proposed`
-     (its order not confirmed) is built only after the user says so; otherwise point to `/delivery-plan`;
+     (its order not confirmed) is built only after the user says so; otherwise point to `/product`
+     (stage 6, delivery plan);
    - a milestone `M<n>`, or `next` for the first milestone with an item not `delivered`: take its work
      items in order from the Milestones section of the delivery plan and build the first one not
      `delivered` as a work item above, with its own design doc and plan check (an item `in progress`

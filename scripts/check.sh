@@ -189,24 +189,29 @@ PY_CONTRACT
   fi
 }
 
-# The product skills (15 advisors + the /product navigator) share one contract block.
-# One list; completeness (all present) is asserted by check_package_rules (registry), not here.
-PRODUCT_SKILLS="product-strategy product-red-team market-research business-case validate-product \
+# The /product skill: the navigator plus 15 stages, each in product/references/<stage>.md (ADR-007).
+# They share one contract; every stage must exist, be routed in product/SKILL.md "## Stages" and
+# match the files in product/references/ both ways.
+PRODUCT_STAGES="product-strategy product-red-team market-research business-case validate-product \
 product-spec solution-architecture delivery-plan go-to-market positioning-offer first-customers \
-product-metrics ux-review legal-review launch-readiness product"
+product-metrics ux-review legal-review launch-readiness"
 
-# One shared advisor contract lives in product/advisor-contract.md (APM installs only skill
-# folders, so it sits inside the /product skill). Every product skill points at it by relative path,
+# One shared advisor contract lives in product/advisor-contract.md. The navigator and every stage file
+# point at it by relative path,
 # names its stage, and embeds no copy; the stores.json example parses, never allows `delete`, and
 # its data sources allow only `read`.
 # Size is printed for information only (D17).
 check_advisor_contract() {
   local out rc
-  py_capture --merge "$SKILLS_DIR" $PRODUCT_SKILLS <<'PY_ADVISOR'
+  py_capture --merge "$SKILLS_DIR" $PRODUCT_STAGES <<'PY_ADVISOR'
 import json, pathlib, re, sys
-skills = pathlib.Path(sys.argv[1]); product = sys.argv[2:]
+skills = pathlib.Path(sys.argv[1]); stages_ids = sys.argv[2:]
 contract = skills / 'product' / 'advisor-contract.md'
-POINTER = '../product/advisor-contract.md'
+def stage_file(name):
+    return skills / 'product' / 'SKILL.md' if name == 'product' else skills / 'product' / 'references' / f'{name}.md'
+def pointer(name):
+    return 'advisor-contract.md' if name == 'product' else '../advisor-contract.md'
+product = stages_ids + ['product']
 errors, count = [], 0
 if not contract.is_file():
     errors.append('product/advisor-contract.md is missing')
@@ -241,13 +246,16 @@ else:
             if b.get('allowed') != ['read']:
                 errors.append(f'stores.json example data source {s} must allow only read')
 for name in product:
-    f = skills / name / 'SKILL.md'
+    f = stage_file(name)
     if not f.is_file():
+        errors.append(f'{name}: {f.relative_to(skills)} is missing')
         continue
     count += 1
     text = f.read_text()
-    if POINTER not in text:
-        errors.append(f'{name}: does not point at {POINTER}')
+    if f'`{pointer(name)}`' not in text:
+        errors.append(f'{name}: does not point at {pointer(name)}')
+    if name != 'product' and text.startswith('---'):
+        errors.append(f'{name}: a stage file has no frontmatter; only product/SKILL.md is a skill')
     if re.search(r'<!-- advisor-contract:v\d+ -->', text):
         errors.append(f'{name}: embeds a copy of the contract; point at the shared file instead')
     if not re.search(r'Your stage: (\d+|all)', text):
@@ -259,8 +267,8 @@ for name in product:
         errors.append(f'{name}: more than 12 rules')
     if '<objective>' not in text:
         errors.append(f'{name}: no <objective> section')
-# Journey stages: product/SKILL.md owns the map. Its "what to read" table, the contract's stage list,
-# every skill's "Your stage" and the catalog's stage table must name the same numbered stages, so a
+# Journey stages: product/SKILL.md owns the map. The contract's stage list, every stage file's "Your stage",
+# the Stages router's numbers and the catalog's stage table must name the same numbered stages, so a
 # new stage cannot reach one copy only (stage numbers are stable IDs that skip records cite).
 def stage_rows(text, width):
     rows = []
@@ -276,24 +284,41 @@ if nav.is_file():
     stages = {int(r[0]): r[1] for r in stage_map}
     if sorted(stages) != list(range(1, len(stages) + 1)):
         errors.append(f'product/SKILL.md stage map is not numbered 1..N: {sorted(stages)}')
-    reads = sorted(int(r[0]) for r in stage_rows(navt, 3))
-    if reads != sorted(stages):
-        errors.append(f'product/SKILL.md "what to read" table covers stages {reads}, the map {sorted(stages)}')
     if contract.is_file():
         m = re.search(r'\*\*Stages\*\*[^:]*:\s*(.*?)\.\n', contract.read_text(), re.S)
         listed = {int(n): ' '.join(s.split()) for n, s in re.findall(r'(\d+) ([^·]+)', m.group(1))} if m else {}
         if listed != stages:
             errors.append('advisor-contract.md stage list differs from the product/SKILL.md stage map')
     for name in product:
-        f = skills / name / 'SKILL.md'
+        f = stage_file(name)
         m = re.search(r'Your stage: ([^.\n]*)', f.read_text()) if f.is_file() else None
         if m and not m.group(1).startswith('all'):
             unknown = [n for n in re.findall(r'\d+', m.group(1)) if int(n) not in stages]
             if unknown:
                 errors.append(f'{name}: names stage {", ".join(unknown)}, which the stage map does not have')
+    # Stage router: the "## Stages" table names every stage id once, and references/ holds exactly those.
+    sec = re.search(r'^## Stages\n(.*?)(?=^## )', navt, re.S | re.M)
+    rows = re.findall(r'^\| \[([a-z-]+)\]\(([^)]+)\) \| ([^|]*) \|', sec.group(1), re.M) if sec else []
+    routed = [i for i, _, _ in rows]
+    covered = set()
+    for i, link, nums in rows:
+        if link != f'references/{i}.md':
+            errors.append(f'product/SKILL.md "## Stages": {i} links to {link}, expected references/{i}.md')
+        listed = {int(n) for n in re.findall(r'\d+', nums)}
+        if not listed or listed - set(stages):
+            errors.append(f'product/SKILL.md "## Stages": {i} lists stages {sorted(listed)}, not in the map')
+        covered |= listed
+    # every stage but 7 (built with /deliver) has at least one stage file
+    if stages and set(stages) - {7} - covered:
+        errors.append(f'product/SKILL.md "## Stages": no stage file for stage {sorted(set(stages) - {7} - covered)}')
+    if sorted(routed) != sorted(stages_ids):
+        errors.append(f'product/SKILL.md "## Stages" routes {sorted(routed)}, expected {sorted(stages_ids)}')
+    files = sorted(p.stem for p in (skills / 'product' / 'references').glob('*.md'))
+    if files != sorted(stages_ids):
+        errors.append(f'product/references/*.md are {files}, expected the {len(stages_ids)} stages')
     catalog = skills.parent / 'README.md'
-    if catalog.is_file() and stage_rows(catalog.read_text(), 5) != stage_map:
-        errors.append('.apm/README.md stage table differs from the product/SKILL.md stage map')
+    if catalog.is_file() and [r[:2] for r in stage_rows(catalog.read_text(), 4)] != [r[:2] for r in stage_map]:
+        errors.append('.apm/README.md stage table numbers or names differ from the product/SKILL.md stage map')
 for e in errors:
     print(e)
 print(f'COUNT {count}')
@@ -301,7 +326,7 @@ sys.exit(1 if errors else 0)
 PY_ADVISOR
   rc=$?; out="$PY_OUT"
   if [ "$rc" -eq 0 ]; then
-    ok "advisor contract shared by ${out##*COUNT } product skills (pointer, stage, objective, ≤ 12 rules)"
+    ok "advisor contract shared by the navigator and $(( ${out##*COUNT } - 1 )) stage files (pointer, stage, objective, ≤ 12 rules, routed)"
     case "$out" in *SIZE*) local size="${out#*SIZE }"; printf '    contract file: %s\n' "${size%%$'\n'*}" ;; esac
   else
     while IFS= read -r line; do
@@ -436,15 +461,15 @@ PY_IDX
 }
 
 # Package rules (PR 7, Task 7.2). Each rule prints one ok/bad/warn line:
-# (a) registry: CORE_SKILLS + PRODUCT_SKILLS == .apm/skills dirs == .apm/commands wrappers, each wrapper
+# (a) registry: CORE_SKILLS + product == .apm/skills dirs == .apm/commands wrappers, each wrapper
 #     pointing at .agents/skills/<name>/SKILL.md;
 # (b) no third-party install guidance (npx skills, /plugin install, apm install of another package);
 # (c) every .apm/SOURCES.md row names repo, file, a 7+ hex commit and a license;
-# (d) WARN for a product-skill description over 300 chars;
-# (e) relative links in .apm/README.md and the product skills resolve.
+# (d) the product description, which routes all 15 stages, stays within the 1024-char skill limit;
+# (e) relative links in .apm/README.md, product/SKILL.md and the stage files resolve.
 check_package_rules() {
   local out line
-  py_capture --merge "$ROOT" "$CORE_SKILLS" $PRODUCT_SKILLS <<'PY_PACKAGE'
+  py_capture --merge "$ROOT" "$CORE_SKILLS" product <<'PY_PACKAGE'
 import pathlib, re, sys
 root = pathlib.Path(sys.argv[1]); core = sys.argv[2].split(); product = sys.argv[3:]
 apm = root / '.apm'
@@ -556,22 +581,17 @@ def description(path):
         return ''
 
 # (d) description length
-long = []
-for name in product:
-    f = apm / 'skills' / name / 'SKILL.md'
-    if not f.is_file():
-        continue
-    desc = description(f)
-    if len(desc) > 300:
-        long.append(f'{name} ({len(desc)})')
-if long:
-    emit('WARN', 'product-skill description over 300 chars: ' + ', '.join(long))
+f = apm / 'skills' / 'product' / 'SKILL.md'
+desc = description(f) if f.is_file() else ''
+if len(desc) > 1024:
+    emit('BAD', f'product description is {len(desc)} chars, over the 1024-char skill limit')
 else:
-    emit('OK', 'product-skill descriptions are at most 300 chars')
+    emit('OK', f'product description is {len(desc)} chars (limit 1024)')
 
 # (e) relative links resolve
 broken, checked = [], 0
-docs = [apm / 'README.md', apm / 'skills' / 'product' / 'advisor-contract.md'] + [apm / 'skills' / n / 'SKILL.md' for n in product]
+pdir = apm / 'skills' / 'product'
+docs = [apm / 'README.md', pdir / 'advisor-contract.md', pdir / 'SKILL.md'] + sorted((pdir / 'references').rglob('*.md'))
 for f in docs:
     if not f.is_file():
         continue
@@ -586,7 +606,7 @@ for f in docs:
 if broken:
     emit('BAD', 'broken relative links: ' + ', '.join(broken))
 else:
-    emit('OK', f'relative links resolve ({checked} in .apm/README.md and product skills)')
+    emit('OK', f'relative links resolve ({checked} in .apm/README.md, product/SKILL.md and stage files)')
 
 PY_PACKAGE
   out="$PY_OUT"
@@ -705,10 +725,24 @@ RETIRED = {
     '/new-skill': 'skill removed in 0.11.0; write a skill directly (ADR-004)',
     'Army Improvement Proposal': 'went with /adapt-army in 0.11.0',
     'state.json': 'only /adapt-army used it; removed in 0.11.0',
+    # 0.14.0 (ADR-007): the 15 advisors are stages inside /product, not skills.
+    '17 skills': 'the package installs 2 skills since 0.14.0 (ADR-007)',
+    'sixteen product skills': 'one product skill with 15 stages since 0.14.0 (ADR-007)',
+    "stage's skill": 'a stage runs from product/references/<stage>.md since 0.14.0 (ADR-007)',
+    '../product/advisor-contract.md': 'stage files point at ../advisor-contract.md since 0.14.0 (ADR-007)',
+    **{f'`/{s}': 'a /product stage since 0.14.0, not a slash command (ADR-007)' for s in (
+        'product-strategy', 'product-red-team', 'market-research', 'business-case', 'validate-product',
+        'product-spec', 'solution-architecture', 'delivery-plan', 'go-to-market', 'positioning-offer',
+        'first-customers', 'product-metrics', 'ux-review', 'legal-review', 'launch-readiness')},
+    **{f'../{s}/SKILL.md': 'a stage runs from product/references/<stage>.md since 0.14.0 (ADR-007)' for s in (
+        'product-strategy', 'product-red-team', 'market-research', 'business-case', 'validate-product',
+        'product-spec', 'solution-architecture', 'delivery-plan', 'go-to-market', 'positioning-offer',
+        'first-customers', 'product-metrics', 'ux-review', 'legal-review', 'launch-readiness')},
+    '`SKILL.md` rule': 'inside /product, SKILL.md is the navigator; name the stage file (ADR-007)',
 }
 # The migration notes that tell users about a rename or retirement may name the old wording.
 DELIVER = {skills / 'deliver/SKILL.md'}
-PHRASE_OK = {phrase: DELIVER for phrase in ('00_CORE_MANIFEST', '.agent-army/agents')}
+PHRASE_OK = {phrase: DELIVER for phrase in ('00_CORE_MANIFEST', '.agent-army/agents', '../product/advisor-contract.md')}
 apm = root / '.apm'
 contracts = list(skills.rglob('*.md')) + list((apm / 'commands').glob('*.md')) + [apm / 'README.md']
 hits = []
@@ -724,6 +758,16 @@ bad = []
 for skill in sorted(d for d in skills.iterdir() if (d / 'SKILL.md').is_file()):
     text = (skill / 'SKILL.md').read_text()
     named = set(re.findall(r'`((?:references|scripts|roles)/[\w./-]+)`', text))
+    # product routes its stage files by id in "## Stages" (ADR-007); a stage's own files are named by it.
+    sec = re.search(r'^## Stages\n(.*?)(?=^## )', text, re.S | re.M)
+    for sid in (re.findall(r'^\| \[([a-z][a-z-]+)\]\(', sec.group(1), re.M) if sec else []):
+        named.add(f'references/{sid}.md')
+        stage = skill / 'references' / f'{sid}.md'
+        sub = skill / 'references' / sid
+        stage_text = stage.read_text() if stage.is_file() else ''
+        for f in sorted(sub.glob('*')) if sub.is_dir() else []:
+            if f'`{sid}/{f.name}`' not in stage_text:
+                bad.append(f'{skill.name}: references/{sid}/{f.name} is never named in references/{sid}.md')
     for rel in named:
         if not (skill / rel).is_file():
             bad.append(f'{skill.name}: names missing {rel}')

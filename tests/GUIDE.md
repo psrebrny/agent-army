@@ -23,8 +23,13 @@ the contracts that must agree with each other:
 - `product/scripts/progress.py` draws the journey block for every stage of the `product/SKILL.md` map, counts
   done stages out of those that apply, shows no percentage or duration, and rejects an incomplete, repeated or
   unknown-state input;
-- a real `apm install` into a scratch repo deploys the 17 skills with the review roles and the shared advisor
-  contract, and no live agent (skipped with a notice when `apm` is not installed).
+- a real `apm install` into a scratch repo deploys the 2 skills with the review roles, the shared advisor
+  contract and every stage file under `product/references/`, and no live agent; an update removes a skill the
+  package no longer ships (both skipped with a notice when `apm` is not installed);
+- `check.sh` fails on a copy of the repository broken in each way ADR-007 guards against: a stage missing
+  from the router or from `product/references/`, frontmatter in a stage file, the old cross-folder contract
+  pointer, a product description over 1024 characters, a stage's file its stage never names, a stage named as
+  a slash command, and a stage shipped again as its own skill.
 
 The suite is offline apart from the locally installed `apm` executable; it does not call an LLM.
 
@@ -43,9 +48,10 @@ Structural checks do not prove that a model follows `/deliver`. The 2026-11-27 a
 (ADR-003, `docs/product/archive/deliver-experiment-2026-11-27.md`) measured it with hidden tests and a blind judge;
 rerun that protocol, not a new suite, when the flow changes materially.
 
-## Product skills
+## Product stages
 
-The sixteen product skills are prose, so `check.sh` proves their structure only (frontmatter, the pointer
-to the shared `product/advisor-contract.md`, a stage, an objective, at most 12 rules, links, description
-length). There is no model-based evaluation (ADR-002). Behavior is checked in real use; fix a repeatable
-advisor mistake in the skill itself.
+The navigator and its fifteen stages are prose, so `check.sh` proves their structure only (the pointer to the
+shared `product/advisor-contract.md`, a stage, an objective, at most 12 rules, every stage routed in
+`product/SKILL.md` and present in `product/references/`, links, the description within 1024 characters).
+There is no model-based evaluation (ADR-002). Behavior is checked in real use; fix a repeatable
+advisor mistake in its stage file.
