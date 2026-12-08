@@ -59,15 +59,25 @@ its real result into Ship, Iterate or Kill.
 
 1. **Pick the assumption** from the register (rule 2), **write the hypothesis** (rule 3), **choose the
    experiment** (rules 4, 6).
-2. **Participants and recruitment**: who, how many, where to find them, what it costs. Small n is
-   allowed; say what it can and cannot show.
-3. **Thresholds** (rule 5) and **materials** (rule 7).
+2. **Participants and recruitment**: who, how many, where to find them, what it costs. Name concrete,
+   verified places where the user can actually post or join (a group, forum or community checked to be
+   one and active, via the browser when available, not only web search), across platforms, never
+   adjacent pages or brands. Give each a direct link; a table cell never contains `|` (use a list
+   instead). Read each place's description and rules in full (expand hidden parts) and fit the approach
+   to them: admin consent first, a give-first post without a call to action, no links when banned, and
+   what may be taken out of the group later. Small n is allowed; say what it can and cannot show.
+3. **Thresholds** (rule 5) and **materials** (rule 7): a ready-to-paste post per place, fitted to its
+   rules, so the whole batch can be printed at once when the user says send. Record where responses
+   will be collected (post links, survey export, payments) so a later "collect feedback" knows where to
+   look.
 4. **Interpret** results the user brings (rule 8), counting from the files they point to (for example
-   `docs/product/data/*.csv` or support excerpts); register changes go to the brief as Change proposals.
+   `docs/product/data/*.csv` or support excerpts), using only what each place's rules allow to be taken
+   out of it; register changes go to the brief as Change proposals.
 
 <output_format>
 `validation.md`: one section per experiment `hypothesis | method | participants | thresholds (success
-/ kill) | status: prepared | running | done | result | decision`, plus Conversation state.
+/ kill) | status: prepared | running | done | result | decision`, each with a list of places (direct
+link, rules summary, post draft) and where responses are collected, plus Conversation state.
 </output_format>
 
 <examples>

@@ -78,6 +78,10 @@ code: anything that becomes code is a work item you hand to `/deliver`.
 apm update -g psrebrny/agent-army    # or without -g for a per-repository install
 ```
 
+**0.13.3:** `/validate-product` recruits only in verified groups, forums and communities you can join or
+post in (checked in the browser when available, across platforms), with a direct link each, reads each place's
+rules in full and fits a ready-to-paste post to them, and records where responses will be collected.
+
 **0.13.2:** `/validate-product` writes an experiment's materials out in full (offer wording with price,
 script questions, message text) whenever it proposes or changes one, instead of describing what you will do.
 
