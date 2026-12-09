@@ -9,8 +9,8 @@ say the Agent Army installation is incomplete and stop. Your stage: 4.
 
 <objective>
 Write the smallest MVP spec that serves an evidence-tied goal: prioritised stories with observable
-acceptance, an explicit out-of-scope list, and must-haves imported from the revenue model, legal and
-metrics.
+acceptance, for a product with a UI the main flow, an explicit out-of-scope list, and must-haves
+imported from the revenue model, legal and metrics.
 </objective>
 
 ## When to use
@@ -44,21 +44,26 @@ metrics.
 10. On new findings, propose a spec delta; after the user confirms, affected stories get status
    `changed` so `delivery-plan` re-plans them. A delivered story is never rewritten; a change is a new
    story.
+11. When the product has a UI, after the stories draw the main flow: one line per screen with what the
+   user sees, does and what changes, each citing the `S-n` it serves (a line without a story is a
+   missing story or scope creep). Offer a clickable low-fi prototype, and a 5-minute test of it with
+   one real user as a `validate-product` experiment before stage 5 (`behavior` evidence, not `stated
+   intent`). Drawing screens is a sketch of the flow, not visual design.
 </rules>
 
 ## Method
 
 1. **Check the evidence**: the brief, `validation.md`, `business-case.md`, `positioning-offer.md`,
    `ux-review.md`, `legal-review.md`, `metrics.md` (rule 3 decides the scope).
-2. **Goal** (rule 2), **stories** (rules 4–5), **out of scope** (rule 6), **imported must-haves**
-   (rules 7 and 9), **open questions** (rule 8).
+2. **Goal** (rule 2), **stories** (rules 4–5), **UX flow** when there is a UI (rule 11), **out of scope**
+   (rule 6), **imported must-haves** (rules 7 and 9), **open questions** (rule 8).
 3. **Hand-off** once the user confirms the musts: set the spec's status to `ready for delivery-plan`
    and say so. If no architecture ADR exists yet, add that `delivery-plan` needs the stack, so
    `solution-architecture` comes first; the week's step is still one concrete action.
 
 <output_format>
-`spec.md`: Status (`draft | ready for delivery-plan`) · MVP goal · Stories · Out of scope · Imported
-must-haves · Open questions · Conversation state.
+`spec.md`: Status (`draft | ready for delivery-plan`) · MVP goal · Stories · UX flow (products with a UI) ·
+Out of scope · Imported must-haves · Open questions · Conversation state.
 </output_format>
 
 <examples>

@@ -1,6 +1,6 @@
 # Agent Army skills catalog
 
-Agent Army 0.14.0 installs 2 skills: the `/deliver` engineering workflow and `/product`, which shows where
+Agent Army 0.14.1 installs 2 skills: the `/deliver` engineering workflow and `/product`, which shows where
 your product stands and runs its 15 stages (strategy, red team, market research, business case, validation,
 spec, architecture, delivery plan, go-to-market, positioning, first customers, metrics, UX, legal, launch
 readiness) from files inside the skill (`product/references/<stage>.md`, ADR-007). You never call a stage by
@@ -29,7 +29,7 @@ then returns to the map. Stage 7 goes to `/deliver M<n>`, which builds a milesto
 | 1 | Problem & audience | register has Problem + Audience, ≥ 1 `F` from real conversations (≥ stated intent) | 3 |
 | 2 | Economics & pricing | business case has 3 scenarios, pricing model, break-even; key `A` listed with tests | 4, 14 |
 | 3 | Demand validated | ≥ 1 executed experiment with result vs threshold → Ship | 4 |
-| 4 | MVP scoped | stories with acceptance and priority, out of scope listed | 5, 6 |
+| 4 | MVP scoped | stories with acceptance and priority, main UX flow for a UI, out of scope listed | 5, 6 |
 | 5 | Architecture decided | architecture ADRs `Accepted` for every layer the first slices touch | 6 |
 | 6 | Delivery planned | walking skeleton + slices with outcome, acceptance and metric exist as work items | 7 |
 | 7 | Built | the slices planned for launch are `delivered` with evidence | 11 |
@@ -137,7 +137,7 @@ record, and it is committed with the change.
 ## Product stages in detail
 
 The navigator and all 15 stages read one shared contract before their first reply
-(`.agents/skills/product/advisor-contract.md`, tag `advisor-contract:v3`; on Claude it sits under
+(`.agents/skills/product/advisor-contract.md`, tag `advisor-contract:v4`; on Claude it sits under
 `.claude/skills/product/`), so they behave the same way where it matters:
 
 - **Small steps together.** Every turn opens with `step X of ~Y`, shows one piece and asks at most one
@@ -149,9 +149,10 @@ The navigator and all 15 stages read one shared contract before their first repl
 - **Resume, don't repeat.** Each artifact keeps a `Conversation state`; a new session continues from
   it and never re-asks a settled question. Running a stage again after fixes updates its file instead
   of starting over: a finding whose fix work item is `delivered` becomes `handled with evidence: W-n`.
-- **Records, not code.** Product stages read the register, their own artifact, ADRs, work item
-  statuses and what you hand them; they do not analyse your source code. What was built reaches them
-  as work item evidence written by `/deliver`.
+- **Records, not code review.** Product stages read the register, their own artifact, ADRs, work item
+  statuses and what you hand them; they do not review your source code. What was built reaches them
+  as work item evidence written by `/deliver`. A claim about what is built is checked in the code
+  (`git log` as the map, then grep and the named files), never taken from docs alone.
 - **Findings stay in the artifact, decisions go to ADRs.** Review findings change status with every
   fix, so they live in the stage's own file; an ADR is written only when a decision is made.
 - **Write after a finding**, in place; no transcripts, empty files or placeholders. Only
@@ -167,7 +168,8 @@ The navigator and all 15 stages read one shared contract before their first repl
 
 - **When:** "where am I?", "what next?", before building or spending money, after a pause.
 - **Reads:** only the status-bearing parts of each record, through its bound store.
-- **Output:** the 14-stage map (one line per stage with the reason and record), warnings about earlier
+- **Output:** the 14-stage map as a table (last move with ↑ for a change since the last snapshot, what
+  moved, what is missing, the record to open; no completion bar), warnings about earlier
   gaps, stale items, one next step with the offer to start it, Not assessed. On your go, "stage N" or a
   job a stage does, it shows the map, runs that stage from `references/<stage>.md`, then shows the map
   again; never two stages without a new go.

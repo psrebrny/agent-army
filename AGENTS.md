@@ -28,7 +28,7 @@ No build step, no test suite, no installer script — apm is the install mechani
     `business-case`, `validate-product`, `product-spec`, `solution-architecture`, `delivery-plan`, `go-to-market`,
     `positioning-offer`, `first-customers`, `product-metrics`, `ux-review`, `legal-review`, `launch-readiness`;
     list `PRODUCT_STAGES` in `check.sh`), a stage's own files in `product/references/<stage>/`. Stage files have
-    no frontmatter, point at the shared contract `../advisor-contract.md` (`advisor-contract:v3`) and name their
+    no frontmatter, point at the shared contract `../advisor-contract.md` (`advisor-contract:v4`) and name their
     stage. A semantic change to the contract bumps the tag. Stages follow the Prompt Architect shape: purpose,
     `<objective>`, at most 12 `<rules>` (conditional where judgment is needed), `<output_format>`, optional
     `<escalation>`, `<examples>`; `check.sh` enforces the pointer, stage, objective, rule cap and routing.
@@ -42,8 +42,9 @@ No build step, no test suite, no installer script — apm is the install mechani
 - `.apm/skills/deliver/` — `SKILL.md` (the whole lite flow and the design doc skeleton), `roles/` (the three
   review roles: `code-reviewer`, `security-auditor`, `perf-auditor`) and `scripts/removals.py` (the removal
   list for the reviewer's packet).
-- `.apm/skills/product/scripts/progress.py` — draws the `/product` journey bar from per-stage states the model
-  judged from the records; it reads stage names from the `product/SKILL.md` map, so there is one copy.
+- `.apm/skills/product/scripts/progress.py` — draws the `/product` journey table (last move, what moved, what
+  is missing, record) from what the model judged from the records; it reads stage names from the
+  `product/SKILL.md` map, so there is one copy.
 - `docs/role-standard.md` — the quality bar for a review role (source repo only, not shipped).
 
 ## Agent architecture

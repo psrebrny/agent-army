@@ -41,22 +41,37 @@ for needle in deleted.py old_name.py dropped_by_commit dropped_in_worktree; do
 done
 (cd "$REPO" && python3 "$REMOVALS" no-such-base >/dev/null 2>&1) && bad "an unknown base succeeded" || ok "an unknown base fails"
 
-printf '\n\033[1mGATE 2 · /product progress block\033[0m\n'
+printf '\n\033[1mGATE 2 · /product journey table\033[0m\n'
 STAGES="$(awk -F'|' 'NF==7 && $2 ~ /^ *[0-9]+ *$/' "$ROOT/.apm/skills/product/SKILL.md" | wc -l | tr -d ' ')"
-ALL="$(for i in $(seq 1 "$STAGES"); do printf '%s=missing ' "$i"; done)"
+ALL="$(for i in $(seq 1 "$STAGES"); do printf '%s=missing;;;waiting ' "$i"; done)"
 OUT="$(python3 "$PROGRESS" $ALL 2>&1)"; RC=$?
 [ "$RC" -eq 0 ] && ok "progress.py renders every stage of the SKILL.md map ($STAGES)" || bad "progress.py failed: $OUT"
-case "$OUT" in *"done 0 of $STAGES"*) ok "an empty journey counts 0 of $STAGES" ;; *) bad "empty journey summary wrong: $OUT" ;; esac
-OUT="$(python3 "$PROGRESS" --name demo --next 3 1=done 2=done 3=missing:'E-1 prepared' 4=partial 5=skipped:'no need' \
-  6=missing 7=missing 8=missing 9=missing 10=missing 11=missing 12=missing 13=missing 14=stale 2>&1)"; RC=$?
-[ "$RC" -eq 0 ] && ok "progress.py accepts states and notes" || bad "progress.py failed: $OUT"
-for needle in "done 2 of 13" "1 partial" "1 stale" "1 skipped" "▶3" "E-1 prepared" "6–13"; do
-  case "$OUT" in *"$needle"*) ok "block shows '$needle'" ;; *) bad "block misses '$needle': $OUT" ;; esac
+case "$OUT" in *"| 1–$STAGES |"*) ok "an untouched journey is one merged row" ;; *) bad "untouched journey not merged: $OUT" ;; esac
+OUT="$(python3 "$PROGRESS" --name demo --next 3 --changed 1 '1=done;05.12.2026;brief written;;docs/product/brief.md' \
+  2=done '3=missing;;;E-1 prepared, not run' '4=partial;01.12.2026;3 must stories;acceptance for S-3;docs/product/spec.md' \
+  '5=skipped;;;skipped: no need' $(for i in $(seq 6 13); do printf '%s=missing;;;waiting ' "$i"; done) \
+  '14=stale;02.12.2026;actuals read;A-4 disproved;docs/product/business-case.md' 2>&1)"; RC=$?
+[ "$RC" -eq 0 ] && ok "progress.py accepts states, dates and phrases" || bad "progress.py failed: $OUT"
+for needle in "| Last move | What moved | What is missing | Record |" "↑ 05.12.2026" "| 01.12.2026 |" "▶ 3" \
+  "E-1 prepared, not run" "| 6–13 |" "docs/product/spec.md"; do
+  case "$OUT" in *"$needle"*) ok "table shows '$needle'" ;; *) bad "table misses '$needle': $OUT" ;; esac
 done
-case "$OUT" in *%*|*" min"*|*" h "*) bad "block shows a percentage or a duration" ;; *) ok "no percentage or duration" ;; esac
-python3 "$PROGRESS" 1=done >/dev/null 2>&1 && bad "an incomplete journey succeeded" || ok "an incomplete journey fails"
-python3 "$PROGRESS" $ALL 1=done >/dev/null 2>&1 && bad "a repeated stage succeeded" || ok "a repeated stage fails"
-python3 "$PROGRESS" 1=maybe >/dev/null 2>&1 && bad "an unknown state succeeded" || ok "an unknown state fails"
+case "$OUT" in *%*|*"done 2 of"*|*" min"*|*" h "*) bad "table shows a count, percentage or duration" ;; *) ok "no completion count, percentage or duration" ;; esac
+python3 "$PROGRESS" '1=done;;;;' >/dev/null 2>&1 && bad "an incomplete journey succeeded" || ok "an incomplete journey fails"
+python3 "$PROGRESS" $ALL '1=missing;;;x' >/dev/null 2>&1 && bad "a repeated stage succeeded" || ok "a repeated stage fails"
+OUT="$(python3 "$PROGRESS" $ALL --task 'W-2;in progress;a user can print;ADR-003' --task 'W-5;ready;fix margin;-' 2>&1)"; RC=$?
+[ "$RC" -eq 0 ] && ok "progress.py draws a task table" || bad "task table failed: $OUT"
+for needle in "| Task | Outcome | Status | Decision |" "| W-5 | fix margin | ready | — |" "| W-2 | a user can print | in progress | ADR-003 |"; do
+  case "$OUT" in *"$needle"*) ok "tasks show '$needle'" ;; *) bad "tasks miss '$needle': $OUT" ;; esac
+done
+case "$OUT" in *"| W-5 "*"| W-2 "*) ok "tasks are grouped by status" ;; *) bad "tasks not ordered by status: $OUT" ;; esac
+python3 "$PROGRESS" $ALL --task 'W-2;doing;x;-' >/dev/null 2>&1 && bad "an unknown task status succeeded" || ok "an unknown task status fails"
+python3 "$PROGRESS" $ALL --task 'W-2;ready;x;-' --task 'W-2;ready;y;-' >/dev/null 2>&1 && bad "a repeated task succeeded" || ok "a repeated task fails"
+python3 "$PROGRESS" '1=maybe;;;x' >/dev/null 2>&1 && bad "an unknown state succeeded" || ok "an unknown state fails"
+REST="$(for i in $(seq 2 "$STAGES"); do printf '%s=missing;;;waiting ' "$i"; done)"
+python3 "$PROGRESS" '1=done;2026-12-08' $REST >/dev/null 2>&1 && bad "a date not in DD.MM.YYYY succeeded" || ok "a date not in DD.MM.YYYY fails"
+python3 "$PROGRESS" '1=done;;;something' $REST >/dev/null 2>&1 && bad "a done stage with something missing succeeded" || ok "a done stage with something missing fails"
+python3 "$PROGRESS" 1=partial $REST >/dev/null 2>&1 && bad "a partial stage without what is missing succeeded" || ok "a partial stage must say what is missing"
 
 printf '\n\033[1mGATE 3 · apm install\033[0m\n'
 if ! command -v apm >/dev/null 2>&1; then

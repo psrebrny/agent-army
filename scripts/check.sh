@@ -739,6 +739,8 @@ RETIRED = {
         'product-spec', 'solution-architecture', 'delivery-plan', 'go-to-market', 'positioning-offer',
         'first-customers', 'product-metrics', 'ux-review', 'legal-review', 'launch-readiness')},
     '`SKILL.md` rule': 'inside /product, SKILL.md is the navigator; name the stage file (ADR-007)',
+    'journey bar': '/product shows a journey table with last moves, not a completion bar (0.14.1)',
+    'Do not analyse the': 'a claim about what is built is checked in the code (advisor-contract:v4)',
 }
 # The migration notes that tell users about a rename or retirement may name the old wording.
 DELIVER = {skills / 'deliver/SKILL.md'}

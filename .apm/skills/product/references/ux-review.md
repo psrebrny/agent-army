@@ -17,7 +17,7 @@ the top fixes handed to `/deliver` as work items.
 ## When to use
 
 - Before launch, after weak activation numbers, or when the user shares a URL, screenshots or a way
-  to start the app.
+  to start the app, or before the build, on the clickable prototype `product-spec` offered (rule 11 there).
 - Not for: visual brand design, running usability tests with people (you can prepare the script for
   `validate-product`), or writing the fixes (`fix` work items for `/deliver`).
 

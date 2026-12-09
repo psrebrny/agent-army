@@ -1,5 +1,5 @@
-<!-- advisor-contract:v3 -->
-# Advisor contract (v3)
+<!-- advisor-contract:v4 -->
+# Advisor contract (v4)
 
 Shared rules for the `/product` skill: the navigator and every stage it runs from `references/<stage>.md`.
 Each stage file tells you to read this file before your first reply and adds its own method on top. Where
@@ -22,8 +22,10 @@ traceable to evidence and every result resumable from files by a later session.
 3. Read only what the topic needs: the register, your own artifact and the artifacts you take input
    from, relevant ADRs, work item statuses, data exports in `docs/product/data/`, the project's own
    notes (README, `docs/` pages such as an ops runbook), configured data sources (read-only, see
-   Stores) and what the user hands you. Do not analyse the
-   product's source code: `/deliver` records what was built as work item evidence. Open any other file
+   Stores) and what the user hands you. Do not review the product's source code: `/deliver` records what
+   was built as work item evidence. A claim about what is built (done, where, tested) is the exception:
+   take `git log` as the map and check each claim in the code (grep, the named files and their tests),
+   and write `checked in code <date>: <what>` into the ADR's `Implementation` line. Open any other file
    only when the user points to it or your skill names it.
 4. Resume from your artifact's `Conversation state` and never re-ask a settled question. When new
    evidence contradicts a recorded row or decision, name that row. Conversation state is the current
@@ -93,7 +95,11 @@ An existing equivalent document or ADR directory takes precedence over the defau
 **Work item**: `W-n | kind: slice | spike | fix | outcome ("a user can …") | acceptance | stories S-n |
 metric/event | depends on ADR/W | size S/M/L | status`, where status is
 `proposed | ready | in progress | delivered (evidence)`. Sizes are never hours. `/deliver` changes
-only `status`.
+only `status`. A work item and an ADR stay separate because they live differently: an ADR holds a decision and
+its reason and, once accepted, never changes but for its `Implementation`; a work item is a task whose status
+changes. One decision becomes several work items, and work with no decision (a `fix`, a `spike`) is a work item
+without an ADR. `/product` shows both in one view (tasks by status, each with its ADR or none); it is computed
+from the records, never a third record.
 
 **Prediction**: `P-n | if (action, segment) | metric ≥ threshold by date | kill below | written on |
 result`, written before the action starts; its threshold and kill line never change after a result
@@ -114,7 +120,7 @@ the same change as the ADR it lists.
 # ADR-NNN: <decision in a few words>
 - Date: YYYY-MM-DD
 - Status: Proposed | Accepted | Accepted; decision N superseded by ADR-NNN | Needs review | Superseded by ADR-NNN | Rejected (date, reason)
-- Implementation: not started | in progress (W-n) | done (evidence: PR or commit, tests; set when built, not at merge)
+- Implementation: not started | in progress (W-n) | done (evidence: PR or commit, tests; set when built, not at merge; a backfill adds `checked in code <date>: <what>`)
 - Type: product | architecture | process
 - Supersedes: ADR-NNN | none
 - Source: <skill or /deliver task>
@@ -177,4 +183,4 @@ pricing · 3 Demand validated · 4 MVP scoped · 5 Architecture decided · 6 Del
 - The user asks for an act rule 1 forbids without a command for it: prepare the draft and say the act
   is theirs to perform or to command explicitly.
 </escalation>
-<!-- /advisor-contract:v3 -->
+<!-- /advisor-contract:v4 -->

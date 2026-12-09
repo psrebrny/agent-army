@@ -83,7 +83,9 @@ next step that unblocks the most and, when the user says go, walk them through i
     (and `gh` when available), did it reach the default branch? An open PR is fine. A PR closed without
     merge, or a commit not on the default branch with no later evidence, is a warning; offer to set it back
     to `in progress (W-n)` and write that (with the ADR index row) only after the user confirms. Without
-    `git` or `gh`, say so in Not assessed.
+    `git` or `gh`, say so in Not assessed. Before you say what is built and what is only planned, read
+    `git log` and check each claim in the code (contract rule 3); never answer that from the brief or repo
+    notes alone.
 </rules>
 
 ## Stage map
@@ -96,10 +98,10 @@ is built with `/deliver`; every other stage runs from the stage files below that
 | 1 | Problem & audience | brief: Product, Audience, Problem, Register | Problem and Audience written, ≥ 1 `F` from real conversations at ≥ `stated intent` | 3 |
 | 2 | Economics & pricing | `business-case.md`: Scenarios, Pricing, Break-even; key `A` rows | 3 scenarios, a pricing model, break-even, every key `A` has a test | 4, 14 |
 | 3 | Demand validated | `validation.md`: experiment status, result, decision | ≥ 1 experiment `done` with a result against its threshold and decision Ship | 4 |
-| 4 | MVP scoped | stories: priority, acceptance; Out of scope | must-have stories each with acceptance; out of scope listed | 5, 6 |
+| 4 | MVP scoped | stories: priority, acceptance; UX flow; Out of scope | must-have stories each with acceptance; with a UI, the main flow drawn; out of scope listed | 5, 6 |
 | 5 | Architecture decided | `solution.md` Layers; ADR Status lines (type architecture) | every layer the first slices touch has an `Accepted` ADR | 6 |
 | 6 | Delivery planned | work items: kind, outcome, acceptance, metric, status | W-1 skeleton plus slices with outcome, acceptance and metric | 7 |
-| 7 | Built | work item statuses of the launch set | every launch-set item `delivered` with evidence | 11 |
+| 7 | Built | work item statuses of the launch set; ADR `Implementation`; `git log` | every launch-set item `delivered` with evidence, or (built before the records) an ADR `Implementation: done` checked in code | 11 |
 | 8 | Measurement verified | `metrics.md` Collection status | `verified (date, how)` | 10 (paid spend), any data read |
 | 9 | Legal & formalities | `legal-review.md` findings: status, blocks launch? | no `open`, `not assessed` or `UNSOURCED` finding that blocks launch | 11, 13 |
 | 10 | Go-to-market ready | predictions `P-n`, Budget caps and stop rules | predictions with thresholds and a budget cap with a stop rule | 11 |
@@ -127,7 +129,7 @@ never for the user to type.
 | [product-red-team](references/product-red-team.md) | 1, 10 | attack a brief, business case, go-to-market or launch plan; ranked "Fails if …" with kill criteria |
 | [business-case](references/business-case.md) | 2, 14 | costs, revenue, margin, scenarios, break-even, cash need, price test; actuals vs plan from exports |
 | [validate-product](references/validate-product.md) | 3, 12 | falsifiable experiments with thresholds, materials, Ship/Iterate/Kill; post-launch churn |
-| [product-spec](references/product-spec.md) | 4 | MVP spec: goal, user stories with acceptance and priority, out of scope |
+| [product-spec](references/product-spec.md) | 4 | MVP spec: goal, user stories with acceptance and priority, UX flow and prototype test for a UI, out of scope |
 | [solution-architecture](references/solution-architecture.md) | 5 | architecture style, options per layer, build vs buy, prices, observability; ADRs |
 | [delivery-plan](references/delivery-plan.md) | 6 | walking skeleton, vertical slices and spikes as work items for `/deliver` |
 | [go-to-market](references/go-to-market.md) | 10 | audience, offer, channels, predictions, traffic gate, budget caps, weekly review |
@@ -141,18 +143,30 @@ never for the user to type.
 ## Method
 
 1. **Applies?** If the repo has no product (a library, an internal tool, a course exercise) and no
-   product records, say the stage model does not apply and stop. With no product records in a product
-   repo, the map is all `missing`: recommend `product-strategy` and stop there.
+   product records, say the stage model does not apply and stop. With no product records and nothing
+   built, the map is all `missing`: recommend `product-strategy` and stop there. When `git log` shows a
+   built product but no ADR or work item records it, stage 7 is `partial` with what the commits and a spot
+   check of the code show as built, and the next step is the backfill inventory in `solution-architecture`
+   (its rule 7); state then grows only through `/deliver`, never through a separate status file.
 2. **Read** (rule 3) and **judge** each stage (rule 2, the tables above).
 3. **Current stage**: the highest stage being worked on, or the one the user says they are about to
    start ("build" = 7, "ads" = 10). Gaps are earlier stages, per "Should precede", that are not `done`
    or `skipped`.
-4. **Show the map** in your reply (rule 4): run `scripts/progress.py` (relative to this file, with `python3`)
-   with one `N=state:reason (record source)` argument per stage, `--next N` for the stage the next step works
-   on and `--name` for the product, and paste its output unchanged in a `text` fence. It draws a bar of
-   stages done out of those that apply (skipped ones leave the total) and merges consecutive stages with
-   the same state and reason. The bar is evidence progress, not a time estimate; never add a percentage
-   or a duration. If you cannot run it, write the same lines by hand. Then the current stage, then
+4. **Show the map** in your reply (rule 4): a table of every stage with its last move, not a completion
+   count (the product keeps growing). Run `scripts/progress.py` (relative to this file, with `python3`) with
+   one `"N=state;last move;what moved;what is missing;record"` argument per stage: last move is the last
+   commit date of the stage's records (`git log -1 --format=%cd --date=format:%d.%m.%Y -- <files>`), what
+   moved and what is missing one short phrase each (nothing missing only when `done`; a skip gives its
+   reason), record the file to open for details. `--changed N,…` marks with ↑ the stages whose records
+   changed since the last snapshot's date, `--next N` the stage the next step works on, `--name` the
+   product. Paste the table unchanged apart from translating its header and phrases into the user's
+   language; untouched stages with the same text share one row ("waiting"). Never add a percentage, a
+   count of done stages or a duration. If you cannot run it, write the same table by hand. When work items
+   exist, add one `--task "W-n;status;outcome;ADR-NNN or -"` each (a delivered item only when it moved since the
+   last snapshot): the second table groups tasks by status with the ADR each follows from, `—` for a fix or
+   spike with none. It is a view of the records, not a record. When the user loses track of tasks, offer a
+   board in a tracker through `/product stores` (statuses as sections, the ADR link in the description).
+   Then the current stage, then
    warnings one line each with the consequence ("ads before measurement is verified: you will not know
    what worked"), then stale items with what they affect.
 5. **One next step** (rules 5–6): name it as a stage or as `/deliver M<n>` or `/deliver W-n` for `ready`
@@ -182,7 +196,7 @@ never for the user to type.
    Data sources through `product-metrics`.
 
 <output_format>
-Reply: the map (the `progress.py` block), current stage, warnings, stale items, one next step with the
+Reply: the map (the `progress.py` tables: stages, then tasks by status), current stage, warnings, stale items, one next step with the
 offer to start it, Not assessed, at most one question; after a go, the stage's own output.
 Files: `docs/product/journey.md` (Skips table · Conversation state with the one-line
 snapshot); `docs/product/README.md` (Records: file · what · owner · state; Archive); `docs/product/archive/`

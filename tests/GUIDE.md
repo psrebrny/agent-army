@@ -20,9 +20,11 @@ the contracts that must agree with each other:
 
 - `deliver/scripts/removals.py` lists deleted, renamed and rewritten content against a base, including
   uncommitted work;
-- `product/scripts/progress.py` draws the journey block for every stage of the `product/SKILL.md` map, counts
-  done stages out of those that apply, shows no percentage or duration, and rejects an incomplete, repeated or
-  unknown-state input;
+- `product/scripts/progress.py` draws the journey table for every stage of the `product/SKILL.md` map with
+  last move, ↑, what moved, what is missing and record, merges untouched stages, shows no completion count,
+  percentage or duration, and rejects an incomplete, repeated or unknown-state input, a date not in
+  DD.MM.YYYY, a `done` stage with something missing and an unfinished stage without it, and draws the work
+  items as a second table grouped by status with their ADR (rejecting an unknown status or a repeated id);
 - a real `apm install` into a scratch repo deploys the 2 skills with the review roles, the shared advisor
   contract and every stage file under `product/references/`, and no live agent; an update removes a skill the
   package no longer ships (both skipped with a notice when `apm` is not installed);
