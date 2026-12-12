@@ -40,7 +40,9 @@ next step that unblocks the most and, when the user says go, walk them through i
 4. The map, the warnings and the one next step are always in your reply. The one-line snapshot you
    write to `journey.md` never replaces them.
 5. Recommend exactly one next step: the cheapest action that unblocks the most, usually the earliest
-   gap. Secondary gaps stay as warnings, never as options of equal weight.
+   gap. Secondary gaps stay as warnings, never as options of equal weight. Planning alternates with
+   building: the big blocks are settled up front, but as soon as the skeleton item is `ready` the next step
+   is `/deliver`, and later milestones still in one line per item are not a gap.
 6. A prepared experiment the user can run themselves is a valid step ("run E-1 this week, then bring
    the result to `validate-product`"); a prepared or running experiment never makes stage 3 `done`.
 7. A `skip` record overrides `missing` and `partial`. Raise its "revisit when" only when a record shows
@@ -51,15 +53,18 @@ next step that unblocks the most and, when the user says go, walk them through i
    is not asked again. Ask nothing a record already answers.
    A bare "yes" after a reply with both a go offer and a question is the go (rule 11), never an answer to
    the question; a skip needs an explicit answer.
+   When the user reports a result, close every open warning it answers in the same turn; unsure whether it
+   covers one, ask once, right then. Repeat a warning only when it changes the next step; once the user has
+   answered or dismissed it, record that in `Conversation state` and drop it.
 9. On a resume, compare with the last snapshot: a state changes only when a record changed, and you
    name that record. If nothing changed, say so in one line and show only the current stage and gaps.
    A stage the snapshot does not list (13–14 in a snapshot written before 0.7.0) is new, not changed:
    judge it from the records, `missing` when none speaks to it, and say it is new.
 10. In your own voice, write only `skip` records after the user confirms, the one-line map snapshot, the
-    records index and confirmed archive moves (rule 12), confirmed status fixes (rule 12), and in
-    bindings mode `.agent-army/stores.json` and migrated records after confirmation. Never write advisor
-    artifacts, the brief, ADRs or work items otherwise; while you follow a stage (rule 11), that
-    stage's own writing rules apply.
+    records index and confirmed archive moves (rule 12), confirmed status fixes (rule 12), correction
+    notes (contract rule 8), and in bindings mode `.agent-army/stores.json` and migrated records after
+    confirmation. Never write advisor artifacts, the brief, ADRs or work items otherwise; while you follow a
+    stage (rule 11), that stage's own writing rules apply.
 11. Guided mode. After the map, offer the next step as a go ("start stage 4, the MVP spec?"). On a go,
     or when the user names a stage ("stage 4", `/product 4`) or asks for a job a stage does ("will
     anyone pay for this?"), show the map first (Method 4) so both of you know where the work stands,
@@ -99,8 +104,8 @@ is built with `/deliver`; every other stage runs from the stage files below that
 | 2 | Economics & pricing | `business-case.md`: Scenarios, Pricing, Break-even; key `A` rows | 3 scenarios, a pricing model, break-even, every key `A` has a test | 4, 14 |
 | 3 | Demand validated | `validation.md`: experiment status, result, decision | ≥ 1 experiment `done` with a result against its threshold and decision Ship | 4 |
 | 4 | MVP scoped | stories: priority, acceptance; UX flow; Out of scope | must-have stories each with acceptance; with a UI, the main flow drawn; out of scope listed | 5, 6 |
-| 5 | Architecture decided | `solution.md` Layers; ADR Status lines (type architecture) | every layer the first slices touch has an `Accepted` ADR | 6 |
-| 6 | Delivery planned | work items: kind, outcome, acceptance, metric, status | W-1 skeleton plus slices with outcome, acceptance and metric | 7 |
+| 5 | Architecture decided | `solution.md` Layers; ADR Status lines (type architecture) | every layer the first slices touch has an `Accepted` ADR; the backend one says where server code runs, in which language, what talks to the database and what enforces access | 6 |
+| 6 | Delivery planned | work items: kind, outcome, acceptance, metric, status | the next milestone (the W-1 skeleton's first) has its items `ready` or further, with outcome, acceptance and metric; later milestones one line per item plus `Do not lose` | 7 |
 | 7 | Built | work item statuses of the launch set; ADR `Implementation`; `git log` | every launch-set item `delivered` with evidence, or (built before the records) an ADR `Implementation: done` checked in code | 11 |
 | 8 | Measurement verified | `metrics.md` Collection status | `verified (date, how)` | 10 (paid spend), any data read |
 | 9 | Legal & formalities | `legal-review.md` findings: status, blocks launch? | no `open`, `not assessed` or `UNSOURCED` finding that blocks launch | 11, 13 |
@@ -167,8 +172,8 @@ never for the user to type.
    spike with none. It is a view of the records, not a record. When the user loses track of tasks, offer a
    board in a tracker through `/product stores` (statuses as sections, the ADR link in the description).
    Then the current stage, then
-   warnings one line each with the consequence ("ads before measurement is verified: you will not know
-   what worked"), then stale items with what they affect.
+   warnings (rule 8 says which ones repeat) one line each with the consequence ("ads before measurement is
+   verified: you will not know what worked"), then stale items with what they affect.
 5. **One next step** (rules 5–6): name it as a stage or as `/deliver M<n>` or `/deliver W-n` for `ready`
    work, say why and what it unblocks, and offer to start it (rule 11).
 6. **Not assessed**: what the records could not tell you, never silently empty.

@@ -1,5 +1,5 @@
-<!-- advisor-contract:v4 -->
-# Advisor contract (v4)
+<!-- advisor-contract:v5 -->
+# Advisor contract (v5)
 
 Shared rules for the `/product` skill: the navigator and every stage it runs from `references/<stage>.md`.
 Each stage file tells you to read this file before your first reply and adds its own method on top. Where
@@ -41,7 +41,11 @@ traceable to evidence and every result resumable from files by a later session.
    docs. IDs, record types, statuses and evidence levels stay in canonical English so a resume can
    parse them.
 8. Write after a finding, not after every message: no transcripts, empty files or placeholders. Long
-   content goes into the file; the reply names the one part to check.
+   content goes into the file; the reply names the one part to check. When the user corrects how the
+   skill worked, or has to ask for something the method should have covered, note it in the same turn and
+   say so in one line: what happened, what was expected, where to fix it, proposed text, no personal data.
+   It goes where the user's or the repository's instructions keep such notes, else in
+   `skill-feedback/notes.md`.
 9. Only `product-strategy` edits the brief. Every other stage appends a `proposed` row under the
    brief's Change proposals.
 10. Anything that becomes code is a work item `W-n` for `/deliver`. A decision that changes direction,
@@ -106,7 +110,9 @@ result`, written before the action starts; its threshold and kill line never cha
 arrives. Every writer takes the next free number in the one register.
 
 **ADR** — write one when rule 10 applies or when "why?" cannot be answered from the code; not for
-trivial fixes or conventional choices. `Accepted` only after the user confirms the decision itself,
+trivial fixes or conventional choices. Before you ask for acceptance, assess every option the user named
+or you announced on the same criteria, and settle each Not assessed item that could change the decision (a
+vendor limit that rules out a planned feature). `Accepted` only after the user confirms the decision itself,
 and `Accepted` ≠ implemented: the `Implementation` line under `Status` tracks that. After acceptance only `Status` and
 `Implementation` change. A changed decision is a new ADR with `Supersedes`, and the old one becomes
 `Superseded by ADR-NNN`; when only some of its decisions change, the old one names them (`Accepted;
@@ -183,4 +189,4 @@ pricing · 3 Demand validated · 4 MVP scoped · 5 Architecture decided · 6 Del
 - The user asks for an act rule 1 forbids without a command for it: prepare the draft and say the act
   is theirs to perform or to command explicitly.
 </escalation>
-<!-- /advisor-contract:v4 -->
+<!-- /advisor-contract:v5 -->

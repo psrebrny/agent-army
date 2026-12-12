@@ -14,6 +14,8 @@ apm install -g psrebrny/agent-army --target claude   # user scope; or claude | c
 ```
 
 A per-repository install (`apm install psrebrny/agent-army --target <tool>` in the repo) works the same.
+Declare the tool in the repository's `apm.yml` too (`targets: [claude]`): when its folder is gitignored, a
+fresh clone has nothing to detect and `apm install` stops with "No harness detected".
 In Claude Code a personal skill wins over a project skill with the same name. That is harmless here:
 all repo knowledge lives in the repository, not in the skills.
 
@@ -63,11 +65,29 @@ Product stages write conversation results to `docs/product/` and decisions to `d
 `.agent-army/stores.json` can bind a record type to a connected tool instead. They never write product
 code: anything that becomes code is a work item you hand to `/deliver`.
 
+### From a per-repository install to the global one
+
+1. In the repository, run `apm uninstall psrebrny/agent-army` (with `targets` declared as above, so APM does
+   not write to other tools' folders) and look for leftovers in `.claude/skills/` and `.agents/skills/`
+   (gitignored folders do not show in `git status`).
+2. In its `AGENTS.md`, delete every pointer to skills or agents inside the repository
+   (`grep -nE '\.(claude|agents)/(skills|agents)|/ship|/bootstrap|/adapt-army' AGENTS.md`) unless that file
+   is the repository's own. Nothing replaces them: the global skills need no entry there. A repository set up
+   by 0.9 or older also needs the steps under "Remove a 0.9 profile by hand".
+
 ## Update an installed Army
 
 ```bash
 apm update -g psrebrny/agent-army    # or without -g for a per-repository install
 ```
+
+**0.15.0:** `/product` details only the next milestone; later ones are one line per item plus a `Do not lose`
+list, and once the skeleton is `ready` the next step is `/deliver`. The architecture stage first lists every
+layer and asks what you know and want to build by hand, says when user data can be lost, takes vendor claims
+only from the vendor's own page, covers caching, decides the backend separately from the vendor, and keeps
+what you put off under `Later`. An ADR is offered for acceptance only when every option you named is assessed.
+A warning you answered does not come back, and a correction of the skill is noted in the same turn (advisor
+contract v5). Existing records stay valid.
 
 **0.14.0:** two skills instead of 17 (ADR-007). The 15 product advisors are now stages inside `/product`
 (`product/references/<stage>.md`); their slash commands (`/validate-product`, `/legal-review`, …) are gone.
@@ -141,6 +161,14 @@ every tool call.
 When you correct an agent or find a recurring workflow gap, put the lesson where it will be read: a rule in
 `AGENTS.md` (which the reviewer reads), a check in the repository's own hooks or CI, or a local skill. A defect
 in an Agent Army skill itself is fixed in this repository. Core skills stay APM-managed.
+
+In a repository with an `apm.yml`, third-party skills go through APM as well. Agent Army installs no
+`AGENTS.md`, so paste the rule into the repository's own:
+
+```md
+Install third-party skills with `apm install <repo>/<path>#<commit>`, never by copying. Read the skill first,
+pin the commit, gitignore its folder, and check the lockfile diff.
+```
 
 ## Development
 

@@ -1,6 +1,6 @@
 # Agent Army skills catalog
 
-Agent Army 0.14.1 installs 2 skills: the `/deliver` engineering workflow and `/product`, which shows where
+Agent Army 0.15.0 installs 2 skills: the `/deliver` engineering workflow and `/product`, which shows where
 your product stands and runs its 15 stages (strategy, red team, market research, business case, validation,
 spec, architecture, delivery plan, go-to-market, positioning, first customers, metrics, UX, legal, launch
 readiness) from files inside the skill (`product/references/<stage>.md`, ADR-007). You never call a stage by
@@ -30,8 +30,8 @@ then returns to the map. Stage 7 goes to `/deliver M<n>`, which builds a milesto
 | 2 | Economics & pricing | business case has 3 scenarios, pricing model, break-even; key `A` listed with tests | 4, 14 |
 | 3 | Demand validated | ≥ 1 executed experiment with result vs threshold → Ship | 4 |
 | 4 | MVP scoped | stories with acceptance and priority, main UX flow for a UI, out of scope listed | 5, 6 |
-| 5 | Architecture decided | architecture ADRs `Accepted` for every layer the first slices touch | 6 |
-| 6 | Delivery planned | walking skeleton + slices with outcome, acceptance and metric exist as work items | 7 |
+| 5 | Architecture decided | architecture ADRs `Accepted` for every layer the first slices touch; the backend one says where server code runs and what enforces access | 6 |
+| 6 | Delivery planned | the next milestone's work items are `ready` with outcome, acceptance and metric, the walking skeleton first; later milestones one line per item | 7 |
 | 7 | Built | the slices planned for launch are `delivered` with evidence | 11 |
 | 8 | Measurement verified | metrics collection status `verified` | 10 (paid spend), any data read |
 | 9 | Legal & formalities | no open launch-blocking legal item | 11, 13 |
@@ -137,7 +137,7 @@ record, and it is committed with the change.
 ## Product stages in detail
 
 The navigator and all 15 stages read one shared contract before their first reply
-(`.agents/skills/product/advisor-contract.md`, tag `advisor-contract:v4`; on Claude it sits under
+(`.agents/skills/product/advisor-contract.md`, tag `advisor-contract:v5`; on Claude it sits under
 `.claude/skills/product/`), so they behave the same way where it matters:
 
 - **Small steps together.** Every turn opens with `step X of ~Y`, shows one piece and asks at most one
@@ -256,28 +256,32 @@ The navigator and all 15 stages read one shared contract before their first repl
 - **When:** the spec has must stories and nothing is built yet, or a layer must change.
 - **Reads:** stories, the register (skills, time, budget), the business-case cost ceiling, legal
   constraints, events; in an existing repo the stack from its manifests.
-- **Output:** a modular monolith by default; per layer 2–3 options ranked by your skills, operating
-  cost, legal constraints, managed over self-hosted, lock-in; build vs buy; prices only with a source
-  and date (otherwise an `A`); a cost check; non-functional must-haves; observability targets (p95
-  response time and error rate per key action, uptime, a resource alarm), structured logs without
-  personal data, error tracking and a health check, set up as one `fix` work item that ends with a test
-  alert; open technical risks for spikes.
+- **Output:** first every layer in one list (needed now, later, not at all) and one question: what you
+  know and what you want to build by hand. Then a modular monolith by default; per layer 2–3 options
+  ranked by your skills, operating cost, legal constraints, managed over self-hosted, lock-in; when your
+  users' data could be lost and how it comes back; build vs buy; vendor prices, limits and missing features
+  only from the vendor's own page (otherwise `not checked`); a cost check; non-functional must-haves and
+  caching rules; observability targets (p95 response time and error rate per key action, uptime, a
+  resource alarm), structured logs without personal data, error tracking and a health check, set up as one
+  `fix` work item that ends with a test alert; open technical risks for spikes; what you put off and when
+  it comes back.
 - **Writes:** one `architecture` ADR per choice (`Proposed` until you confirm) and `solution.md` linking
   them. No code or scaffolding: the stack becomes real in the walking-skeleton slice built by `/deliver`.
 - **Example:** `/product "I know Python and a bit of React. What should I build my booking app on?"`
 
 ### `delivery-plan` — walking skeleton, then thin slices
 
-- **When:** after `spec.md` and the architecture ADRs; again after a delivered slice, a spec delta, a
-  new `fix` item or an ADR in `Needs review`.
+- **When:** after `spec.md` and the architecture ADRs; again after a delivered slice or milestone, a spec
+  delta, a new `fix` item or an ADR in `Needs review`.
 - **Reads:** stories, `solution.md` and its ADRs, `metrics.md`, open `fix` items, existing work items.
 - **Output:** W-1 walking skeleton, then vertical slices ("a user can …") with acceptance, stories,
   metric, dependencies, size S/M/L; time-boxed spikes with an exit criterion; order by riskiest
   assumption, then value, then dependency; the launch set, which always includes the payment slices
-  when the business case charges money. Never hours; never tasks inside a slice.
+  when the business case charges money. Only the next milestone is detailed; later ones are one line per
+  item plus a `Do not lose` list until they are next. Never hours; never tasks inside a slice.
 - **Writes:** `work_item` records through the bound store (asks once where they live, shows the first
-  batch). Items start `proposed` and become `ready` when you confirm the order; a re-plan touches only
-  items not yet delivered.
+  batch). Items start `proposed` and, once detailed, become `ready` when you confirm the order; a
+  re-plan touches only items not yet delivered.
 - **Example:** `/product "Plan the build."`
 
 ### `go-to-market` — predictions first, small bets

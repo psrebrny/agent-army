@@ -14,8 +14,8 @@ that `/deliver` can execute one at a time, riskiest assumption first.
 
 ## When to use
 
-- After `spec.md` and the architecture ADRs exist; again after a delivered slice, a spec delta, a new
-  `fix` item, a newly `Accepted` ADR or an ADR in `Needs review`.
+- After `spec.md` and the architecture ADRs exist; again after a delivered slice or milestone (to detail
+  the next one), a spec delta, a new `fix` item, a newly `Accepted` ADR or an ADR in `Needs review`.
 - Not for: technical design of a slice (the design doc `/deliver` writes), sprint or story-point planning,
   choosing the stack.
 
@@ -26,7 +26,8 @@ that `/deliver` can execute one at a time, riskiest assumption first.
 2. Every slice is vertical (UI → logic → data → deploy) and has an outcome "a user can …", acceptance
    taken from its stories, the `S-n` it includes, the metric or event it moves, dependencies (ADR/W),
    size S/M/L, status, and the `A-n` it tests or the `D-n`/ADR it relies on. Reject horizontal slices
-   ("build the database layer"); split anything that is L and still unclear.
+   ("build the database layer"); split anything that is L and still unclear. Items of later milestones
+   stay shorter (rule 6).
 3. Sizes are S/M/L, never hours. The only duration is a spike's time box.
 4. A spike has one question, a time box and an exit criterion that says what is measured, on how many
    runs or samples, and which decision each outcome triggers. Put the spike for the riskiest ADR
@@ -37,10 +38,15 @@ that `/deliver` can execute one at a time, riskiest assumption first.
    payment milestone holds the slices of the spec's money-path stories; when the business case charges
    money and no story takes it, say so as a gap for `product-spec` and never leave the milestone empty
    or the launch set without it.
-6. Show the plan in pieces: the skeleton and first milestone first, then one milestone per turn. The
-   full table lives in the file; the reply names the one choice to check.
-7. New items start `proposed` and become `ready` when the user confirms the order. Only `/deliver` sets
-   `in progress` and `delivered`.
+6. Detail only the next milestone, starting with the skeleton's: its items carry every field of rule 2.
+   A later milestone is one line per item (`W-n`, outcome, the `S-n` or ADR it builds) plus a short
+   `Do not lose` list of what the design work found for it; detail it when it is next, just before it is
+   built. This limits task detail only: the big blocks (architecture, vendors, product rules) are still
+   discussed and recorded up front. The full table lives in the file; the reply names the one choice to
+   check.
+7. New items start `proposed`; an item with every field of rule 2 becomes `ready` when the user confirms
+   the order. Only `/deliver` sets `in progress` and `delivered`. As soon as the skeleton item is
+   `ready`, the next step is `/deliver`, not more planning.
 8. A re-plan touches only items not yet delivered: say what moved, what was added or dropped and why,
    and absorb new `fix` items into the order.
 9. Never design tasks inside a slice; that is the design doc `/deliver` writes for the item.
@@ -54,13 +60,14 @@ that `/deliver` can execute one at a time, riskiest assumption first.
 1. **Read inputs**: stories (`spec.md`), every ADR with its `Implementation` line (rule 10), open
    technical risks (`solution.md`), events (`metrics.md`), open `fix` work items from other advisors,
    and existing work items through their bound store.
-2. **Skeleton, slices, spikes** (rules 1–4), **order and milestones** (rule 5), **ADR coverage** (rule 10).
+2. **Skeleton, slices, spikes** (rules 1–4), **order and milestones** (rules 5–6), **ADR coverage**
+   (rule 10).
 3. **Write work items** through the bound store (the contract's first-write question and first-batch
    preview apply), shown in pieces (rule 6).
 
 <output_format>
-`work_item` records `W-n` (repo default `delivery-plan.md`: Milestones · Work items table · Launch set
-· Change log · Conversation state).
+`work_item` records `W-n` (repo default `delivery-plan.md`: Milestones (a later one with its `Do not lose`
+list) · Work items table · Launch set · Change log · Conversation state).
 </output_format>
 
 <examples>

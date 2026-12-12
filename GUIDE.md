@@ -14,6 +14,8 @@ An agentic coding tool with skills (Claude Code, Codex, Cursor, Copilot CLI, Gem
 apm install -g psrebrny/agent-army --target claude   # or per repo: apm install psrebrny/agent-army --target <tool>
 ```
 
+For a per-repository install, also declare `targets: [claude]` (or your tool) in the repository's `apm.yml`.
+
 ## Work: `/deliver`
 
 ```text

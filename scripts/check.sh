@@ -741,6 +741,9 @@ RETIRED = {
     '`SKILL.md` rule': 'inside /product, SKILL.md is the navigator; name the stage file (ADR-007)',
     'journey bar': '/product shows a journey table with last moves, not a completion bar (0.14.1)',
     'Do not analyse the': 'a claim about what is built is checked in the code (advisor-contract:v4)',
+    'then one milestone per turn': 'only the next milestone is detailed (0.15.0)',
+    'W-1 skeleton plus slices': 'only the next milestone is detailed (0.15.0)',
+    'one question about skills or budget': 'the layer list comes first, with the skills question (0.15.0)',
 }
 # The migration notes that tell users about a rename or retirement may name the old wording.
 DELIVER = {skills / 'deliver/SKILL.md'}
