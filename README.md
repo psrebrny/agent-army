@@ -2,8 +2,7 @@
 
 Agent Army is an [APM](https://microsoft.github.io/apm/) package with two halves: a lite engineering
 workflow (`/deliver`) that relies on the repository's own tests, hooks and CI, and `/product`, which runs 15
-product stages that keep a product's decisions and evidence in the repository. A small third skill,
-`/socrates`, lets you learn from the work instead of only receiving it.
+product stages that keep a product's decisions and evidence in the repository.
 
 ## Install once
 
@@ -38,11 +37,6 @@ all repo knowledge lives in the repository, not in the skills.
 Plain `/deliver` resumes the one unfinished design doc. `/deliver M2` builds milestone M2 of the delivery
 plan one work item at a time, each with its own plan check.
 A multi-PR feature is one design doc with a section per PR.
-
-End the request with `nauka` (or `learn`), as in `/deliver W-1 nauka`, to learn along the way: you write one
-small piece before it builds the rest, and walk through the data flow before the report. Without it,
-`/deliver` asks no learning questions.
-
 ADR-003 in this repository records why 0.10.0 replaced the planning and per-task TDD
 pipeline with this flow: on the one large measured task
 (one run per arm) it passed the same hidden tests as that pipeline and scored higher in blind review at about
@@ -50,14 +44,13 @@ a fifth of the cost.
 
 Test and quality commands come from the repository itself (`AGENTS.md`, `package.json`, `pyproject.toml`,
 CI), and so do its hooks, pre-commit and CI: Agent Army installs no controls. In tools without slash commands,
-invoke the skill file directly (`<skills dir>/deliver/SKILL.md`, and the same for the others).
+invoke the skill file directly (`<skills dir>/deliver/SKILL.md`, and the same for `product`).
 
-## The three skills
+## The two skills
 
 | Skill | Use it for |
 |---|---|
 | `/deliver` | build or resume agreed work: one plan check, regression tests, one fresh review, records |
-| `/socrates` | understand code, a failing job or a process by answering questions; used by `/deliver … nauka` |
 | `/product` | where am I on the 14-stage product journey, the one next step, and running the stage that does the job |
 
 `/product` shows the map whenever it starts or resumes a stage and picks the stage from what you ask for; you
@@ -90,13 +83,15 @@ code: anything that becomes code is a work item you hand to `/deliver`.
 apm update -g psrebrny/agent-army    # or without -g for a per-repository install
 ```
 
+**0.17.0:** the `socrates` skill and the learning switch of `/deliver`, both added in 0.16.0, are removed:
+`/deliver` builds, and teaching is not its job (ADR-008). Updating deletes the installed `socrates` folder. To keep
+using it, copy it out of the skill directory first and put it back after the update.
+
 **0.16.0:** `/deliver` has one planned pause, the plan check (ADR-008): a milestone goes straight to the next
 item's plan check, work is committed locally on the task branch, and push, PR and merge wait for you. A
 repository whose `AGENTS.md` forbids commits keeps that rule; allow local commits there if you want them. The
 design doc covers every PR from the start, gains `Done when`, and holds the decisions in force instead of
-quotes; older design docs still resume. New skill `/socrates` (adapted from `bevibing/socrates-skill`, MIT) and
-the `nauka` switch. If you already keep a `socrates` folder in your skill directory, move it away before
-updating.
+quotes; older design docs still resume.
 
 **0.15.0:** `/product` details only the next milestone; later ones are one line per item plus a `Do not lose`
 list, and once the skeleton is `ready` the next step is `/deliver`. The architecture stage first lists every

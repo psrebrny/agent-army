@@ -1,12 +1,12 @@
-# ADR-008: `/deliver` stops only at the plan check; learning is a switch, taught by `socrates`
+# ADR-008: `/deliver` stops only at the plan check and teaches nothing
 
 - Date: 2026-12-14
 - Status: Proposed
-- Implementation: done (package 0.16.0; check.sh, smoke.sh)
+- Implementation: done (package 0.16.0, learning removed in 0.17.0; check.sh, smoke.sh)
 - Type: process
-- Supersedes: once accepted, ADR-003 in part (decisions recorded verbatim), ADR-005 decision 3 in part ("asks
-  before the next") and ADR-007 decision 1 in part (the package ships two skills)
-- Source: maintainer feedback, 2026-12-12 to 2026-12-14 (`skill-feedback/uwagi.md`, notes 20–26)
+- Supersedes: once accepted, ADR-003 in part (decisions recorded verbatim) and ADR-005 decision 3 in part ("asks
+  before the next")
+- Source: maintainer feedback, 2026-12-12 to 2026-12-14 (`skill-feedback/uwagi.md`, notes 20–27)
 
 ## Context
 
@@ -17,6 +17,7 @@
    tell from it when the work ends.
 3. Learning while an agent writes the code was a rule in the maintainer's `~/.claude/CLAUDE.md` plus a
    `socrates` skill outside version control. It applied to every run, wanted or not, on one computer only.
+   Package 0.16.0 moved both here, as a third skill and a switch in `/deliver`; that mixed two jobs.
 
 ## Decision
 
@@ -26,10 +27,8 @@
    repository rule that forbids commits wins.
 3. The design doc covers the whole task before the plan check, says when it is done, and holds the decisions in
    force with their reasons. Only what the user agreed to enters `Decisions`; git keeps the history.
-4. `nauka` (or `learn`) at the end of the request turns learning on. `/deliver` owns when (before implementing,
-   before the report); `socrates` owns how. Without the switch no learning question is asked.
-5. `socrates` ships in this package and `/deliver` reads `../socrates/SKILL.md`, as it already reads the advisor
-   contract from `../product/`.
+4. Learning is not part of this package. `/deliver` has no learning switch and asks no learning question; a
+   teaching skill lives outside, with its own rules.
 
 ## Basis
 
@@ -37,23 +36,18 @@ The first work item built with `/deliver` outside this repository (two PRs). Jud
 
 ## Alternatives considered
 
-- **Fetch `socrates` from GitHub during a run.** Rejected: needs the network, and unpinned instructions would
-  enter a session unreviewed. APM already fetches it at install time.
-- **A separate repository as an APM dependency.** Possible later; today a second repository, version and
-  release for one small skill with one user.
-- **Depend on the original `bevibing/socrates-skill`.** Rejected: ours differs where it matters (facts before
-  questions, an exit to the answer, the piece the user writes, the code walkthrough).
-- **Keep the learning rule in `CLAUDE.md`.** Rejected: loaded in every session, on one computer.
+- **`socrates` as a third skill, switched on by `/deliver … nauka`.** Shipped in 0.16.0, removed in 0.17.0:
+  `/deliver` is not responsible for teaching, and a general skill is what ADR-001 says not to grow.
+- **`socrates` as an APM dependency of this package.** Rejected: it would still install with `/deliver` for
+  everyone, though `/deliver` no longer uses it.
 
 ## Consequences
 
-- A third description is loaded in every session (about 1000 characters), against the reason for ADR-007.
-- `socrates` is a general skill, close to what ADR-001 says not to grow. It stays because `/deliver` uses it; it
-  gets no features of its own beyond that.
+- The package is back to two skills (ADR-007). Someone who wants to learn from a change installs and calls a
+  teaching skill separately.
 - Who said what is no longer in the design doc; the reviewer relies on `Decisions` holding only agreed rules.
 - Unpushed commits can pile up on stacked branches when the user reviews late.
 
 ## Revisit when
 
-`nauka` goes unused for a quarter (move `socrates` out), a local commit causes a cleanup the old approval would
-have prevented, or someone needs `socrates` without the rest of the package.
+A local commit causes a cleanup the old approval would have prevented.

@@ -1,5 +1,5 @@
 ---
-description: "Lite delivery for a task, a work item or a milestone item by item: design doc confirmed once → implementation with regression tests → one fresh review → records and local commits. Pass the task as argument; end it with `nauka` (or `learn`) to learn along the way."
+description: "Lite delivery for a task, a work item or a milestone item by item: design doc confirmed once → implementation with regression tests → one fresh review → records and local commits. Pass the task as argument."
 ---
 Follow the instructions in `.agents/skills/deliver/SKILL.md`.
 If that file is missing,

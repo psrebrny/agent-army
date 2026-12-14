@@ -13,7 +13,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SKILLS_DIR="$ROOT/.apm/skills"
 AGENTS_DIR="$SKILLS_DIR/deliver/roles"
 # The skill registry: check_package_rules keeps these equal to the skill dirs and command wrappers.
-CORE_SKILLS="deliver socrates"
+CORE_SKILLS="deliver"
 
 # bash 3.2 (macOS) cannot parse a quoted heredoc inside "$(...)" when its body holds backticks or
 # unbalanced quotes, so Python blocks run through this helper: the heredoc feeds the function's stdin,
@@ -146,15 +146,6 @@ check_skill() {
       ok "deliver: one plan check, regression tests, one fresh review, records, resume, local commits only"
     else
       bad "deliver missing a lite-flow rule (plan check, tests, fresh review, records, loop breaker or push approval)"
-    fi
-    # ADR-008: learning is a switch; deliver owns when, socrates owns how, and both name the same section.
-    if grep -q '(../socrates/SKILL.md)' "$f" && grep -q 'Without the switch do neither' "$f" \
-      && grep -q '"Before implementing" section' "$f" \
-      && grep -q '^## Before implementing' "$SKILLS_DIR/socrates/SKILL.md" \
-      && grep -q 'run without `nauka`' "$SKILLS_DIR/socrates/SKILL.md"; then
-      ok "learning runs only with \`nauka\`, and deliver and socrates agree on it"
-    else
-      bad "deliver and socrates disagree on the \`nauka\` switch (ADR-008)"
     fi
   fi
 }
@@ -738,7 +729,7 @@ RETIRED = {
     'Army Improvement Proposal': 'went with /adapt-army in 0.11.0',
     'state.json': 'only /adapt-army used it; removed in 0.11.0',
     # 0.14.0 (ADR-007): the 15 advisors are stages inside /product, not skills.
-    '17 skills': 'the package installs 3 skills: deliver, product, socrates (ADR-007, ADR-008)',
+    '17 skills': 'the package installs 2 skills since 0.14.0 (ADR-007)',
     'sixteen product skills': 'one product skill with 15 stages since 0.14.0 (ADR-007)',
     "stage's skill": 'a stage runs from product/references/<stage>.md since 0.14.0 (ADR-007)',
     '../product/advisor-contract.md': 'stage files point at ../advisor-contract.md since 0.14.0 (ADR-007)',
@@ -755,9 +746,7 @@ RETIRED = {
     'Do not analyse the': 'a claim about what is built is checked in the code (advisor-contract:v4)',
     'then one milestone per turn': 'only the next milestone is detailed (0.15.0)',
     'W-1 skeleton plus slices': 'only the next milestone is detailed (0.15.0)',
-    # 0.16.0 (ADR-008): no stops after the plan check, a design doc without a conversation log, socrates.
-    'installs 2 skills': 'the package installs 3 skills since 0.16.0 (ADR-008)',
-    'The two skills': 'the package installs 3 skills since 0.16.0 (ADR-008)',
+    # 0.16.0 (ADR-008): no stops after the plan check, a design doc without a conversation log.
     '`Decisions` verbatim': 'Decisions holds current rules with reasons, never quotes (0.16.0)',
     'decisions verbatim': 'Decisions holds current rules with reasons, never quotes (0.16.0)',
     'records verbatim': 'Decisions holds current rules with reasons, never quotes (0.16.0)',
@@ -766,6 +755,11 @@ RETIRED = {
     'Never commit without the user': '/deliver commits locally; push, PR and merge wait (0.16.0)',
     'never commits without your approval': '/deliver commits locally; push, PR and merge wait (0.16.0)',
     'one question about skills or budget': 'the layer list comes first, with the skills question (0.15.0)',
+    # 0.17.0 (ADR-008): learning is outside the package.
+    'socrates': 'skill removed in 0.17.0; teaching is not part of the package (ADR-008)',
+    'nauka': '/deliver has no learning switch since 0.17.0 (ADR-008)',
+    'installs 3 skills': 'the package installs 2 skills since 0.17.0 (ADR-008)',
+    'The three skills': 'the package installs 2 skills since 0.17.0 (ADR-008)',
 }
 # The migration notes that tell users about a rename or retirement may name the old wording.
 DELIVER = {skills / 'deliver/SKILL.md'}

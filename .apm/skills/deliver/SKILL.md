@@ -1,6 +1,6 @@
 ---
 name: deliver
-description: Lite executor for agreed engineering work (a task, a work item or a milestone item by item) — one design doc confirmed with the user, implementation with regression tests, one fresh review, then records (work item status, ADRs, docs). After the plan check it works without stopping and commits locally; push, PR and merge wait for the user. Add `nauka` (or `learn`) to learn along the way. Resumable from the design doc.
+description: Lite executor for agreed engineering work (a task, a work item or a milestone item by item) — one design doc confirmed with the user, implementation with regression tests, one fresh review, then records (work item status, ADRs, docs). After the plan check it works without stopping and commits locally; push, PR and merge wait for the user. Resumable from the design doc.
 ---
 # /deliver — one plan check, tests, one fresh review, records
 
@@ -36,13 +36,6 @@ scored higher than that pipeline at a fraction of the cost.
 
    Without an argument, resume the one unfinished design doc (`Next` is not `done`) or older blueprint;
    when there are none or several, list them and ask.
-
-   **Learning on request.** `nauka` (or `learn`) as the last word of the request is a switch, not part of the
-   task ("add a Learn screen" is a task): write `Learning: on` under `Decisions` so a resumed run keeps it,
-   and follow [the socrates skill](../socrates/SKILL.md) at two moments: after the plan check, before
-   implementing (its "Before implementing" section: one piece the user writes), and before the report (its
-   code walkthrough of the main data flow). Without the switch do neither and ask no learning question, also
-   at the end.
 3. **Design doc before code.** Write `design-docs/<slug>.md` (`<slug>` = the work item ID, or a short
    kebab-case name) with the skeleton below and `Next: plan check`. Read what the code can answer first and
    list every place the change touches. A change across several modules names each place (each option,
@@ -170,7 +163,3 @@ W-4 becomes `delivered (tests: test_webhook_retry.py)`.
 **EX 3 — Resume.** USER: "/deliver" in a repo with `design-docs/retry-limits.md` at `Next: places 3–4,
 then tests`. → "Retry limits: two of four places are done and their tests pass; next are the CLI and the
 docs." It continues there without repeating the plan check.
-
-**EX 4 — Learning on request.** USER: "/deliver W-5 nauka." → `Decisions` gets `Learning: on`. After the plan
-check the user gets a skeleton and failing tests for one small piece (which day a tick belongs to) and writes it;
-`/deliver` reviews it and builds the rest. Before the report they walk one tick from tap to database together.

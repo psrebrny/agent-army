@@ -125,7 +125,7 @@ Pełny opis zdarzeń jest w `skill-feedback/uwagi.md` tamtego repo; tu jest zasa
 ## 2026-12-13 · /socrates · repo produktu użytkownika
 
 23. **Nauka kodu napisanego przez agenta: trasa danych zamiast funkcja po funkcji.** Status: `applied` (0.16.0).
-    - `socrates/references/code-walkthrough.md`, teraz w tej paczce.
+    - `socrates/references/code-walkthrough.md`, od 0.17.0 poza paczką (uwaga 27).
 
 ## 2026-12-14 · /deliver i /socrates · praca bez przystanków i nauka na życzenie
 
@@ -134,8 +134,12 @@ Pełny opis zdarzeń jest w `skill-feedback/uwagi.md` tamtego repo; tu jest zasa
       lokalne commity na gałęzi zadania; push, PR i merge czekają; powiadomienie przy decyzji i na koniec.
     - Poprawione: `deliver/SKILL.md` reguły 2, 10, 12.
 
-25. **Nauka tylko na życzenie: `/deliver W-1 nauka`.** Status: `applied` (0.16.0).
+25. **Nauka tylko na życzenie: `/deliver W-1 nauka`.** Status: wycofane w 0.17.0 (uwaga 27).
     - `deliver` mówi kiedy (reguła 2), `socrates` jak (sekcja „Before implementing” i code walkthrough).
 
-26. **`socrates` istniał tylko na jednym komputerze, poza gitem.** Status: `applied` (0.16.0).
+26. **`socrates` istniał tylko na jednym komputerze, poza gitem.** Status: wycofane w 0.17.0 (uwaga 27).
     - Przyjęte: trzeci skill paczki, apm ściąga go z GitHuba razem z `deliver`; bez pobierania w trakcie pracy.
+
+27. **`socrates` i nauka nie należą do tej paczki.** Status: `applied` (0.17.0, ADR-008 `Proposed`).
+    - `/deliver` buduje i nie odpowiada za naukę; tryb nauki to osobny skill, utrzymywany poza tym repo.
+    - Usunięte: skill `socrates`, przełącznik `nauka` w `deliver/SKILL.md`, ich sprawdzenia w `check.sh` i `smoke.sh`.

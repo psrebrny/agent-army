@@ -14,7 +14,6 @@ the contracts that must agree with each other:
   records and carries no ADR template copy;
 - `/deliver` names exactly the three shipped review roles;
 - `code-reviewer` keeps clean-packet isolation and its public API and places/scope checks;
-- `/deliver` and `/socrates` agree on the `nauka` switch (ADR-008);
 - the skill registry in `check.sh` equals the skill folders and command wrappers.
 
 `smoke.sh` creates scratch Git repositories and verifies:
@@ -26,15 +25,14 @@ the contracts that must agree with each other:
   percentage or duration, and rejects an incomplete, repeated or unknown-state input, a date not in
   DD.MM.YYYY, a `done` stage with something missing and an unfinished stage without it, and draws the work
   items as a second table grouped by status with their ADR (rejecting an unknown status or a repeated id);
-- a real `apm install` into a scratch repo deploys the 3 skills with the review roles, the `socrates`
-  reference and license, the shared advisor contract and every stage file under `product/references/`, and no
-  live agent; an update removes a skill the package no longer ships (both skipped with a notice when `apm` is
-  not installed);
+- a real `apm install` into a scratch repo deploys the 2 skills with the review roles, the shared advisor
+  contract and every stage file under `product/references/`, and no live agent; an update removes a skill the
+  package no longer ships (both skipped with a notice when `apm` is not installed);
 - `check.sh` fails on a copy of the repository broken in each way ADR-007 guards against: a stage missing
   from the router or from `product/references/`, frontmatter in a stage file, the old cross-folder contract
   pointer, a skill description over 1024 characters, a stage's file its stage never names, a stage named as
   a slash command, and a stage shipped again as its own skill; and on a design doc skeleton without
-  `Done when` or a `/socrates` without the section `/deliver` names (ADR-008).
+  `Done when` (ADR-008).
 
 The suite is offline apart from the locally installed `apm` executable; it does not call an LLM.
 
