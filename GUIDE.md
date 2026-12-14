@@ -22,12 +22,15 @@ For a per-repository install, also declare `targets: [claude]` (or your tool) in
 /deliver "add a /health endpoint with a test"
 ```
 
-1. `/deliver` writes `design-docs/<slug>.md` with the goal, every place the change touches, what is out of
-   scope and the decisions it proposes, then waits for your one reply.
+1. `/deliver` writes `design-docs/<slug>.md` with the goal, when it is done, every place the change touches,
+   what is out of scope and the decisions it proposes, then waits for your one reply.
 2. It implements in the main session, ticking places off, and adds a regression test per changed behaviour.
 3. One fresh `code-reviewer` reads the design doc and the diff; valid findings are fixed and retested.
-4. It updates the records (work item status, `Proposed` ADRs, docs, changelog) and proposes a commit. It
-   never commits without your approval.
+4. It updates the records (work item status, `Proposed` ADRs, docs, changelog) and commits locally on the task
+   branch. Push, PR and merge wait for your approval.
+
+Add `nauka` (or `learn`) at the end of the request to write one small piece yourself and walk through the
+data flow before the report.
 
 Plain `/deliver` resumes the one unfinished design doc. Ask for `security-auditor` or `perf-auditor` when a
 change needs that pass.
@@ -38,6 +41,7 @@ not obvious. `/deliver` needs no setup.
 ## Command cheatsheet
 
 - `/deliver "<task>"` — build or resume agreed work up to human review.
+- `/socrates` — understand something by answering questions instead of reading an explanation.
 - `/product` — where you stand on the product journey, and the one next step.
 
 ## Updating

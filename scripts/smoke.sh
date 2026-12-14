@@ -86,7 +86,8 @@ else
     [ -n "$GOT" ] && [ "$GOT" = "$WANT" ] && ok "installs exactly the $(printf '%s\n' "$WANT" | wc -l | tr -d ' ') package skills" \
       || bad "installed skills differ: $(diff <(printf '%s\n' "$WANT") <(printf '%s\n' "$GOT") | tr '\n' ' ')"
     for f in deliver/roles/code-reviewer.md deliver/roles/security-auditor.md deliver/roles/perf-auditor.md \
-             deliver/scripts/removals.py product/advisor-contract.md product/scripts/progress.py; do
+             deliver/scripts/removals.py product/advisor-contract.md product/scripts/progress.py \
+             socrates/SKILL.md socrates/references/code-walkthrough.md socrates/LICENSE; do
       [ -f "$SKILLS/$f" ] && ok "installs $f" || bad "install misses $f"
     done
     # ADR-007: the stages ship inside product/references/, with their own files.
@@ -159,6 +160,11 @@ mutate "a sub-file pointing at SKILL.md rules fails" "inside /product, SKILL.md 
   "printf '\`SKILL.md\` rules 1–3 apply.\n' >> references/business-case/actuals.md"
 mutate "a stage shipped again as its own skill fails" 'registry vs .apm/skills dirs' \
   "mkdir ../validate-product && printf -- '---\nname: validate-product\ndescription: \"x\"\n---\n' > ../validate-product/SKILL.md"
+
+mutate "a design doc skeleton without Done when fails" 'design doc sections' \
+  "sed -i.bak '/^## Done when/d' ../deliver/SKILL.md && rm ../deliver/SKILL.md.bak"
+mutate "deliver and socrates disagreeing on nauka fails" 'disagree on the' \
+  "sed -i.bak '/^## Before implementing/d' ../socrates/SKILL.md && rm ../socrates/SKILL.md.bak"
 
 printf '\n\033[1m%d passed, %d failed\033[0m\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]

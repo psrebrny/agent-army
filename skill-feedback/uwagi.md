@@ -106,3 +106,36 @@ Pełny opis zdarzeń jest w `skill-feedback/uwagi.md` tamtego repo; tu jest zasa
 
 19. **`apm.yml` bez `targets` nie instaluje się na czystej kopii.** Status: `applied` w README i GUIDE.
     - Odtworzone na APM 0.19.0: „No harness detected”; z `targets: [claude]` instalacja przechodzi.
+
+## 2026-12-12 · /deliver (pierwsze zadanie, dwa PR-y) · repo produktu użytkownika
+
+20. **Komentarze i nazwy testów przepisane w języku zastanego kodu.** Status: `applied` (0.16.0).
+    - Poprawione: `deliver/SKILL.md` reguła 1 (język z `AGENTS.md`; gdy go nie ma, propozycja przy akceptacji planu).
+      Szablonu `AGENTS.md` ani `bootstrap` w paczce już nie ma (ADR-003).
+
+21. **Design doc jako log rozmowy (cytaty, daty, nieaktualne kroki).** Status: `applied` (0.16.0).
+    - Przyjęte: `Decisions` to obowiązujące zasady z powodem, tematami; zmieniona decyzja zastępuje poprzednią; `Tests`
+      ma ostatni wynik. Zgodę na plan widać po `Next`. Wymóg cytatu usunięty, nie obudowany wyjątkiem.
+    - Poprawione: `deliver/SKILL.md` reguły 3, 5, 7, 9, szkielet, EX 1–2; RETIRED w `check.sh`.
+
+22. **Design doc opisywał tylko pierwszy z dwóch PR-ów i nie mówił, kiedy koniec.** Status: `applied` (0.16.0).
+    - Poprawione: `deliver/SKILL.md` reguły 3 i 10, sekcja `Done when` w szkielecie; `code-reviewer` sprawdza
+      jej dowody.
+
+## 2026-12-13 · /socrates · repo produktu użytkownika
+
+23. **Nauka kodu napisanego przez agenta: trasa danych zamiast funkcja po funkcji.** Status: `applied` (0.16.0).
+    - `socrates/references/code-walkthrough.md`, teraz w tej paczce.
+
+## 2026-12-14 · /deliver i /socrates · praca bez przystanków i nauka na życzenie
+
+24. **`/deliver` ma pracować sam i pytać tylko o decyzje.** Status: `applied` (0.16.0, ADR-008 `Proposed`).
+    - Przyjęte: akceptacja planu to jedyna planowa pauza; kamień milowy idzie od razu do planu następnego zadania;
+      lokalne commity na gałęzi zadania; push, PR i merge czekają; powiadomienie przy decyzji i na koniec.
+    - Poprawione: `deliver/SKILL.md` reguły 2, 10, 12.
+
+25. **Nauka tylko na życzenie: `/deliver W-1 nauka`.** Status: `applied` (0.16.0).
+    - `deliver` mówi kiedy (reguła 2), `socrates` jak (sekcja „Before implementing” i code walkthrough).
+
+26. **`socrates` istniał tylko na jednym komputerze, poza gitem.** Status: `applied` (0.16.0).
+    - Przyjęte: trzeci skill paczki, apm ściąga go z GitHuba razem z `deliver`; bez pobierania w trakcie pracy.

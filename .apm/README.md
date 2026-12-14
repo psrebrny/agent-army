@@ -1,11 +1,12 @@
 # Agent Army skills catalog
 
-Agent Army 0.15.0 installs 2 skills: the `/deliver` engineering workflow and `/product`, which shows where
-your product stands and runs its 15 stages (strategy, red team, market research, business case, validation,
-spec, architecture, delivery plan, go-to-market, positioning, first customers, metrics, UX, legal, launch
-readiness) from files inside the skill (`product/references/<stage>.md`, ADR-007). You never call a stage by
-name: tell `/product` what you need ("would anyone pay for this?"), or say go to the step it offers. It
-shows the map whenever it starts or resumes a stage; nothing starts without your go.
+Agent Army 0.16.0 installs 3 skills: the `/deliver` engineering workflow, `/socrates`, which makes sure you
+learn from the work (ADR-008), and `/product`, which shows where your product stands and runs its 15 stages
+(strategy, red team, market research, business case, validation, spec, architecture, delivery plan,
+go-to-market, positioning, first customers, metrics, UX, legal, launch readiness) from files inside the skill
+(`product/references/<stage>.md`, ADR-007). You never call a stage by name: tell `/product` what you need
+("would anyone pay for this?"), or say go to the step it offers. It shows the map whenever it starts or
+resumes a stage; nothing starts without your go.
 
 Call a skill as a slash command (`/product`) where your tool offers installed skills that way (Claude
 Code does); otherwise ask the agent to follow the skill's `SKILL.md` in your tool's skill folder
@@ -81,11 +82,12 @@ pulls only the aggregate a question needs into `docs/product/data/<date>-<source
 data or raw log lines; without a connector it hands you the command and waits for the file. It never
 changes alerts, dashboards or settings; that is a `fix` work item.
 
-## The two skills and the 15 stages
+## The three skills and the 15 stages
 
 | Skill or stage | Kind | Use it for | Writes |
 |---|---|---|---|
-| `/deliver` | engineering | build or resume agreed work: one plan check, regression tests, one fresh review | code, tests, the design doc in `design-docs/`, work item status, `Proposed` ADRs, docs; work ready for human review |
+| `/deliver` | engineering | build or resume agreed work: one plan check, then no planned stops; regression tests, one fresh review; `nauka` at the end of the request adds learning | code, tests, the design doc in `design-docs/`, work item status, `Proposed` ADRs, docs; local commits ready for human review |
+| `/socrates` | learning | understand code, a failing job or a process by answering questions; walk through agent-written code; write one small piece yourself | nothing |
 | `/product` | navigator | where am I, what did I skip, what is the one next step | `skip` records and store bindings after you confirm; a one-line map snapshot |
 | `product-strategy` | stage | audience, problem, advantage, features, revenue model, out of scope | `brief.md` with the register |
 | `product-red-team` | stage | attack a brief, business case, GTM or launch plan before reality does | `product-red-team.md` |
@@ -108,9 +110,15 @@ you call: the reviewer once per change, the auditors on request. ADR-003 (in thi
 0.10.0 dropped the planning and per-task TDD roles: on the one large measured task (one run per arm), one plan check,
 regression tests and one fresh review scored higher than the full pipeline at a fraction of the cost.
 
-`/deliver` keeps one design doc per task in `design-docs/<slug>.md`: goal, places, out of scope, your
-decisions verbatim, test results and review outcomes. It is the plan, the resume point and the review
-record, and it is committed with the change.
+`/deliver` keeps one design doc per task in `design-docs/<slug>.md`: goal, when it is done, places, out of
+scope, the decisions in force with their reasons, the last test result and review outcomes. It covers the
+whole task from the start, every PR included, and is no conversation log. It is the plan, the resume point and
+the review record, and it is committed with the change.
+
+After the plan check `/deliver` stops only for a decision it is blocked on. It commits locally on the task
+branch; push, PR and merge wait for you, and a repository rule that forbids commits wins. It asks no learning
+questions unless the request ends with `nauka` (or `learn`): then you write one small piece before it builds
+the rest, and walk through the data flow before the report. `/deliver` decides when, `/socrates` how.
 
 ## Pick by situation
 

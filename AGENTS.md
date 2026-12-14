@@ -7,22 +7,23 @@
 ## What this repo is
 
 **Agent Army** is a deployable toolkit: a lite engineering workflow (`/deliver`) that relies on the target
-repository's own tests, hooks and CI, plus product skills that keep decisions and evidence in the repo. This
-repo is the source, distributed as an **apm package**. `apm install` deploys only skills (globally with `-g`,
-or per repo). There is no setup step, no per-repo profile and no native agent copy: skills take the repo root
-from `git rev-parse --show-toplevel` and commands from the repo's own files. The only state in a target repo is
-`.agent-army/stores.json`.
-ADR-003 (`docs/adr/`) records why 0.10.0 replaced the planning and per-task TDD pipeline with the lite flow
-and removed `/bootstrap`.
+repository's own tests, hooks and CI, product skills that keep decisions and evidence in the repo, and one
+learning skill. This repo is the source, distributed as an **apm package**. `apm install` deploys only skills
+(globally with `-g`, or per repo). There is no setup step, no per-repo profile and no native agent copy:
+skills take the repo root from `git rev-parse --show-toplevel` and commands from the repo's own files. The
+only state in a target repo is `.agent-army/stores.json`. ADR-003 (`docs/adr/`) records why 0.10.0 replaced
+the planning and per-task TDD pipeline with the lite flow and removed `/bootstrap`.
 
 No build step, no test suite, no installer script — apm is the install mechanism.
 
 ## Key files
 
 - `apm.yml` — apm manifest (name, version, `includes`, deps).
-- `.apm/skills/` — the 2 skills apm deploys (ADR-007; registry: `CORE_SKILLS` plus `product` in `check.sh`, kept
-  equal to the skill dirs and wrappers):
+- `.apm/skills/` — the 3 skills apm deploys (ADR-007, ADR-008; registry: `CORE_SKILLS` plus `product` in
+  `check.sh`, kept equal to the skill dirs and wrappers):
   - one engineering workflow: `/deliver`;
+  - one learning skill: `/socrates` (how to teach; `/deliver … nauka` decides when), adapted from an MIT skill
+    whose `LICENSE` ships with it;
   - `/product`: the navigator (`product/SKILL.md`, with the stage map and the `## Stages` router) and fifteen
     stages in `product/references/<stage>.md` (`product-strategy`, `product-red-team`, `market-research`,
     `business-case`, `validate-product`, `product-spec`, `solution-architecture`, `delivery-plan`, `go-to-market`,
@@ -88,7 +89,7 @@ line, `archive/` for closed notes) that `check.sh` keeps equal to the files: upd
 bump: see "Changing a contract" rule 1.
 
 **Smoke test — `scripts/smoke.sh`.** Deterministic gates cover `removals.py` in a scratch repository and a real
-APM install of the 2 skills with their bundled files (all stage files included), and that an update
+APM install of the 3 skills with their bundled files (all stage files included), and that an update
 removes a skill the package dropped. See `tests/GUIDE.md` for the full testing guide.
 
 **End-to-end (the real apm path):**
@@ -125,9 +126,9 @@ exist because each was broken once and reached `main` unnoticed.
 4. **Walk the lifecycle before committing a flow change.** A change to statuses, pauses, stage order or
    records is checked on paper against one scenario: a work item `W-n` of two PRs, the plan check, a review
    finding that is fixed and one that contradicts a recorded decision, a stopped run resumed from the design
-   doc, the records step (work item `delivered`, one ADR `Proposed`) and the proposed commit. Each status
-   transition and each pause must happen exactly once, in an order every contract agrees on. Name the
-   scenario result in the PR body.
+   doc, the local commits, the records step (work item `delivered`, one ADR `Proposed`) and the report that
+   asks for the push. Each status transition and each pause must happen exactly once, in an order every
+   contract agrees on. Name the scenario result in the PR body.
 5. **Checks run, or the gap is fixed.** Run `scripts/check.sh` and `scripts/smoke.sh` before every commit.
    `check.sh` must parse with macOS's default bash 3.2: run a Python block through `py_capture`, never as a
    heredoc inside `"$(...)"`. If a check cannot run, fix the runner in the same

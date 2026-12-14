@@ -2,7 +2,8 @@
 
 Agent Army is an [APM](https://microsoft.github.io/apm/) package with two halves: a lite engineering
 workflow (`/deliver`) that relies on the repository's own tests, hooks and CI, and `/product`, which runs 15
-product stages that keep a product's decisions and evidence in the repository.
+product stages that keep a product's decisions and evidence in the repository. A small third skill,
+`/socrates`, lets you learn from the work instead of only receiving it.
 
 ## Install once
 
@@ -23,18 +24,25 @@ all repo knowledge lives in the repository, not in the skills.
 
 `/deliver "<task, work item W-n, milestone M<n> or small fix>"` works in any repository, with no setup:
 
-1. it writes `design-docs/<slug>.md` (goal, every place the change touches, out of scope, proposed
-   decisions) and waits for one reply, which it records verbatim;
+1. it writes `design-docs/<slug>.md` for the whole task, every PR included (goal, when it is done, every place
+   the change touches, out of scope, proposed decisions) and waits for one reply, its only planned pause; the
+   doc then holds the decisions in force and why, not the conversation;
 2. it implements in the main session and ticks the places off;
 3. it adds a regression test for each changed behaviour and runs the suite;
 4. one fresh `code-reviewer` checks the diff against the design doc: holes, security, missed places, scope,
    conventions, weak tests and public API compatibility;
 5. it fixes the valid findings, updates the records (work item status, `Proposed` ADRs for decisions worth
-   keeping, docs, changelog) and reports. It never commits without your approval.
+   keeping, docs, changelog), commits locally on the task branch and reports. Push, PR and merge wait for your
+   approval; a repository rule that forbids commits wins.
 
 Plain `/deliver` resumes the one unfinished design doc. `/deliver M2` builds milestone M2 of the delivery
-plan one work item at a time, each with its own plan check, and asks before the next.
+plan one work item at a time, each with its own plan check.
 A multi-PR feature is one design doc with a section per PR.
+
+End the request with `nauka` (or `learn`), as in `/deliver W-1 nauka`, to learn along the way: you write one
+small piece before it builds the rest, and walk through the data flow before the report. Without it,
+`/deliver` asks no learning questions.
+
 ADR-003 in this repository records why 0.10.0 replaced the planning and per-task TDD
 pipeline with this flow: on the one large measured task
 (one run per arm) it passed the same hidden tests as that pipeline and scored higher in blind review at about
@@ -42,13 +50,14 @@ a fifth of the cost.
 
 Test and quality commands come from the repository itself (`AGENTS.md`, `package.json`, `pyproject.toml`,
 CI), and so do its hooks, pre-commit and CI: Agent Army installs no controls. In tools without slash commands,
-invoke the skill file directly (`<skills dir>/deliver/SKILL.md`, and the same for `product`).
+invoke the skill file directly (`<skills dir>/deliver/SKILL.md`, and the same for the others).
 
-## The two skills
+## The three skills
 
 | Skill | Use it for |
 |---|---|
 | `/deliver` | build or resume agreed work: one plan check, regression tests, one fresh review, records |
+| `/socrates` | understand code, a failing job or a process by answering questions; used by `/deliver … nauka` |
 | `/product` | where am I on the 14-stage product journey, the one next step, and running the stage that does the job |
 
 `/product` shows the map whenever it starts or resumes a stage and picks the stage from what you ask for; you
@@ -80,6 +89,14 @@ code: anything that becomes code is a work item you hand to `/deliver`.
 ```bash
 apm update -g psrebrny/agent-army    # or without -g for a per-repository install
 ```
+
+**0.16.0:** `/deliver` has one planned pause, the plan check (ADR-008): a milestone goes straight to the next
+item's plan check, work is committed locally on the task branch, and push, PR and merge wait for you. A
+repository whose `AGENTS.md` forbids commits keeps that rule; allow local commits there if you want them. The
+design doc covers every PR from the start, gains `Done when`, and holds the decisions in force instead of
+quotes; older design docs still resume. New skill `/socrates` (adapted from `bevibing/socrates-skill`, MIT) and
+the `nauka` switch. If you already keep a `socrates` folder in your skill directory, move it away before
+updating.
 
 **0.15.0:** `/product` details only the next milestone; later ones are one line per item plus a `Do not lose`
 list, and once the skeleton is `ready` the next step is `/deliver`. The architecture stage first lists every

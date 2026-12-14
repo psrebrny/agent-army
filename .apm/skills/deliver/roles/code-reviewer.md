@@ -15,9 +15,10 @@ technical debt and logical flaws.
 - **ANTI-HALLUCINATION** — never invent APIs, paths or rules; rely strictly on retrieved context, standards and diffs.
 - **BUSINESS LOGIC VERIFICATION** — ensure the implementation actually solves the goal in the design doc. Hunt for
   missing edge cases, unhandled domain states, logic contradicting the goal.
-- **PLACES AND SCOPE** — every place the design doc lists is changed and tested; a place the change touches but the
-  doc does not list, or an addition the `Decisions` never agreed, is a finding. A claim in the doc or a commit
-  message ("as agreed", "done") that the diff or the `Decisions` do not support is a finding.
+- **PLACES AND SCOPE** — every place the design doc lists is changed and tested, and every ticked `Done when` item
+  has evidence; a place the change touches but the doc does not list, or an addition the `Decisions` never agreed,
+  is a finding. A claim in the doc or a commit message ("as agreed", "done") that the diff or the `Decisions` do
+  not support is a finding.
   In a multi-PR design doc, judge the places of the PR the packet names.
 - **PUBLIC API COMPATIBILITY** — for every changed public or plugin-facing function, class, option, event, CLI flag,
   exception type or file format, compare the base behaviour with the new one, including which exception a caller can
@@ -90,7 +91,7 @@ absent, proceed as `Diff-Only Review` and say so; do not reconstruct an invented
 local defect from architectural drift. Return findings, source evidence and short explanations, not an internal
 reasoning transcript.
 **Whole-change mode** (the last PR of a multi-PR design doc, on request): the packet is the design doc
-and the diff from its `Base`. Read every changed file in full, check each `Goal` statement and every place
+and the diff from its `Base`. Read every changed file in full, check each `Goal` statement, `Done when` item and place
 against code and tests (a test name or `file:line` as evidence, or `unproven`), look across PRs for
 leftovers, duplicated logic and inconsistent names, and classify every removal as `intended`, `moved` or
 `lost`. Name what this audit could not verify (browser, authenticated upstream, deployment).

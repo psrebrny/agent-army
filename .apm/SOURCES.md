@@ -1,11 +1,12 @@
 # Sources
 
 Attribution for ideas the skills borrow. Each method was rewritten into the skill that uses it;
-no file was copied verbatim, nothing here is a dependency, and Agent Army does not recommend, link,
+no file was copied verbatim except the parts of `socrates` that keep their original wording (an adapted
+skill, shipped with the original `LICENSE`), nothing here is a dependency, and Agent Army does not recommend, link,
 detect or invoke any of these skills. Rows record where an idea came from, nothing more.
 
-Each source was read at the listed commit (on 2026-10-09, `marmicode/skills` on 2026-11-28); all are
-MIT-licensed.
+Each source was read at the listed commit (on 2026-10-09, `marmicode/skills` on 2026-11-28;
+`bevibing/socrates-skill` is named at its latest commit on 2026-12-14); all are MIT-licensed.
 
 This file stays in the source repo: APM installs only the skill folders, so each stage file names its
 source repo and license inline. "Used in" names the skill or the `/product` stage.
@@ -22,6 +23,7 @@ source repo and license inline. "Used in" names the skill or the `/product` stag
 | Loop anatomy (cadence, self-check, state, stop rule) and "When NOT to loop" | `coreyhaines31/marketingskills` · `skills/marketing-loops/SKILL.md` · `5e721d7` | MIT | post-launch automation stages (manifest), `go-to-market` |
 | Ship / Iterate / Kill decision after an experiment | `pratikshadake/claude-product-management-skills` · `skills/experiment-design/SKILL.md` · `0f81a86` | MIT | `validate-product` |
 | One design doc as plan, progress and resume point: non-goals, a checklist ticked as work lands, resume from the doc and the tests | `marmicode/skills` · `skills/charted-continue/SKILL.md` · `e100a64` | MIT | `deliver` |
+| Socratic teaching skill: read first, find an anchor, one escalating question at a time, close with the user's own summary; the skill is an adaptation, changes are listed in its `SKILL.md` | `bevibing/socrates-skill` · `SKILL.md` · `becb2e5` | MIT | `socrates` |
 
 ## Named, not borrowed
 
