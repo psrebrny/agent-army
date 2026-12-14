@@ -24,19 +24,20 @@ all repo knowledge lives in the repository, not in the skills.
 `/deliver "<task, work item W-n, milestone M<n> or small fix>"` works in any repository, with no setup:
 
 1. it writes `design-docs/<slug>.md` for the whole task, every PR included (goal, when it is done, every place
-   the change touches, out of scope, proposed decisions) and waits for one reply, its only planned pause; the
-   doc then holds the decisions in force and why, not the conversation;
-2. it implements in the main session and ticks the places off;
+   the change touches, out of scope, proposed decisions, new folders and conventions) and waits for one reply;
+   the doc then holds the decisions in force and why, not the conversation;
+2. it implements in the main session and ticks the places off, starting from the simplest version that works;
 3. it adds a regression test for each changed behaviour and runs the suite;
 4. one fresh `code-reviewer` checks the diff against the design doc: holes, security, missed places, scope,
-   conventions, weak tests and public API compatibility;
+   conventions, needless complexity, weak tests and public API compatibility;
 5. it fixes the valid findings, updates the records (work item status, `Proposed` ADRs for decisions worth
-   keeping, docs, changelog), commits locally on the task branch and reports. Push, PR and merge wait for your
-   approval; a repository rule that forbids commits wins.
+   keeping, docs, changelog), and reports: at most three places worth your look, what you can
+   skip, and the commits it proposes, each in one plain sentence. Nothing is committed, pushed or merged
+   without your yes.
 
 Plain `/deliver` resumes the one unfinished design doc. `/deliver M2` builds milestone M2 of the delivery
 plan one work item at a time, each with its own plan check.
-A multi-PR feature is one design doc with a section per PR.
+A multi-PR feature is one design doc with a section per PR, and a report after each PR.
 ADR-003 in this repository records why 0.10.0 replaced the planning and per-task TDD
 pipeline with this flow: on the one large measured task
 (one run per arm) it passed the same hidden tests as that pipeline and scored higher in blind review at about
@@ -82,6 +83,12 @@ code: anything that becomes code is a work item you hand to `/deliver`.
 ```bash
 apm update -g psrebrny/agent-army    # or without -g for a per-repository install
 ```
+
+**0.18.0:** `/deliver` no longer commits on its own, as it did since 0.16.0: it leaves the work uncommitted, reports,
+lists the commits it proposes and waits for your yes, after each PR when there are several. The report names at
+most three places worth your look. The plan check also shows new folders, what each layer may import and
+conventions set for the first time. The work starts from the simplest version and groups files by topic before a
+folder becomes a mix; the reviewer reports needless complexity and misplaced files.
 
 **0.17.0:** the `socrates` skill and the learning switch of `/deliver`, both added in 0.16.0, are removed:
 `/deliver` builds, and teaching is not its job (ADR-008). Updating deletes the installed `socrates` folder. To keep

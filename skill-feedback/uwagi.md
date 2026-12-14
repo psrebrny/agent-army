@@ -132,6 +132,7 @@ Pełny opis zdarzeń jest w `skill-feedback/uwagi.md` tamtego repo; tu jest zasa
 24. **`/deliver` ma pracować sam i pytać tylko o decyzje.** Status: `applied` (0.16.0, ADR-008 `Proposed`).
     - Przyjęte: akceptacja planu to jedyna planowa pauza; kamień milowy idzie od razu do planu następnego zadania;
       lokalne commity na gałęzi zadania; push, PR i merge czekają; powiadomienie przy decyzji i na koniec.
+      Lokalne commity bez pytania wycofane w 0.18.0 (uwaga 32).
     - Poprawione: `deliver/SKILL.md` reguły 2, 10, 12.
 
 25. **Nauka tylko na życzenie: `/deliver W-1 nauka`.** Status: wycofane w 0.17.0 (uwaga 27).
@@ -143,3 +144,29 @@ Pełny opis zdarzeń jest w `skill-feedback/uwagi.md` tamtego repo; tu jest zasa
 27. **`socrates` i nauka nie należą do tej paczki.** Status: `applied` (0.17.0, ADR-008 `Proposed`).
     - `/deliver` buduje i nie odpowiada za naukę; tryb nauki to osobny skill, utrzymywany poza tym repo.
     - Usunięte: skill `socrates`, przełącznik `nauka` w `deliver/SKILL.md`, ich sprawdzenia w `check.sh` i `smoke.sh`.
+
+## 2026-12-14 · /deliver (pierwsze zadanie, przegląd gotowego kodu) · repo produktu użytkownika
+
+28. **Nowe pliki dokładane płasko do jednego folderu.** Status: `applied` (0.18.0).
+    - Przyjęte: przed dodaniem pliku agent patrzy na folder i najpierw grupuje go według tematu, osobnym commitem
+      z samym przeniesieniem; grupowanie spoza planu trafia do `Places` i raportu, bez pytania.
+    - Poprawione: `deliver/SKILL.md` reguły 4 i 12, `code-reviewer` „PLACES AND SCOPE”.
+
+29. **Raport nie mówił, na co patrzeć przy przeglądzie.** Status: `applied` (0.18.0).
+    - Przyjęte: najwyżej trzy miejsca `plik:linia` z powodem, do tego co można pominąć i co tego pilnuje.
+    - Poprawione: `deliver/SKILL.md` reguła 12 i EX 2.
+
+30. **Układ kodu i konwencje wyszły dopiero przy czytaniu gotowego kodu.** Status: `applied` (0.18.0).
+    - Przyjęte: akceptacja planu pokazuje drzewo folderów, co która warstwa może importować i nowe konwencje, ale
+      tylko gdy zmiana je wprowadza.
+    - Poprawione: `deliver/SKILL.md` reguła 3.
+
+31. **Za skomplikowany kod od pierwszej wersji.** Status: `applied` (0.18.0).
+    - Przyjęte: najpierw najprostsza wersja i to, co ją psuje; stare zabezpieczenia nie przechodzą z automatu.
+      Zabezpieczenie przed utratą danych albo luką znika tylko wtedy, gdy nowy projekt obejmuje ten przypadek.
+    - Poprawione: `deliver/SKILL.md` reguła 4, `code-reviewer` „SIMPLICITY”.
+
+32. **Commity robione bez pytania: użytkownik nie wiedział, co się dzieje.** Status: `applied` (0.18.0).
+    - Przyjęte: zmiany zostają niezacommitowane do „tak” użytkownika; raport wymienia proponowane commity, każdy
+      jednym prostym zdaniem; przy kilku PR-ach raport i pytanie są po każdym z nich.
+    - Poprawione: `deliver/SKILL.md` reguły 2, 4, 10 i 12; ADR-008 decyzje 1 i 2.

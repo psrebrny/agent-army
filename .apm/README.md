@@ -1,6 +1,6 @@
 # Agent Army skills catalog
 
-Agent Army 0.17.0 installs 2 skills: the `/deliver` engineering workflow and `/product`, which shows where
+Agent Army 0.18.0 installs 2 skills: the `/deliver` engineering workflow and `/product`, which shows where
 your product stands and runs its 15 stages (strategy, red team, market research, business case, validation,
 spec, architecture, delivery plan, go-to-market, positioning, first customers, metrics, UX, legal, launch
 readiness) from files inside the skill (`product/references/<stage>.md`, ADR-007). You never call a stage by
@@ -85,7 +85,7 @@ changes alerts, dashboards or settings; that is a `fix` work item.
 
 | Skill or stage | Kind | Use it for | Writes |
 |---|---|---|---|
-| `/deliver` | engineering | build or resume agreed work: one plan check, then no planned stops; regression tests, one fresh review | code, tests, the design doc in `design-docs/`, work item status, `Proposed` ADRs, docs; local commits ready for human review |
+| `/deliver` | engineering | build or resume agreed work: one plan check, regression tests, one fresh review, then a report that asks before any commit | code, tests, the design doc in `design-docs/`, work item status, `Proposed` ADRs, docs; uncommitted work ready for human review |
 | `/product` | navigator | where am I, what did I skip, what is the one next step | `skip` records and store bindings after you confirm; a one-line map snapshot |
 | `product-strategy` | stage | audience, problem, advantage, features, revenue model, out of scope | `brief.md` with the register |
 | `product-red-team` | stage | attack a brief, business case, GTM or launch plan before reality does | `product-red-team.md` |
@@ -113,8 +113,9 @@ scope, the decisions in force with their reasons, the last test result and revie
 whole task from the start, every PR included, and is no conversation log. It is the plan, the resume point and
 the review record, and it is committed with the change.
 
-After the plan check `/deliver` stops only for a decision it is blocked on. It commits locally on the task
-branch; push, PR and merge wait for you, and a repository rule that forbids commits wins.
+After the plan check `/deliver` stops only for a decision it is blocked on, until the report. The report names at
+most three places worth your look, says what you can skip and lists the commits it proposes, each in one plain
+sentence. Nothing is committed, pushed or merged without your yes; a task of several PRs reports after each PR.
 
 ## Pick by situation
 

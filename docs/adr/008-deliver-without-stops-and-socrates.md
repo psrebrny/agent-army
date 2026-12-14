@@ -1,12 +1,12 @@
-# ADR-008: `/deliver` stops only at the plan check and teaches nothing
+# ADR-008: `/deliver` asks twice, at the plan check and before commits, and teaches nothing
 
 - Date: 2026-12-14
 - Status: Proposed
-- Implementation: done (package 0.16.0, learning removed in 0.17.0; check.sh, smoke.sh)
+- Implementation: done (package 0.16.0, learning removed in 0.17.0, commits on a yes in 0.18.0; check.sh, smoke.sh)
 - Type: process
 - Supersedes: once accepted, ADR-003 in part (decisions recorded verbatim) and ADR-005 decision 3 in part ("asks
   before the next")
-- Source: maintainer feedback, 2026-12-12 to 2026-12-14 (`skill-feedback/uwagi.md`, notes 20–27)
+- Source: maintainer feedback, 2026-12-12 to 2026-12-14 (`skill-feedback/uwagi.md`, notes 20–32)
 
 ## Context
 
@@ -21,10 +21,10 @@
 
 ## Decision
 
-1. The plan check is the only planned pause of `/deliver`. A milestone goes straight to the next item's plan
-   check, which carries the question that matters.
-2. Calling `/deliver` allows local commits on the task branch. Push, PR and merge wait for the user. A
-   repository rule that forbids commits wins.
+1. `/deliver` has two planned pauses: the plan check, and the report that asks for a yes to commit, once per PR.
+   After that yes a milestone goes straight to the next item's plan check.
+2. Nothing is committed, pushed, opened as a PR or merged without the user's yes. The report lists the proposed
+   commits, each with one plain sentence on what it holds.
 3. The design doc covers the whole task before the plan check, says when it is done, and holds the decisions in
    force with their reasons. Only what the user agreed to enters `Decisions`; git keeps the history.
 4. Learning is not part of this package. `/deliver` has no learning switch and asks no learning question; a
@@ -36,6 +36,8 @@ The first work item built with `/deliver` outside this repository (two PRs). Jud
 
 ## Alternatives considered
 
+- **Local commits without asking.** Shipped in 0.16.0, removed in 0.18.0: the maintainer lost track of what was
+  happening while commits appeared, and one uninterrupted run of several PRs was too much to follow.
 - **`socrates` as a third skill, switched on by `/deliver … nauka`.** Shipped in 0.16.0, removed in 0.17.0:
   `/deliver` is not responsible for teaching, and a general skill is what ADR-001 says not to grow.
 - **`socrates` as an APM dependency of this package.** Rejected: it would still install with `/deliver` for
@@ -46,8 +48,8 @@ The first work item built with `/deliver` outside this repository (two PRs). Jud
 - The package is back to two skills (ADR-007). Someone who wants to learn from a change installs and calls a
   teaching skill separately.
 - Who said what is no longer in the design doc; the reviewer relies on `Decisions` holding only agreed rules.
-- Unpushed commits can pile up on stacked branches when the user reviews late.
+- A task of several PRs waits after each PR until the user has looked; that is slower, on purpose.
 
 ## Revisit when
 
-A local commit causes a cleanup the old approval would have prevented.
+The user says yes to commits without looking for a quarter, so the second pause only costs time.

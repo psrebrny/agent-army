@@ -162,6 +162,10 @@ mutate "a stage shipped again as its own skill fails" 'registry vs .apm/skills d
 
 mutate "a design doc skeleton without Done when fails" 'design doc sections' \
   "sed -i.bak '/^## Done when/d' ../deliver/SKILL.md && rm ../deliver/SKILL.md.bak"
+mutate "deliver without the folders rule fails" 'deliver lost a rule on layout' \
+  "sed -i.bak '/^   - \*\*Folders\.\*\*/d' ../deliver/SKILL.md && rm ../deliver/SKILL.md.bak"
+mutate "deliver allowed to commit without a yes fails" 'commit approval)' \
+  "sed -i.bak 's/Nothing is committed, pushed/Nothing is pushed/' ../deliver/SKILL.md && rm ../deliver/SKILL.md.bak"
 
 printf '\n\033[1m%d passed, %d failed\033[0m\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]

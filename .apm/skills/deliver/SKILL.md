@@ -1,12 +1,13 @@
 ---
 name: deliver
-description: Lite executor for agreed engineering work (a task, a work item or a milestone item by item) — one design doc confirmed with the user, implementation with regression tests, one fresh review, then records (work item status, ADRs, docs). After the plan check it works without stopping and commits locally; push, PR and merge wait for the user. Resumable from the design doc.
+description: Lite executor for agreed engineering work (a task, a work item or a milestone item by item) — one design doc confirmed with the user, implementation with regression tests, one fresh review, then records (work item status, ADRs, docs). After the plan check it works without stopping up to the report; nothing is committed, pushed or merged without the user's yes. Resumable from the design doc.
 ---
 # /deliver — one plan check, tests, one fresh review, records
 
-`/deliver` builds a task, a work item `W-n` or a small fix in the main session. The plan check is its only
-planned pause: after it, the user is asked only for a decision the work is blocked on. It proves each changed
-behaviour with a regression test, gets one independent review and keeps the product records current.
+`/deliver` builds a task, a work item `W-n` or a small fix in the main session. It has two
+planned pauses: the plan check, and the report that asks for a yes to commit. Between them the user is asked
+only for a decision the work is blocked on. It proves each changed behaviour with a regression test, gets one
+independent review and keeps the product records current.
 ADR-003 explains why it has no planning pipeline: on the one large measured task (one run per arm) this flow
 scored higher than that pipeline at a fraction of the cost.
 
@@ -29,9 +30,9 @@ scored higher than that pipeline at a fraction of the cost.
      items in order from the Milestones section of the delivery plan and build the first one not
      `delivered` as a work item above, with its own design doc and plan check (an item `in progress`
      resumes from its design doc, rule 9). Its report (rule 12) carries the milestone's tally
-     (`M2: 2/4 delivered`); then go straight to the next item's plan check. A later `/deliver M<n>`
-     resumes at the first item not delivered. After the milestone's last item, point to `/product`
-     (stage 6) to detail the next milestone;
+     (`M2: 2/4 delivered`); after the yes to its commits, go straight to the next item's plan
+     check. A later `/deliver M<n>` resumes at the first item not delivered. After the milestone's last
+     item, point to `/product` (stage 6) to detail the next milestone;
    - an existing design doc or older blueprint to resume (rule 9).
 
    Without an argument, resume the one unfinished design doc (`Next` is not `done`) or older blueprint;
@@ -42,15 +43,26 @@ scored higher than that pipeline at a fraction of the cost.
    endpoint or screen). The first version covers the whole task, every PR included (rule 10), and `Done when`
    says in one sentence when it is finished, with the acceptance as a checklist. Then show the user the goal,
    when it is done, the places, the decisions you propose, any security or performance risk and what is out
-   of scope, in a few lines, and wait for one reply. Write what was agreed, accepted risks included, into
-   `Decisions` as the rules now in force with their reason, grouped by topic: never quote the conversation,
-   and no speakers or dates. Only what the user agreed to goes there. When a decision changes, rewrite its
+   of scope, in a few lines. When the change adds folders or a layer, or sets a convention for the first time
+   (state, routing, naming), show that too: the folder tree, what each layer may import and the convention you
+   propose. Then wait for one reply. Write what was agreed, accepted risks included, into `Decisions` as the
+   rules now in force with their reason, grouped by topic: never quote the conversation, and no speakers or
+   dates. Only what the user agreed to goes there. When a decision changes, rewrite its
    line; git keeps the history. Then move `Next` past the plan check, which records the agreement, and set a
    work item `in progress` (rule 8). Ask again later only when genuinely blocked.
 4. **Implement** in the main session, inside the agreed places, including the docs and changelog the
    repository's conventions require. Tick each place `[x]` in the design doc as it is done and keep `Next`
    current, so a stopped run can resume. Anything outside the agreed scope is a question to the user, never
-   a silent addition.
+   a silent addition; the one exception is a grouping move (Folders, below).
+   - **Simplest first.** Before writing a piece with its own logic, name the simplest version that could work and
+     what exactly breaks it, and add only what fixes that. When two problems need two guards, look for one
+     design that has neither problem. When rewriting, ask the same of every old guard instead of carrying it
+     over; a guard against data loss or a security hole goes only when the new design covers that case. Name
+     each dropped guard in the report.
+   - **Folders.** Before adding a file, look at its folder: when it already mixes topics, or would with this
+     file, group it by topic first (only paths and imports change). Stage that move and leave later edits
+     unstaged, so it can become its own commit (rule 12). A grouping the plan check did not show is
+     added to `Places` and named in the report, without a question.
 5. **Regression tests.** For each changed behaviour, add or adjust a test that fails without the change.
    Expected values come from the task and `Decisions`, never from the implementation. Reuse an existing
    test that already catches the regression instead of adding a duplicate. Never weaken, skip or delete a
@@ -92,18 +104,29 @@ scored higher than that pipeline at a fraction of the cost.
     each holding its own `Base`, `Places`, `Tests` and `Review` (as `###` headings); `Goal`, `Done when`,
     `Out of scope` and `Decisions` stay shared. Before the plan check, every PR has its places, decisions and
     planned tests, not only the first; the check covers all of them, and a new PR asks again only when its
-    places changed. Each PR is one pass of rules 4–8, and the review packet names the PR and uses its `Base`.
+    places changed. Each PR is one pass of rules 4–8 and ends with the report of rule 12; the next one starts
+    after the yes to its commits. The review packet names the PR and uses its `Base`.
     While the previous PR is not merged, the next PR's branch (or the next milestone item's) starts from it.
     In the report of the last PR, offer the reviewer's whole-change mode.
 11. **Loop breaker.** When the same action returns the same result twice (a command on unchanged files, a
     reread, the same fix), change the approach once. If that also fails, write the obstacle, what was
     tried and the proposed next step into `Next` and ask the user.
-12. **Commit and finish.** Calling `/deliver` allows local Conventional Commits on the task branch (create it
-    when the work starts on the default branch): the reviewed work first, then the records that cite it.
-    Never push, open a PR or merge without the user's approval. A repository rule that forbids commits or
-    sets another branch policy wins; then propose the commit instead. Report in the user's language: what
-    changed, the test command and result, the review findings and what happened to each, the open `Done when`
-    items, the records written (ADRs proposed, work item status), the commits, and what waits for approval.
+12. **Report, then commit on a yes.** Nothing is committed, pushed, opened as a PR or merged without the user's
+    yes: they see a change before it enters the history. Work on the task branch (create it when the work starts
+    on the default branch), leave the changes uncommitted, set `Next: yes to commit` and report in the user's
+    language, short enough to read in one go:
+    - what changed, the test command and result, the review findings and what happened to each, the open
+      `Done when` items and the records written (ADRs proposed, work item status);
+    - at most three places worth a human look, each as `file:line`, what to check there and why: a pattern
+      later code will copy, access to private data, something hard to undo. Say what can be skipped and what
+      guards it (a test, a type, a lint rule). For a small change one line is enough; a PR description carries
+      the same list;
+    - the Conventional Commits you propose, in order (a grouping move, the work, the records that cite it),
+      each with one plain sentence on what it holds. Then one question.
+
+    A yes covers the commits listed, with this work's files only; push and PR only when the question named them.
+    The last commit, with the records, also sets `delivered` (rule 8) and `Next: done`. Afterwards say in one line what
+    was committed and where. A repository rule on commits or branches wins.
     When you stop for a decision or finish, send a push notification if the tool offers one.
 
 </rules>
@@ -150,15 +173,17 @@ checklist and resume from it is adapted from `marmicode/skills` Charted Coding (
 and keeping `getini()`'s `ValueError` for plugins, and names the help text as out of scope. The user
 corrects one option, so `Decisions` states the corrected rule and why. Implementation ticks the places off,
 one regression test per option, the suite passes. The reviewer finds `pytest --help` crashing on a bad value; the fix
-gets its own test. No new direction was decided, so no ADR; the work is committed on its branch as
-`feat(config): …` and the report asks whether to push it and open a PR.
+gets its own test. No new direction was decided, so no ADR; the report proposes one commit,
+`feat(config): …`, says in a sentence what it holds, and asks whether to make it.
 
 **EX 2 — A work item that decides something.** USER: "/deliver W-4." → W-4 (payment webhook retries)
 depends on ADR-007 (provider). The plan check proposes storing an idempotency key per event; the user
 agrees, and `Decisions` reads "One idempotency key per event, because the provider resends webhooks". Work
 item `in progress`; implementation, tests, review. At the end ADR-012 "Idempotency key per webhook event" is
 written as `Proposed`, ADR-007's `Implementation` is updated with the test names, and
-W-4 becomes `delivered (tests: test_webhook_retry.py)`.
+W-4 becomes `delivered (tests: test_webhook_retry.py)`. The report names two places to read:
+`webhooks/handler.py:41` (the key is stored before the event is handled; the other order handles it twice)
+and the migration (hard to undo). The rest can be skipped: the tests cover each retry path.
 
 **EX 3 — Resume.** USER: "/deliver" in a repo with `design-docs/retry-limits.md` at `Next: places 3–4,
 then tests`. → "Retry limits: two of four places are done and their tests pass; next are the CLI and the

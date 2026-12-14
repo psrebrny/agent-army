@@ -125,8 +125,8 @@ exist because each was broken once and reached `main` unnoticed.
 4. **Walk the lifecycle before committing a flow change.** A change to statuses, pauses, stage order or
    records is checked on paper against one scenario: a work item `W-n` of two PRs, the plan check, a review
    finding that is fixed and one that contradicts a recorded decision, a stopped run resumed from the design
-   doc, the local commits, the records step (work item `delivered`, one ADR `Proposed`) and the report that
-   asks for the push. Each status transition and each pause must happen exactly once, in an order every
+   doc, the records step (work item `delivered`, one ADR `Proposed`) and the report of each PR that asks for a
+   yes to its commits. Each status transition and each pause must happen exactly once, in an order every
    contract agrees on. Name the scenario result in the PR body.
 5. **Checks run, or the gap is fixed.** Run `scripts/check.sh` and `scripts/smoke.sh` before every commit.
    `check.sh` must parse with macOS's default bash 3.2: run a Python block through `py_capture`, never as a

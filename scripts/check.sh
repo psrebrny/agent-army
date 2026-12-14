@@ -108,10 +108,10 @@ PY
       bad "reviewer missing clean-packet isolation"
     fi
     local missing="" principle
-    for principle in 'SECURITY' 'REPOSITORY CONVENTIONS' 'REMOVAL CHECK' 'UI SEMANTICS'; do
+    for principle in 'SIMPLICITY' 'SECURITY' 'REPOSITORY CONVENTIONS' 'REMOVAL CHECK' 'UI SEMANTICS'; do
       grep -q "^- \*\*$principle\*\*" "$f" || missing="$missing [$principle]"
     done
-    [ -z "$missing" ] && ok "reviewer keeps security, conventions, removal and UI checks" || bad "reviewer lost:$missing"
+    [ -z "$missing" ] && ok "reviewer keeps simplicity, security, conventions, removal and UI checks" || bad "reviewer lost:$missing"
     # The two checks the 2026-11 experiments showed a pipeline missing (ADR-003).
     if grep -q 'PUBLIC API COMPATIBILITY' "$f" && grep -q 'PLACES AND SCOPE' "$f" && grep -q '`Decisions`' "$f"; then
       ok "reviewer checks public API compatibility and scope against the design doc"
@@ -141,11 +141,19 @@ check_skill() {
       && grep -q '`Proposed`' "$f" \
       && grep -q 'Never mark one `Accepted` yourself' "$f" \
       && grep -q 'Loop breaker' "$f" \
-      && grep -q 'Never push, open a PR or merge without' "$f" \
-      && grep -q 'A repository rule that forbids commits' "$f"; then
-      ok "deliver: one plan check, regression tests, one fresh review, records, resume, local commits only"
+      && grep -q 'Nothing is committed, pushed, opened as a PR or merged without' "$f"; then
+      ok "deliver: one plan check, regression tests, one fresh review, records, resume, no commit without a yes"
     else
-      bad "deliver missing a lite-flow rule (plan check, tests, fresh review, records, loop breaker or push approval)"
+      bad "deliver missing a lite-flow rule (plan check, tests, fresh review, records, loop breaker or commit approval)"
+    fi
+    # 0.18.0: what the first real work item showed too late (skill-feedback/uwagi.md, notes 28-31).
+    if grep -q 'what each layer may import' "$f" \
+      && grep -q '^   - \*\*Simplest first\.\*\*' "$f" \
+      && grep -q '^   - \*\*Folders\.\*\*' "$f" \
+      && grep -q 'at most three places worth a human look' "$f"; then
+      ok "deliver: layout shown at the plan check, simplest version first, files by topic, report says where to look"
+    else
+      bad "deliver lost a rule on layout, simplicity, folders or where to look in the report"
     fi
   fi
 }
@@ -752,14 +760,17 @@ RETIRED = {
     'records verbatim': 'Decisions holds current rules with reasons, never quotes (0.16.0)',
     'ask before starting the next item': 'a milestone goes straight to the next plan check (0.16.0)',
     'asks before the next': 'a milestone goes straight to the next plan check (0.16.0)',
-    'Never commit without the user': '/deliver commits locally; push, PR and merge wait (0.16.0)',
-    'never commits without your approval': '/deliver commits locally; push, PR and merge wait (0.16.0)',
     'one question about skills or budget': 'the layer list comes first, with the skills question (0.15.0)',
     # 0.17.0 (ADR-008): learning is outside the package.
     'socrates': 'skill removed in 0.17.0; teaching is not part of the package (ADR-008)',
     'nauka': '/deliver has no learning switch since 0.17.0 (ADR-008)',
     'installs 3 skills': 'the package installs 2 skills since 0.17.0 (ADR-008)',
     'The three skills': 'the package installs 2 skills since 0.17.0 (ADR-008)',
+    # 0.18.0 (ADR-008): no commit without the user's yes.
+    'allows local Conventional Commits': '/deliver commits only on a yes (0.18.0)',
+    'commits locally': '/deliver commits only on a yes (0.18.0)',
+    'local commits': '/deliver commits only on a yes (0.18.0)',
+    'only planned pause': 'two planned pauses: the plan check and the yes to commit (0.18.0)',
 }
 # The migration notes that tell users about a rename or retirement may name the old wording.
 DELIVER = {skills / 'deliver/SKILL.md'}

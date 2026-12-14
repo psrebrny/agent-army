@@ -32,7 +32,7 @@ the contracts that must agree with each other:
   from the router or from `product/references/`, frontmatter in a stage file, the old cross-folder contract
   pointer, a skill description over 1024 characters, a stage's file its stage never names, a stage named as
   a slash command, and a stage shipped again as its own skill; and on a design doc skeleton without
-  `Done when` (ADR-008).
+  `Done when` (ADR-008) or a `/deliver` without the folders rule or the yes before a commit.
 
 The suite is offline apart from the locally installed `apm` executable; it does not call an LLM.
 
