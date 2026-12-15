@@ -150,7 +150,7 @@ check_skill() {
     if grep -q 'what each layer may import' "$f" \
       && grep -q '^   - \*\*Simplest first\.\*\*' "$f" \
       && grep -q '^   - \*\*Folders\.\*\*' "$f" \
-      && grep -q 'at most three places worth a human look' "$f"; then
+      && grep -q 'places worth a human look, as many as' "$f"; then
       ok "deliver: layout shown at the plan check, simplest version first, files by topic, report says where to look"
     else
       bad "deliver lost a rule on layout, simplicity, folders or where to look in the report"

@@ -31,7 +31,7 @@ all repo knowledge lives in the repository, not in the skills.
 4. one fresh `code-reviewer` checks the diff against the design doc: holes, security, missed places, scope,
    conventions, needless complexity, weak tests and public API compatibility;
 5. it fixes the valid findings, updates the records (work item status, `Proposed` ADRs for decisions worth
-   keeping, docs, changelog), and reports: at most three places worth your look, what you can
+   keeping, docs, changelog), and reports: the places worth your look (as many as the change needs), what you can
    skip, and the commits it proposes, each in one plain sentence. Nothing is committed, pushed or merged
    without your yes.
 
@@ -83,6 +83,9 @@ code: anything that becomes code is a work item you hand to `/deliver`.
 ```bash
 apm update -g psrebrny/agent-army    # or without -g for a per-repository install
 ```
+
+**0.18.1:** the number of places `/deliver` asks you to look at depends on how complex the change is, no longer a fixed
+limit of three.
 
 **0.18.0:** `/deliver` no longer commits on its own, as it did since 0.16.0: it leaves the work uncommitted, reports,
 lists the commits it proposes and waits for your yes, after each PR when there are several. The report names at

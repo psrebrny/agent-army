@@ -26,8 +26,8 @@ For a per-repository install, also declare `targets: [claude]` (or your tool) in
    what is out of scope, the decisions it proposes and any new folders or conventions, then waits for your one reply.
 2. It implements in the main session, ticking places off, and adds a regression test per changed behaviour.
 3. One fresh `code-reviewer` reads the design doc and the diff; valid findings are fixed and retested.
-4. It updates the records (work item status, `Proposed` ADRs, docs, changelog) and reports: at most three places
-   worth your look, what you can skip and the commits it proposes. Nothing is committed, pushed or merged
+4. It updates the records (work item status, `Proposed` ADRs, docs, changelog) and reports: the places worth your
+   look (as many as the change needs), what you can skip and the commits it proposes. Nothing is committed, pushed or merged
    without your yes.
 
 Plain `/deliver` resumes the one unfinished design doc. Ask for `security-auditor` or `perf-auditor` when a

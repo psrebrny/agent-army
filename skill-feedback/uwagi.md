@@ -170,3 +170,12 @@ Pełny opis zdarzeń jest w `skill-feedback/uwagi.md` tamtego repo; tu jest zasa
     - Przyjęte: zmiany zostają niezacommitowane do „tak” użytkownika; raport wymienia proponowane commity, każdy
       jednym prostym zdaniem; przy kilku PR-ach raport i pytanie są po każdym z nich.
     - Poprawione: `deliver/SKILL.md` reguły 2, 4, 10 i 12; ADR-008 decyzje 1 i 2.
+
+## 2026-12-15 · /deliver (W-3, część 2) · repo produktu użytkownika
+
+33. **Sztywne „najwyżej trzy miejsca” do przeglądu.** Status: `applied, not committed` (0.18.1).
+    - Co się stało: raport podał trzy miejsca do obejrzenia, choć zmiana była duża; użytkownik: liczba zależy od
+      złożoności, nie od limitu. Zastępuje liczbę z uwagi 29.
+    - Przyjęte: tyle miejsc, ile wymaga zmiana (jedno dla małej, kilka dla większej, nigdy cały diff), każde jako
+      `plik:linia` z powodem, do tego co można pominąć i co tego pilnuje.
+    - Poprawione: `deliver/SKILL.md` reguła 12, `scripts/check.sh` (reguły deliver), README, GUIDE, `.apm/README.md`.

@@ -117,10 +117,10 @@ scored higher than that pipeline at a fraction of the cost.
     language, short enough to read in one go:
     - what changed, the test command and result, the review findings and what happened to each, the open
       `Done when` items and the records written (ADRs proposed, work item status);
-    - at most three places worth a human look, each as `file:line`, what to check there and why: a pattern
-      later code will copy, access to private data, something hard to undo. Say what can be skipped and what
-      guards it (a test, a type, a lint rule). For a small change one line is enough; a PR description carries
-      the same list;
+    - the places worth a human look, as many as the change's complexity needs (one for a small change, a few for a
+      larger one, never the whole diff), each as `file:line`, what to check there and why: a pattern later code
+      will copy, access to private data, something hard to undo. Say what can be skipped and what guards it (a
+      test, a type, a lint rule); a PR description carries the same list;
     - the Conventional Commits you propose, in order (a grouping move, the work, the records that cite it),
       each with one plain sentence on what it holds. Then one question.
 
