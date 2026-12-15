@@ -84,6 +84,9 @@ code: anything that becomes code is a work item you hand to `/deliver`.
 apm update -g psrebrny/agent-army    # or without -g for a per-repository install
 ```
 
+**0.18.2:** when `/deliver` marks a work item delivered, it also updates the delivery plan's `Conversation state`
+and the ADR index row, not only the ADR and the work item.
+
 **0.18.1:** the number of places `/deliver` asks you to look at depends on how complex the change is, no longer a fixed
 limit of three.
 

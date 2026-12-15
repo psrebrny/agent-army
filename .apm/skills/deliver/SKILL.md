@@ -90,7 +90,10 @@ scored higher than that pipeline at a fraction of the cost.
      the advisor contract's template and store rules (`Source: /deliver <slug>`; `Basis`: the work item and
      stories). Write `→ ADR-NNN` beside that decision. Never mark one `Accepted` yourself;
    - an ADR this work implements gets `Implementation: done (evidence)`, or `in progress (W-n)` while
-     items remain;
+     items remain, and its row in the ADR index says the same;
+   - when a work item becomes `delivered`, every record that says what comes next is brought up to date in the
+     same step: the delivery plan's `Conversation state` (what is delivered, what is next) and the milestone
+     tally;
    - a work item goes `in progress` after the plan check and `delivered (evidence)` once its last PR is
      open or its last commit made, without waiting for the merge (the user often merges outside the
      session); evidence is the PR or commit and the tests. The status goes in the item's bound store

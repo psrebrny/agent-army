@@ -173,9 +173,17 @@ Pełny opis zdarzeń jest w `skill-feedback/uwagi.md` tamtego repo; tu jest zasa
 
 ## 2026-12-15 · /deliver (W-3, część 2) · repo produktu użytkownika
 
-33. **Sztywne „najwyżej trzy miejsca” do przeglądu.** Status: `applied, not committed` (0.18.1).
+33. **Sztywne „najwyżej trzy miejsca” do przeglądu.** Status: `applied` (0.18.1).
     - Co się stało: raport podał trzy miejsca do obejrzenia, choć zmiana była duża; użytkownik: liczba zależy od
       złożoności, nie od limitu. Zastępuje liczbę z uwagi 29.
     - Przyjęte: tyle miejsc, ile wymaga zmiana (jedno dla małej, kilka dla większej, nigdy cały diff), każde jako
       `plik:linia` z powodem, do tego co można pominąć i co tego pilnuje.
     - Poprawione: `deliver/SKILL.md` reguła 12, `scripts/check.sh` (reguły deliver), README, GUIDE, `.apm/README.md`.
+
+34. **Po `delivered` zostały nieaktualne rekordy ze stanem pracy.** Status: `applied` (0.18.2).
+    - Co się stało: po dostarczeniu zadania `Conversation state` planu dostawy dalej mówił „następne: to zadanie”;
+      użytkownik: „znowu zapomniał zaktualizować”.
+    - Przyjęte: przy przejściu na `delivered` skill w tym samym kroku aktualizuje każdy rekord, który podaje, co
+      dalej: `Conversation state` planu dostawy i licznik kamienia milowego, a wiersz ADR w indeksie zgadza się z
+      polem `Implementation`.
+    - Poprawione: `deliver/SKILL.md` reguła 8, `scripts/check.sh` (reguły deliver).
