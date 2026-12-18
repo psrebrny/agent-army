@@ -187,3 +187,19 @@ Pełny opis zdarzeń jest w `skill-feedback/uwagi.md` tamtego repo; tu jest zasa
       dalej: `Conversation state` planu dostawy i licznik kamienia milowego, a wiersz ADR w indeksie zgadza się z
       polem `Implementation`.
     - Poprawione: `deliver/SKILL.md` reguła 8, `scripts/check.sh` (reguły deliver).
+
+## 2026-12-14 · /deliver, W-3 (repo `system-rutyn`)
+
+12. **ADR został `Proposed`, a kod trafił na produkcję.** Status: `applied` (0.18.3).
+    - Co się stało: przy prośbie o zgodę na merge i wdrożenie nikt nie zapytał o ADR `Proposed`, który zmiana wdrażała.
+    - Poprawione: `deliver/SKILL.md` reguła 12 (przed push, PR lub merge każdy `Proposed` ADR do akceptacji, także przy
+      późniejszej prośbie w tej samej sesji; odpowiedź zapisana przed merge).
+
+## 2026-12-18 · /deliver i /product, W-4 (repo `system-rutyn`)
+
+13. **Skill nie mówi, kiedy etap się skończył i można zrobić `/clear`.** Status: `applied` (0.18.3).
+    - Co się stało: po zakończonym etapie rozmowa ciągnęła się z kontekstem poprzedniego etapu.
+    - Poprawione: `deliver/SKILL.md` reguła 12 (po commitach: zapis stanu z rozmowy do design docu, potem `/clear` i
+      `/deliver <slug>`, ponowny dobór modelu, gdy etap jest innego rodzaju); `product/SKILL.md` reguła 11 (po zapisaniu
+      rekordu etapu zamiast „when the session grows long”). Granica „plan potwierdzony” pominięta: po planie `/deliver`
+      pracuje bez zatrzymania do raportu, a dodatkowa pauza zmieniłaby przepływ.

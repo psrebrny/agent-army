@@ -772,6 +772,8 @@ RETIRED = {
     'commits locally': '/deliver commits only on a yes (0.18.0)',
     'local commits': '/deliver commits only on a yes (0.18.0)',
     'only planned pause': 'two planned pauses: the plan check and the yes to commit (0.18.0)',
+    # 0.18.3: suggest a fresh session at a stage boundary, not when it feels long.
+    'session grows long': '/clear at a stage boundary, after its record is written (0.18.3)',
 }
 # The migration notes that tell users about a rename or retirement may name the old wording.
 DELIVER = {skills / 'deliver/SKILL.md'}

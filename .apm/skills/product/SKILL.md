@@ -76,8 +76,8 @@ next step that unblocks the most and, when the user says go, walk them through i
     re-judge that stage from the records, write the snapshot, show the map and offer the next go. If
     the stage file is missing, say the Agent Army installation is incomplete. The user can stop, change an answer,
     switch to another stage or leave the guide at any turn; follow that at once and say where the
-    records stand. When the session grows long, say so and suggest going on with `/product` in a new
-    session: the records hold the state.
+    records stand. After a stage writes its record, say the stage is done and suggest `/clear` (or a new
+    session) and `/product` to go on: the records hold the state. Never suggest it mid-stage.
 12. Records index and status check. With each snapshot, refresh `docs/product/README.md`: one row per file
     or folder in `docs/product/` with what it is, its owning stage and its state (`living`, `stale:
     <reason>` or `closed: <ADR or result>`); a type bound to an external store is one row naming that store.

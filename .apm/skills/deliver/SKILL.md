@@ -125,11 +125,17 @@ scored higher than that pipeline at a fraction of the cost.
       will copy, access to private data, something hard to undo. Say what can be skipped and what guards it (a
       test, a type, a lint rule); a PR description carries the same list;
     - the Conventional Commits you propose, in order (a grouping move, the work, the records that cite it),
-      each with one plain sentence on what it holds. Then one question.
+      each with one plain sentence on what it holds;
+    - before a push, PR or merge is asked for (here or later in the session), every `Proposed` ADR the change
+      implements, each with its decision in a few lines, to accept first. Then one question.
 
     A yes covers the commits listed, with this work's files only; push and PR only when the question named them.
+    The user's answer on each ADR (status, its ADR index row, decisions it supersedes) is written before the merge.
     The last commit, with the records, also sets `delivered` (rule 8) and `Next: done`. Afterwards say in one line what
-    was committed and where. A repository rule on commits or branches wins.
+    was committed and where. That ends a stage: first write into the design doc what exists only in the conversation
+    (decisions, the state of manual steps, open questions), then suggest `/clear` (or a new session) and
+    `/deliver <slug>` to go on, and picking the model again when the next stage differs in kind. Never suggest it
+    mid-stage. A repository rule on commits or branches wins.
     When you stop for a decision or finish, send a push notification if the tool offers one.
 
 </rules>
