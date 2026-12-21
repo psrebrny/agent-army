@@ -6,7 +6,7 @@
 - Type: process
 - Supersedes: once accepted, ADR-003 in part (decisions recorded verbatim) and ADR-005 decision 3 in part ("asks
   before the next")
-- Source: maintainer feedback, 2026-12-12 to 2026-12-14 (`skill-feedback/uwagi.md`, notes 20–32)
+- Source: maintainer feedback, 2026-12-12 to 2026-12-14 (skill feedback notes 20–32, removed once applied; see git history)
 
 ## Context
 
