@@ -1,6 +1,6 @@
 # Agent Army skills catalog
 
-Agent Army 0.18.3 installs 2 skills: the `/deliver` engineering workflow and `/product`, which shows where
+Agent Army 0.19.0 installs 2 skills: the `/deliver` engineering workflow and `/product`, which shows where
 your product stands and runs its 15 stages (strategy, red team, market research, business case, validation,
 spec, architecture, delivery plan, go-to-market, positioning, first customers, metrics, UX, legal, launch
 readiness) from files inside the skill (`product/references/<stage>.md`, ADR-007). You never call a stage by
@@ -110,12 +110,14 @@ regression tests and one fresh review scored higher than the full pipeline at a 
 
 `/deliver` keeps one design doc per task in `design-docs/<slug>.md`: goal, when it is done, places, out of
 scope, the decisions in force with their reasons, the last test result and review outcomes. It covers the
-whole task from the start, every PR included, and is no conversation log. It is the plan, the resume point and
+whole task from the start, every part included, and is no conversation log. It is the plan, the resume point and
 the review record, and it is committed with the change.
 
-After the plan check `/deliver` stops only for a decision it is blocked on, until the report. The report names the
-places worth your look, as many as the change needs, says what you can skip and lists the commits it proposes, each in one plain
-sentence. Nothing is committed, pushed or merged without your yes; a task of several PRs reports after each PR.
+After the plan check `/deliver` stops only for a decision it is blocked on, until the report. The report says how the
+app behaves after the change, walks the change's data flow layer by layer as `file:line` steps, names the other
+places worth your look, says what you can skip and lists the commits it proposes, each in one plain sentence.
+Nothing is committed, pushed or merged without your yes. A task is one branch and one PR; a large one is built in
+parts, with a report after each part and its commits pushed to the same PR.
 
 ## Pick by situation
 
@@ -142,7 +144,7 @@ sentence. Nothing is committed, pushed or merged without your yes; a task of sev
 ## Product stages in detail
 
 The navigator and all 15 stages read one shared contract before their first reply
-(`.agents/skills/product/advisor-contract.md`, tag `advisor-contract:v5`; on Claude it sits under
+(`.agents/skills/product/advisor-contract.md`, tag `advisor-contract:v6`; on Claude it sits under
 `.claude/skills/product/`), so they behave the same way where it matters:
 
 - **Small steps together.** Every turn opens with `step X of ~Y`, shows one piece and asks at most one

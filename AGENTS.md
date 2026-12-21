@@ -28,7 +28,7 @@ No build step, no test suite, no installer script — apm is the install mechani
     `business-case`, `validate-product`, `product-spec`, `solution-architecture`, `delivery-plan`, `go-to-market`,
     `positioning-offer`, `first-customers`, `product-metrics`, `ux-review`, `legal-review`, `launch-readiness`;
     list `PRODUCT_STAGES` in `check.sh`), a stage's own files in `product/references/<stage>/`. Stage files have
-    no frontmatter, point at the shared contract `../advisor-contract.md` (`advisor-contract:v5`) and name their
+    no frontmatter, point at the shared contract `../advisor-contract.md` (`advisor-contract:v6`) and name their
     stage. A semantic change to the contract bumps the tag. Stages follow the Prompt Architect shape: purpose,
     `<objective>`, at most 12 `<rules>` (conditional where judgment is needed), `<output_format>`, optional
     `<escalation>`, `<examples>`; `check.sh` enforces the pointer, stage, objective, rule cap and routing.
@@ -123,9 +123,9 @@ exist because each was broken once and reached `main` unnoticed.
    `description`. Then add the old wording to `RETIRED` in `check.sh` (contract hygiene), which scans every
    shipped Markdown file; only the files `PHRASE_OK` lists there (migration notes) may name it.
 4. **Walk the lifecycle before committing a flow change.** A change to statuses, pauses, stage order or
-   records is checked on paper against one scenario: a work item `W-n` of two PRs, the plan check, a review
+   records is checked on paper against one scenario: a work item `W-n` built in two parts, the plan check, a review
    finding that is fixed and one that contradicts a recorded decision, a stopped run resumed from the design
-   doc, the records step (work item `delivered`, one ADR `Proposed`) and the report of each PR that asks for a
+   doc, the records step (work item `delivered`, one ADR `Proposed`) and the report of each part that asks for a
    yes to its commits. Each status transition and each pause must happen exactly once, in an order every
    contract agrees on. Name the scenario result in the PR body.
 5. **Checks run, or the gap is fixed.** Run `scripts/check.sh` and `scripts/smoke.sh` before every commit.

@@ -132,7 +132,7 @@ check_skill() {
       && grep -q 'design-docs/<slug>.md' "$f" \
       && grep -q 'wait for one reply' "$f" \
       && grep -q 'never quote the conversation' "$f" \
-      && grep -q 'covers the whole task, every PR included' "$f" \
+      && grep -q 'covers the whole task, every part included' "$f" \
       && grep -q 'fails without the change' "$f" \
       && grep -q 'fresh context' "$f" \
       && grep -q 'scripts/removals.py' "$f" \
@@ -146,15 +146,20 @@ check_skill() {
     else
       bad "deliver missing a lite-flow rule (plan check, tests, fresh review, records, loop breaker or commit approval)"
     fi
-    # 0.18.0: what the first real work item showed too late (skill-feedback/uwagi.md, notes 28-31).
+    # 0.18.0-0.19.0: what real work items showed too late (maintainer feedback).
     if grep -q 'what each layer may import' "$f" \
       && grep -q '^   - \*\*Simplest first\.\*\*' "$f" \
       && grep -q '^   - \*\*Folders\.\*\*' "$f" \
       && grep -q 'places worth a human look, as many as' "$f" \
-      && grep -q 'every record that says what comes next' "$f"; then
-      ok "deliver: layout shown at the plan check, simplest version first, files by topic, report says where to look"
+      && grep -q 'every record that says what comes next' "$f" \
+      && grep -q 'Lead with' "$f" && grep -q "the change's data flow" "$f" \
+      && grep -q 'A task is one branch and one PR' "$f" \
+      && grep -q 'git switch --no-track' "$f" \
+      && grep -q 'built-in `code-review`' "$f" \
+      && grep -q 'Never assume `/product` ran' "$f"; then
+      ok "deliver: layout at the plan check, simplest first, files by topic, data-flow report, one PR, own branch, records kept fresh"
     else
-      bad "deliver lost a rule on layout, simplicity, folders or where to look in the report"
+      bad "deliver lost a rule on layout, simplicity, folders, the data-flow report, one PR per task, the branch upstream, code-review or record freshness"
     fi
   fi
 }
@@ -774,10 +779,18 @@ RETIRED = {
     'only planned pause': 'two planned pauses: the plan check and the yes to commit (0.18.0)',
     # 0.18.3: suggest a fresh session at a stage boundary, not when it feels long.
     'session grows long': '/clear at a stage boundary, after its record is written (0.18.3)',
+    # 0.19.0: one PR per task, built in parts; the ADR index holds no status.
+    '## PR <n>': 'a task is one PR; a large one is built in `## Part <n>` sections (0.19.0)',
+    'every PR included': 'a task is one PR; a large one is built in parts (0.19.0)',
+    'multi-PR': 'a task is one PR; a large one is built in parts (0.19.0)',
+    'Several PRs': 'a task is one PR; a large one is built in parts (0.19.0)',
+    'ADR index row': 'the ADR index lists only ADR and decision (0.19.0)',
+    'decision | status | implementation': 'the ADR index lists only ADR and decision (0.19.0)',
 }
 # The migration notes that tell users about a rename or retirement may name the old wording.
 DELIVER = {skills / 'deliver/SKILL.md'}
-PHRASE_OK = {phrase: DELIVER for phrase in ('00_CORE_MANIFEST', '.agent-army/agents', '../product/advisor-contract.md')}
+PHRASE_OK = {phrase: DELIVER for phrase in ('00_CORE_MANIFEST', '.agent-army/agents', '../product/advisor-contract.md',
+                                            '## PR <n>')}
 apm = root / '.apm'
 contracts = list(skills.rglob('*.md')) + list((apm / 'commands').glob('*.md')) + [apm / 'README.md']
 hits = []

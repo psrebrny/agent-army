@@ -40,7 +40,10 @@ scored higher than that pipeline at a fraction of the cost.
 3. **Design doc before code.** Write `design-docs/<slug>.md` (`<slug>` = the work item ID, or a short
    kebab-case name) with the skeleton below and `Next: plan check`. Read what the code can answer first and
    list every place the change touches. A change across several modules names each place (each option,
-   endpoint or screen). The first version covers the whole task, every PR included (rule 10), and `Done when`
+   endpoint or screen). Check the records this item reads (its work item, stories, the ADRs it depends on, the
+   delivery plan) against ADR statuses, work item statuses and `git log`: fix a stale status or next-step line
+   those settle and show the rest at the plan check. Never assume `/product` ran before or will run after.
+   The first version covers the whole task, every part included (rule 10), and `Done when`
    says in one sentence when it is finished, with the acceptance as a checklist. Then show the user the goal,
    when it is done, the places, the decisions you propose, any security or performance risk and what is out
    of scope, in a few lines. When the change adds folders or a layer, or sets a convention for the first time
@@ -69,10 +72,13 @@ scored higher than that pipeline at a fraction of the cost.
    test to get a pass. Run the focused tests while working, then the relevant suite once at the end. `Tests`
    holds the command and its last result only. Tick a `Done when` item only with evidence (a test, a
    check you ran); one that needs the user (a real device, a deployment) stays open and goes in the report.
-6. **One fresh review.** When the tests pass, run the reviewer in `roles/code-reviewer.md` once, in a
-   fresh context. In Claude Code, that is a general-purpose subagent on the session model whose prompt is
-   that file, then `---`, then the packet. In a tool without subagents, follow the file in the main session
-   and label the report `not independent`. The packet holds only:
+6. **One fresh review.** When the tests pass, review once. In Claude Code, when the Skill tool lists the
+   built-in `code-review`, first run it on the change since `Base` (committed and uncommitted) for correctness
+   bugs, at its default level (never `max` or `ultra` unless the user asks); then run the reviewer in
+   `roles/code-reviewer.md` in a fresh context, its packet opening with `Correctness: reviewed separately`.
+   Without `code-review`, the reviewer alone covers both. In Claude Code the reviewer is a general-purpose
+   subagent on the session model whose prompt is that file, then `---`, then the packet. In a tool without
+   subagents, follow the file in the main session and label the report `not independent`. The packet holds only:
    - the design doc;
    - the comparison base, so committed, staged, unstaged and untracked changes are all in scope;
    - the removal list `scripts/removals.py` prints for that base (`python3 scripts/removals.py <base>`,
@@ -81,8 +87,8 @@ scored higher than that pipeline at a fraction of the cost.
    Never pass your own reasoning or a summary of the work. Only when the user asks or the design doc names
    that risk, give the same packet to `roles/security-auditor.md` or `roles/perf-auditor.md`.
 7. **Fix and re-verify.** Fix the clearly valid findings, add a test for each fixed behaviour, rerun the
-   tests and record every finding once under `Review`, with its current outcome: `fixed`, `rejected (why)`
-   or `open (question)`. A finding that contradicts a recorded decision is reported, not applied; on
+   tests and record every finding of each review once under `Review`, with its current outcome: `fixed`,
+   `rejected (why)` or `open (question)`. A finding that contradicts a recorded decision is reported, not applied; on
    `NEEDS_DECISION`, ask the user. Review again only after a fix that changed the design; a third round is not allowed.
 8. **Records**, before the report:
    - each decision in the design doc that has no ADR yet and changes direction, scope, architecture,
@@ -90,47 +96,60 @@ scored higher than that pipeline at a fraction of the cost.
      the advisor contract's template and store rules (`Source: /deliver <slug>`; `Basis`: the work item and
      stories). Write `→ ADR-NNN` beside that decision. Never mark one `Accepted` yourself;
    - an ADR this work implements gets `Implementation: done (evidence)`, or `in progress (W-n)` while
-     items remain, and its row in the ADR index says the same;
-   - when a work item becomes `delivered`, every record that says what comes next is brought up to date in the
-     same step: the delivery plan's `Conversation state` (what is delivered, what is next) and the milestone
-     tally;
-   - a work item goes `in progress` after the plan check and `delivered (evidence)` once its last PR is
-     open or its last commit made, without waiting for the merge (the user often merges outside the
+     items remain;
+   - a work item goes `in progress` after the plan check and `delivered (evidence)` once its last
+     part is committed, without waiting for the merge (the user often merges outside the
      session); evidence is the PR or commit and the tests. The status goes in the item's bound store
      (advisor contract, "Stores"); if that store is unavailable, write it nowhere else and ask the user in
-     the report to set it there.
+     the report to set it there;
+   - when a work item becomes `delivered`, every record that says what comes next or where the work stands is
+     brought up to date in the same step: each story it covers becomes `delivered (W-n)` when the delivered
+     items cover its whole acceptance, else `partial (W-n: what works; the rest)`; the delivery plan's
+     `Conversation state` and milestone tally; any status or next-step line the delivery makes untrue
+     (`solution.md`, a `Conversation state`), and for the brief a `proposed` change instead;
+   - when open acceptance items move to a new work item so this one can be delivered, the new item carries
+     over the original's dependencies and deadlines ("before real data", "before M2") and goes into the
+     delivery plan where that deadline falls.
 9. **Resume** from the design doc and `git diff`, never from the conversation. Open with one sentence on
    where the work stands, then do `Next`; while it still says `plan check`, nothing is agreed yet (rule 3). A
    blueprint from an older version (`00_CORE_MANIFEST.md`, `0X_PR_*.md`) is read once: copy its unfinished
-   tasks and recorded decisions into a new design doc, run the plan check, then continue here.
-10. **Several PRs.** A feature too large for one PR gets one design doc with a `## PR <n>` section per PR,
-    each holding its own `Base`, `Places`, `Tests` and `Review` (as `###` headings); `Goal`, `Done when`,
-    `Out of scope` and `Decisions` stay shared. Before the plan check, every PR has its places, decisions and
-    planned tests, not only the first; the check covers all of them, and a new PR asks again only when its
-    places changed. Each PR is one pass of rules 4–8 and ends with the report of rule 12; the next one starts
-    after the yes to its commits. The review packet names the PR and uses its `Base`.
-    While the previous PR is not merged, the next PR's branch (or the next milestone item's) starts from it.
-    In the report of the last PR, offer the reviewer's whole-change mode.
+   tasks and recorded decisions into a new design doc, run the plan check, then continue here. A `## PR <n>`
+   section of an older design doc is a part (rule 10).
+10. **One branch, one PR; large tasks in parts.** A task is one branch and one PR; split it into several PRs
+    only when the user asks. A task too large for one pass gets one design doc with a `## Part <n>` section
+    per part, each holding its own `Base`, `Places`, `Tests` and `Review` (as `###` headings); `Goal`, `Done
+    when`, `Out of scope` and `Decisions` stay shared. Before the plan check, every part has its places,
+    decisions and planned tests, not only the first; the check covers all of them, and a new part asks again
+    only when its places changed. Each part is one pass of rules 4–8 and ends with the report of rule 12 and
+    commits on the same branch, pushed to the same PR; the next part starts after the yes to its commits. The
+    review packet names the part and uses its `Base`. While the previous milestone item's PR is not merged,
+    the next item's branch starts from it. In the report of the last part, offer the reviewer's whole-change mode.
 11. **Loop breaker.** When the same action returns the same result twice (a command on unchanged files, a
     reread, the same fix), change the approach once. If that also fails, write the obstacle, what was
     tried and the proposed next step into `Next` and ask the user.
 12. **Report, then commit on a yes.** Nothing is committed, pushed, opened as a PR or merged without the user's
-    yes: they see a change before it enters the history. Work on the task branch (create it when the work starts
-    on the default branch), leave the changes uncommitted, set `Next: yes to commit` and report in the user's
+    yes: they see a change before it enters the history. Work on the task branch; when the work starts on the
+    default branch, create it without an upstream (`git switch --no-track -c <name> origin/<default>`). Its first
+    push is `git push -u origin <name>`; before any push, check that the branch's upstream is `origin/<name>`,
+    never the default branch. Leave the changes uncommitted, set `Next: yes to commit` and report in the user's
     language, short enough to read in one go:
+    - how the app behaves after the change: what the user will see and do differently, and what stays as it was;
     - what changed, the test command and result, the review findings and what happened to each, the open
       `Done when` items and the records written (ADRs proposed, work item status);
-    - the places worth a human look, as many as the change's complexity needs (one for a small change, a few for a
-      larger one, never the whole diff), each as `file:line`, what to check there and why: a pattern later code
-      will copy, access to private data, something hard to undo. Say what can be skipped and what guards it (a
-      test, a type, a lint rule); a PR description carries the same list;
+    - the places worth a human look, as many as the change's complexity needs, never the whole diff. Lead with
+      the change's data flow: each path a value takes through the layers this change touches, down and back up
+      (view → screen state → store → API → database and back), one step per line as `file:line` and what to
+      check there, marking the steps this change added or changed; code from before it gets one line of context
+      at most. Then the other places (a pattern later code will copy, access to private data, something hard to
+      undo), what can be skipped and what guards it (a test, a type, a lint rule). The PR description carries
+      the same;
     - the Conventional Commits you propose, in order (a grouping move, the work, the records that cite it),
       each with one plain sentence on what it holds;
     - before a push, PR or merge is asked for (here or later in the session), every `Proposed` ADR the change
       implements, each with its decision in a few lines, to accept first. Then one question.
 
     A yes covers the commits listed, with this work's files only; push and PR only when the question named them.
-    The user's answer on each ADR (status, its ADR index row, decisions it supersedes) is written before the merge.
+    The user's answer on each ADR (status, decisions it supersedes) is written before the merge.
     The last commit, with the records, also sets `delivered` (rule 8) and `Next: done`. Afterwards say in one line what
     was committed and where. That ends a stage: first write into the design doc what exists only in the conversation
     (decisions, the state of manual steps, open questions), then suggest `/clear` (or a new session) and
@@ -190,9 +209,11 @@ depends on ADR-007 (provider). The plan check proposes storing an idempotency ke
 agrees, and `Decisions` reads "One idempotency key per event, because the provider resends webhooks". Work
 item `in progress`; implementation, tests, review. At the end ADR-012 "Idempotency key per webhook event" is
 written as `Proposed`, ADR-007's `Implementation` is updated with the test names, and
-W-4 becomes `delivered (tests: test_webhook_retry.py)`. The report names two places to read:
-`webhooks/handler.py:41` (the key is stored before the event is handled; the other order handles it twice)
-and the migration (hard to undo). The rest can be skipped: the tests cover each retry path.
+W-4 becomes `delivered (tests: test_webhook_retry.py)`. The report opens with what the user notices (a resent
+webhook no longer charges twice; refunds work as before), then follows the event's path: `webhooks/handler.py:41`
+(new: the key is stored before the event is handled; the other order handles it twice) → the new
+`event_keys` table in the migration (hard to undo) → the existing payment update (context only). The rest can
+be skipped: the tests cover each retry path.
 
 **EX 3 — Resume.** USER: "/deliver" in a repo with `design-docs/retry-limits.md` at `Next: places 3–4,
 then tests`. → "Retry limits: two of four places are done and their tests pass; next are the CLI and the

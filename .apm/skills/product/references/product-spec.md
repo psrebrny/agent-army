@@ -28,7 +28,9 @@ imported from the revenue model, legal and metrics.
    "learning MVP" that tests the riskiest `A`, never a full build.
 4. Stories are `S-n | as a <who>, I can <what>, so that <why> | acceptance | priority | status`.
    Acceptance is observable behavior ("the confirmation e-mail arrives within a minute"), never an
-   implementation. Priority is must / should / later; keep the musts to what the goal needs.
+   implementation. Priority is must / should / later; keep the musts to what the goal needs. Status is
+   `draft | planned (W-n) | partial (W-n: what works; the rest) | delivered (W-n) | changed`: it follows
+   the work items (`delivery-plan` sets `planned`, `/deliver` sets `partial` and `delivered`).
 5. When a story depends on an assumption that is still open, its acceptance or an open question names
    the threshold that settles it and what happens below it.
 6. Out of scope is never empty: what the first version leaves out, and why.

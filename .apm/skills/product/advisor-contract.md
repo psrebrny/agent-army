@@ -1,5 +1,5 @@
-<!-- advisor-contract:v5 -->
-# Advisor contract (v5)
+<!-- advisor-contract:v6 -->
+# Advisor contract (v6)
 
 Shared rules for the `/product` skill: the navigator and every stage it runs from `references/<stage>.md`.
 Each stage file tells you to read this file before your first reply and adds its own method on top. Where
@@ -33,7 +33,9 @@ traceable to evidence and every result resumable from files by a later session.
 5. When your artifact already exists, update it instead of starting over and say what changed since
    the last run. A finding becomes `handled with evidence: <W-n or check>` only when its own check
    passes again (its "done when", a re-walk, a restore actually performed); a delivered fix whose check
-   has not been redone reads `fix delivered, unverified`. Untouched findings stay as they are.
+   has not been redone reads `fix delivered, unverified`. Untouched findings stay as they are. When your
+   result makes a status or next-step line in another record untrue, fix that line in the same step (the
+   brief: a proposal, rule 9). Never assume another stage or `/deliver` ran before you or will run after.
 6. Follow the interaction pace below. Start with the recommendation, then the reason, then at most
    one consequential question. When the user's message already answers what you would ask, skip the
    question and state the assumption you used.
@@ -87,7 +89,7 @@ A `D-n` register row is one line that links its ADR.
 | register | `F-n` `A-n` `D-n` | `product-strategy` (others propose) | `docs/product/brief.md` |
 | artifact | — | each advisor, one narrative file | `docs/product/<advisor>.md` |
 | adr | `ADR-NNN` | advisors, `/deliver` | `docs/adr/NNN-<slug>.md` |
-| story | `S-n` | `product-spec` | `docs/product/spec.md` |
+| story | `S-n` | `product-spec`; `delivery-plan` and `/deliver` set its status | `docs/product/spec.md` |
 | work_item | `W-n` | `delivery-plan`; advisors for fixes | `docs/product/delivery-plan.md` |
 | prediction | `P-n` | `go-to-market`, `first-customers`, `product-metrics` (one shared register) | `docs/product/go-to-market.md` |
 | skip | — | `product` | `docs/product/journey.md` |
@@ -99,7 +101,8 @@ An existing equivalent document or ADR directory takes precedence over the defau
 **Work item**: `W-n | kind: slice | spike | fix | outcome ("a user can …") | acceptance | stories S-n |
 metric/event | depends on ADR/W | size S/M/L | status`, where status is
 `proposed | ready | in progress | delivered (evidence)`. Sizes are never hours. `/deliver` changes
-only `status`. A work item and an ADR stay separate because they live differently: an ADR holds a decision and
+only `status`, and writes the item that takes over open acceptance when it delivers one early. A work
+item and an ADR stay separate because they live differently: an ADR holds a decision and
 its reason and, once accepted, never changes but for its `Implementation`; a work item is a task whose status
 changes. One decision becomes several work items, and work with no decision (a `fix`, a `spike`) is a work item
 without an ADR. `/product` shows both in one view (tasks by status, each with its ADR or none); it is computed
@@ -119,8 +122,8 @@ and `Accepted` ≠ implemented: the `Implementation` line under `Status` tracks 
 decision 2 superseded by ADR-NNN`). A proposal the user declines becomes `Rejected (date, reason)` and
 keeps its number. When an underlying `A` is disproved, the status becomes `Needs review`. An ADR wins
 over any other doc; fix the conflicting doc. Numbering follows the existing directory (default `NNN`).
-The directory's `README.md` lists every ADR as `ADR | decision | status | implementation`, updated in
-the same change as the ADR it lists.
+The directory's `README.md` lists every ADR as `ADR | decision`, updated in the same change that adds the
+ADR. Status and implementation live only in the ADR file; never repeat them in the index.
 
 ```md
 # ADR-NNN: <decision in a few words>
@@ -166,6 +169,8 @@ the same change as the ADR it lists.
 - With an external store, read before you write, never delete, embed the ID per `id_in` so a re-run
   updates instead of duplicating, and show the first write batch of a session and wait for the user's
   confirmation before sending it.
+- Setting a status in an external store also clears the markers of every other status (labels,
+  columns), so the item carries exactly one.
 - One source of truth per type: no dual writes and no mirrors. Rebinding is a migration the user
   confirms through `/product stores`; the old location keeps only a pointer.
 - **Data sources** (`sources`, bound through `/product stores`: logs, error tracking, analytics,
@@ -189,4 +194,4 @@ pricing · 3 Demand validated · 4 MVP scoped · 5 Architecture decided · 6 Del
 - The user asks for an act rule 1 forbids without a command for it: prepare the draft and say the act
   is theirs to perform or to command explicitly.
 </escalation>
-<!-- /advisor-contract:v5 -->
+<!-- /advisor-contract:v6 -->

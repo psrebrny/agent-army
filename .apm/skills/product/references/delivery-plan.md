@@ -63,7 +63,8 @@ that `/deliver` can execute one at a time, riskiest assumption first.
 2. **Skeleton, slices, spikes** (rules 1–4), **order and milestones** (rules 5–6), **ADR coverage**
    (rule 10).
 3. **Write work items** through the bound store (the contract's first-write question and first-batch
-   preview apply), shown in pieces (rule 6).
+   preview apply), shown in pieces (rule 6). Each story an item includes becomes `planned (W-n)` in
+   `spec.md` unless it is already `partial` or `delivered`.
 
 <output_format>
 `work_item` records `W-n` (repo default `delivery-plan.md`: Milestones (a later one with its `Do not lose`

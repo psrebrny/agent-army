@@ -61,7 +61,7 @@ next step that unblocks the most and, when the user says go, walk them through i
    A stage the snapshot does not list (13–14 in a snapshot written before 0.7.0) is new, not changed:
    judge it from the records, `missing` when none speaks to it, and say it is new.
 10. In your own voice, write only `skip` records after the user confirms, the one-line map snapshot, the
-    records index and confirmed archive moves (rule 12), confirmed status fixes (rule 12), correction
+    records index and confirmed archive moves (rule 12), confirmed status and freshness fixes (rule 12), correction
     notes (contract rule 8), and in bindings mode `.agent-army/stores.json` and migrated records after
     confirmation. Never write advisor artifacts, the brief, ADRs or work items otherwise; while you follow a
     stage (rule 11), that stage's own writing rules apply.
@@ -87,10 +87,14 @@ next step that unblocks the most and, when the user says go, walk them through i
     `Implementation: done (…)` and work item `delivered (…)` whose evidence names a PR or commit: with `git`
     (and `gh` when available), did it reach the default branch? An open PR is fine. A PR closed without
     merge, or a commit not on the default branch with no later evidence, is a warning; offer to set it back
-    to `in progress (W-n)` and write that (with the ADR index row) only after the user confirms. Without
+    to `in progress (W-n)` and write that only after the user confirms. Without
     `git` or `gh`, say so in Not assessed. Before you say what is built and what is only planned, read
     `git log` and check each claim in the code (contract rule 3); never answer that from the brief or repo
-    notes alone.
+    notes alone. Freshness check on every run, never assuming `/deliver` kept the records current: a status
+    or next-step line that an ADR, a work item status or `git log` contradicts, a story whose status
+    disagrees with its work items (product-spec rule 4), and a brief change proposal that an `Accepted` ADR
+    settles or that waited through a stage, are each a warning with the fix; brief fixes go through
+    `product-strategy`.
 </rules>
 
 ## Stage map

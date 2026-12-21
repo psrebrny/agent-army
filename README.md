@@ -23,21 +23,24 @@ all repo knowledge lives in the repository, not in the skills.
 
 `/deliver "<task, work item W-n, milestone M<n> or small fix>"` works in any repository, with no setup:
 
-1. it writes `design-docs/<slug>.md` for the whole task, every PR included (goal, when it is done, every place
+1. it writes `design-docs/<slug>.md` for the whole task, every part included (goal, when it is done, every place
    the change touches, out of scope, proposed decisions, new folders and conventions) and waits for one reply;
    the doc then holds the decisions in force and why, not the conversation;
 2. it implements in the main session and ticks the places off, starting from the simplest version that works;
 3. it adds a regression test for each changed behaviour and runs the suite;
-4. one fresh `code-reviewer` checks the diff against the design doc: holes, security, missed places, scope,
-   conventions, needless complexity, weak tests and public API compatibility;
+4. in Claude Code the built-in `/code-review` hunts correctness bugs; then one fresh `code-reviewer` checks the
+   diff against the design doc: holes, security, missed places, scope, conventions, needless complexity, weak
+   tests and public API compatibility;
 5. it fixes the valid findings, updates the records (work item status, `Proposed` ADRs for decisions worth
-   keeping, docs, changelog), and reports: the places worth your look (as many as the change needs), what you can
-   skip, and the commits it proposes, each in one plain sentence. Nothing is committed, pushed or merged
+   keeping, docs, changelog), and reports: how the app behaves after the change, the change's data flow as
+   `file:line` steps, the other places worth your look, what you can skip, and the commits it proposes, each in
+   one plain sentence. Nothing is committed, pushed or merged
    without your yes.
 
 Plain `/deliver` resumes the one unfinished design doc. `/deliver M2` builds milestone M2 of the delivery
 plan one work item at a time, each with its own plan check.
-A multi-PR feature is one design doc with a section per PR, and a report after each PR.
+A task is one branch and one PR; a large one is built in parts, one design doc with a section per part and a
+report after each part.
 ADR-003 in this repository records why 0.10.0 replaced the planning and per-task TDD
 pipeline with this flow: on the one large measured task
 (one run per arm) it passed the same hidden tests as that pipeline and scored higher in blind review at about
@@ -83,6 +86,14 @@ code: anything that becomes code is a work item you hand to `/deliver`.
 ```bash
 apm update -g psrebrny/agent-army    # or without -g for a per-repository install
 ```
+
+**0.19.0:** a task is one branch and one PR: a large one is built in `## Part <n>` sections whose commits go to
+the same PR (older design docs with `## PR <n>` still resume). The task branch is created without an upstream, so a
+push never lands on the default branch. In Claude Code `/deliver` runs the built-in `/code-review` for
+correctness before its own reviewer. The report opens with how the app behaves after the change and walks the
+change's data flow. Story statuses follow the work items (`planned`, `partial`, `delivered`); `/deliver` and
+`/product` both check that the records they read are current. The ADR index lists only ADR and decision
+(advisor contract v6); remove its status and implementation columns.
 
 **0.18.2:** when `/deliver` marks a work item delivered, it also updates the delivery plan's `Conversation state`
 and the ADR index row, not only the ADR and the work item.

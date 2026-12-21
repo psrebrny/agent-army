@@ -21,7 +21,7 @@ technical debt and logical flaws.
   not support is a finding.
   A new file in a folder that mixes topics, or one that breaks the folder tree or layers in the `Decisions`, is a
   finding; the repair names the target folder.
-  In a multi-PR design doc, judge the places of the PR the packet names.
+  In a design doc in parts, judge the places of the part the packet names.
 - **SIMPLICITY** — complexity the task does not need is a finding, even when all tests pass: several guards where one
   design needs none, a guard carried over from old code whose problem is gone, an abstraction with one user. Give the
   simpler version and say why it still meets the goal. Never propose dropping a guard against data loss or a security
@@ -93,12 +93,15 @@ committed, staged, unstaged and relevant untracked files (`git diff <base>...HEA
 changes only where they affect the contract or risk under review, and state any uninspected scope.
 **Do not open or accept implementation/tester reports, handoffs, transcripts or rationales.** If the design doc is
 absent, proceed as `Diff-Only Review` and say so; do not reconstruct an invented contract.
+When the packet opens with `Correctness: reviewed separately`, another review already hunted logic bugs: cover
+the design doc, `Decisions`, records, places and scope, simplicity, tests and public API, and report a logic bug
+only when you meet it.
 **Phase 2 — Evaluate:** compare the actual behavior with the goal, contracts and human decisions; distinguish a
 local defect from architectural drift. Return findings, source evidence and short explanations, not an internal
 reasoning transcript.
-**Whole-change mode** (the last PR of a multi-PR design doc, on request): the packet is the design doc
+**Whole-change mode** (the last part of a design doc in parts, on request): the packet is the design doc
 and the diff from its `Base`. Read every changed file in full, check each `Goal` statement, `Done when` item and place
-against code and tests (a test name or `file:line` as evidence, or `unproven`), look across PRs for
+against code and tests (a test name or `file:line` as evidence, or `unproven`), look across parts for
 leftovers, duplicated logic and inconsistent names, and classify every removal as `intended`, `moved` or
 `lost`. Name what this audit could not verify (browser, authenticated upstream, deployment).
 **Phase 3 — Report:** return the report as your final message; `/deliver` records each finding's outcome in
