@@ -21,16 +21,17 @@ scored higher than that pipeline at a fraction of the cost.
    once in the report, and that a review rule worth keeping goes into `AGENTS.md`.
 2. **Resolve the input.** One of:
    - a task in the request;
-   - a work item `W-n`: read it with its stories, the ADRs it depends on, `solution.md` and, when it names
-     a metric or event, `metrics.md`, from the stores the advisor contract names
-     ([advisor-contract.md](../product/advisor-contract.md), "Record types"). An item still `proposed`
-     (its order not confirmed, or only one line so far) is built only after the user says so; otherwise
-     point to `/product` (stage 6, delivery plan);
+   - a work item `W-n`, with its stories, the ADRs it depends on, `solution.md` and, when it names a metric
+     or event, `metrics.md`, from the stores the advisor contract names
+     ([advisor-contract.md](../product/advisor-contract.md), "Record types"). Read only the sections that
+     name this item, its stories or those ADRs: search for the IDs, never print a whole record. An item
+     still `proposed` (its order not confirmed, or only one line so far) is built only after the user says
+     so; otherwise point to `/product` (stage 6, delivery plan);
    - a milestone `M<n>`, or `next` for the first milestone with an item not `delivered`: take its work
      items in order from the Milestones section of the delivery plan and build the first one not
      `delivered` as a work item above, with its own design doc and plan check (an item `in progress`
-     resumes from its design doc, rule 9). Its report (rule 12) carries the milestone's tally
-     (`M2: 2/4 delivered`); after the yes to its commits, go straight to the next item's plan
+     resumes from its design doc, rule 9). Its report (rule 12) carries the milestone's tally, counted from
+     the store (`M2: 2/4 delivered`); after the yes to its commits, go straight to the next item's plan
      check. A later `/deliver M<n>` resumes at the first item not delivered. After the milestone's last
      item, point to `/product` (stage 6) to detail the next milestone;
    - an existing design doc or older blueprint to resume (rule 9).
@@ -43,6 +44,8 @@ scored higher than that pipeline at a fraction of the cost.
    endpoint or screen). Check the records this item reads (its work item, stories, the ADRs it depends on, the
    delivery plan) against ADR statuses, work item statuses and `git log`: fix a stale status or next-step line
    those settle and show the rest at the plan check. Never assume `/product` ran before or will run after.
+   Copy what the work needs from them (acceptance, limits, each ADR's decision) into the design doc, so
+   nobody has to reopen them.
    The first version covers the whole task, every part included (rule 10), and `Done when`
    says in one sentence when it is finished, with the acceptance as a checklist. Then show the user the goal,
    when it is done, the places, the decisions you propose, any security or performance risk and what is out
@@ -53,10 +56,11 @@ scored higher than that pipeline at a fraction of the cost.
    dates. Only what the user agreed to goes there. When a decision changes, rewrite its
    line; git keeps the history. Then move `Next` past the plan check, which records the agreement, and set a
    work item `in progress` (rule 8). Ask again later only when genuinely blocked.
-4. **Implement** in the main session, inside the agreed places, including the docs and changelog the
-   repository's conventions require. Tick each place `[x]` in the design doc as it is done and keep `Next`
-   current, so a stopped run can resume. Anything outside the agreed scope is a question to the user, never
-   a silent addition; the one exception is a grouping move (Folders, below).
+4. **Implement** in the main session from the design doc and the code, inside the agreed places, including
+   the docs and changelog the repository's conventions require. Open a record again only when the design doc
+   does not answer a question, then add the answer to it. Tick each place `[x]` in the design doc as it is
+   done and keep `Next` current, so a stopped run can resume. Anything outside the agreed scope is a question
+   to the user, never a silent addition; the one exception is a grouping move (Folders, below).
    - **Simplest first.** Before writing a piece with its own logic, name the simplest version that could work and
      what exactly breaks it, and add only what fixes that. When two problems need two guards, look for one
      design that has neither problem. When rewriting, ask the same of every old guard instead of carrying it
@@ -90,7 +94,16 @@ scored higher than that pipeline at a fraction of the cost.
    tests and record every finding of each review once under `Review`, with its current outcome: `fixed`,
    `rejected (why)` or `open (question)`. A finding that contradicts a recorded decision is reported, not applied; on
    `NEEDS_DECISION`, ask the user. Review again only after a fix that changed the design; a third round is not allowed.
-8. **Records**, before the report:
+8. **Records**, always, before every report. Where subagents exist, a general-purpose subagent in a fresh
+   context does this step: its prompt is this rule, the design doc's path, the comparison base and the
+   evidence (tests, PR). It finds the affected records itself, edits only repo records (never code, never a
+   commit, never an external store, never an ADR `Accepted`, never the work item's own status) and returns at
+   most ten lines: each file with what changed, the ADRs it proposed, open questions. In the last part it
+   writes the records as of delivery; the main session sets the item's status (plan check, last commit).
+   Check its result with `git diff --stat`, not by rereading the records. Without subagents, do it in the
+   main session. Then set `Records: done`; a later change to code or the design doc sets it back to `pending`.
+   A missing record is never created: a task with no work item and no product records updates only the docs
+   the repository already keeps, plus an ADR for a decision that needs one.
    - each decision in the design doc that has no ADR yet and changes direction, scope, architecture,
      measurement or a working rule, or whose "why?" the code cannot answer, becomes an ADR `Proposed` with
      the advisor contract's template and store rules (`Source: /deliver <slug>`; `Basis`: the work item and
@@ -104,9 +117,10 @@ scored higher than that pipeline at a fraction of the cost.
      the report to set it there;
    - when a work item becomes `delivered`, every record that says what comes next or where the work stands is
      brought up to date in the same step: each story it covers becomes `delivered (W-n)` when the delivered
-     items cover its whole acceptance, else `partial (W-n: what works; the rest)`; the delivery plan's
-     `Conversation state` and milestone tally; any status or next-step line the delivery makes untrue
-     (`solution.md`, a `Conversation state`), and for the brief a `proposed` change instead;
+     items cover its whole acceptance, else `partial (W-n: what works; the rest)`; any status or next-step
+     line the delivery makes untrue (`solution.md`, a `Conversation state`), and for the brief a `proposed`
+     change instead. The item's status itself is written only in its bound store; other records link the item
+     and never repeat its status or a tally (advisor contract, "Stores");
    - when open acceptance items move to a new work item so this one can be delivered, the new item carries
      over the original's dependencies and deadlines ("before real data", "before M2") and goes into the
      delivery plan where that deadline falls.
@@ -132,7 +146,8 @@ scored higher than that pipeline at a fraction of the cost.
     default branch, create it without an upstream (`git switch --no-track -c <name> origin/<default>`). Its first
     push is `git push -u origin <name>`; before any push, check that the branch's upstream is `origin/<name>`,
     never the default branch. Leave the changes uncommitted, set `Next: yes to commit` and report in the user's
-    language, short enough to read in one go:
+    language, short enough to read in one go; never report or set `Next: yes to commit` while `Records` is
+    `pending`:
     - how the app behaves after the change: what the user will see and do differently, and what stays as it was;
     - what changed, the test command and result, the review findings and what happened to each, the open
       `Done when` items and the records written (ADRs proposed, work item status);
@@ -166,6 +181,7 @@ scored higher than that pipeline at a fraction of the cost.
 - **Work item:** W-n | none
 - **Base:** <commit the work starts from>
 - **Next:** <one next step> | done
+- **Records:** pending | done
 
 ## Goal
 <what the user will be able to do or see>

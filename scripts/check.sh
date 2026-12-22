@@ -156,10 +156,12 @@ check_skill() {
       && grep -q 'A task is one branch and one PR' "$f" \
       && grep -q 'git switch --no-track' "$f" \
       && grep -q 'built-in `code-review`' "$f" \
-      && grep -q 'Never assume `/product` ran' "$f"; then
-      ok "deliver: layout at the plan check, simplest first, files by topic, data-flow report, one PR, own branch, records kept fresh"
+      && grep -q 'Never assume `/product` ran' "$f" \
+      && grep -q 'never print a whole record' "$f" \
+      && grep -q 'while `Records` is' "$f"; then
+      ok "deliver: layout at the plan check, simplest first, files by topic, data-flow report, one PR, own branch, records kept fresh, read by ID, written by a subagent"
     else
-      bad "deliver lost a rule on layout, simplicity, folders, the data-flow report, one PR per task, the branch upstream, code-review or record freshness"
+      bad "deliver lost a rule on layout, simplicity, folders, the data-flow report, one PR per task, the branch upstream, code-review, record freshness or record reading"
     fi
   fi
 }
@@ -178,10 +180,10 @@ try:
     body = skeleton.group(1)
     fields = re.findall(r'^- \*\*(.+?):\*\*', body, re.M)
     sections = re.findall(r'^## (.+)$', body, re.M)
-    assert fields == ['Work item', 'Base', 'Next'], f'design doc header fields: {fields}'
+    assert fields == ['Work item', 'Base', 'Next', 'Records'], f'design doc header fields: {fields}'
     assert sections == ['Goal', 'Done when', 'Out of scope', 'Places', 'Decisions', 'Tests', 'Review'], f'design doc sections: {sections}'
     prose_raw = deliver.split('## Design doc skeleton')[0]
-    for name in sections + ['Next', 'Base']:
+    for name in sections + ['Next', 'Base', 'Records']:
         assert f'`{name}`' in prose_raw, f'rules never name design doc field `{name}`'
     assert '# ADR-NNN' not in deliver, 'deliver embeds an ADR template; point at the advisor contract'
     assert 'advisor-contract.md' in deliver, 'deliver does not point at the advisor contract for records'

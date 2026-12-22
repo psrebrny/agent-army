@@ -1,6 +1,6 @@
 # Agent Army skills catalog
 
-Agent Army 0.19.0 installs 2 skills: the `/deliver` engineering workflow and `/product`, which shows where
+Agent Army 0.20.0 installs 2 skills: the `/deliver` engineering workflow and `/product`, which shows where
 your product stands and runs its 15 stages (strategy, red team, market research, business case, validation,
 spec, architecture, delivery plan, go-to-market, positioning, first customers, metrics, UX, legal, launch
 readiness) from files inside the skill (`product/references/<stage>.md`, ADR-007). You never call a stage by
@@ -67,7 +67,7 @@ the repo as Markdown; an existing equivalent document or ADR directory takes pre
 
 You can keep a type in any tool your agent environment already has a connector for (a tracker, a docs
 tool). The choice is recorded per project in `.agent-army/stores.json`; Agent Army recommends no tool
-and ships no tool-specific code. On the first write of an `adr` or `work_item` the stage asks once
+and ships no tool-specific code. A work item's status lives only in its store; other records link it. On the first write of an `adr` or `work_item` the stage asks once
 "repo (default) or a connected tool?"; other types stay in the repo unless you change them with
 `/product stores`. With an external store the stage reads before it writes, never deletes, embeds the
 ID so a re-run updates instead of duplicating, and shows the first write batch of a session before
@@ -111,7 +111,9 @@ regression tests and one fresh review scored higher than the full pipeline at a 
 `/deliver` keeps one design doc per task in `design-docs/<slug>.md`: goal, when it is done, places, out of
 scope, the decisions in force with their reasons, the last test result and review outcomes. It covers the
 whole task from the start, every part included, and is no conversation log. It is the plan, the resume point and
-the review record, and it is committed with the change.
+the review record, and it is committed with the change. It reads only the record sections that name the item
+(searched by ID), copies what the work needs into the design doc and builds from that; a fresh subagent then
+updates the records before every report, which waits while the design doc says `Records: pending`.
 
 After the plan check `/deliver` stops only for a decision it is blocked on, until the report. The report says how the
 app behaves after the change, walks the change's data flow layer by layer as `file:line` steps, names the other
@@ -144,7 +146,7 @@ parts, with a report after each part and its commits pushed to the same PR.
 ## Product stages in detail
 
 The navigator and all 15 stages read one shared contract before their first reply
-(`.agents/skills/product/advisor-contract.md`, tag `advisor-contract:v6`; on Claude it sits under
+(`.agents/skills/product/advisor-contract.md`, tag `advisor-contract:v7`; on Claude it sits under
 `.claude/skills/product/`), so they behave the same way where it matters:
 
 - **Small steps together.** Every turn opens with `step X of ~Y`, shows one piece and asks at most one

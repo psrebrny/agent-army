@@ -68,7 +68,8 @@ that `/deliver` can execute one at a time, riskiest assumption first.
 
 <output_format>
 `work_item` records `W-n` (repo default `delivery-plan.md`: Milestones (a later one with its `Do not lose`
-list) · Work items table · Launch set · Change log · Conversation state).
+list) · Work items table · Launch set · Change log · Conversation state). Only the work items table, or the
+bound external store, holds a status; `Conversation state` holds only open questions and the next step.
 </output_format>
 
 <examples>

@@ -28,7 +28,7 @@ No build step, no test suite, no installer script — apm is the install mechani
     `business-case`, `validate-product`, `product-spec`, `solution-architecture`, `delivery-plan`, `go-to-market`,
     `positioning-offer`, `first-customers`, `product-metrics`, `ux-review`, `legal-review`, `launch-readiness`;
     list `PRODUCT_STAGES` in `check.sh`), a stage's own files in `product/references/<stage>/`. Stage files have
-    no frontmatter, point at the shared contract `../advisor-contract.md` (`advisor-contract:v6`) and name their
+    no frontmatter, point at the shared contract `../advisor-contract.md` (`advisor-contract:v7`) and name their
     stage. A semantic change to the contract bumps the tag. Stages follow the Prompt Architect shape: purpose,
     `<objective>`, at most 12 `<rules>` (conditional where judgment is needed), `<output_format>`, optional
     `<escalation>`, `<examples>`; `check.sh` enforces the pointer, stage, objective, rule cap and routing.

@@ -1,4 +1,4 @@
-<!-- advisor-contract:v6 -->
+<!-- advisor-contract:v7 -->
 # Advisor contract (v6)
 
 Shared rules for the `/product` skill: the navigator and every stage it runs from `references/<stage>.md`.
@@ -171,6 +171,9 @@ ADR. Status and implementation live only in the ADR file; never repeat them in t
   confirmation before sending it.
 - Setting a status in an external store also clears the markers of every other status (labels,
   columns), so the item carries exactly one.
+- A work item's status lives only in its bound store. Other records (the delivery plan's milestones, change
+  log and `Conversation state`, `journey.md`, the records index) link the item and never repeat its status or
+  a tally; count a tally from the store when a report needs it.
 - One source of truth per type: no dual writes and no mirrors. Rebinding is a migration the user
   confirms through `/product stores`; the old location keeps only a pointer.
 - **Data sources** (`sources`, bound through `/product stores`: logs, error tracking, analytics,
@@ -194,4 +197,4 @@ pricing · 3 Demand validated · 4 MVP scoped · 5 Architecture decided · 6 Del
 - The user asks for an act rule 1 forbids without a command for it: prepare the draft and say the act
   is theirs to perform or to command explicitly.
 </escalation>
-<!-- /advisor-contract:v6 -->
+<!-- /advisor-contract:v7 -->
