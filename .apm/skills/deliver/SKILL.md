@@ -102,8 +102,6 @@ scored higher than that pipeline at a fraction of the cost.
    writes the records as of delivery; the main session sets the item's status (plan check, last commit).
    Check its result with `git diff --stat`, not by rereading the records. Without subagents, do it in the
    main session. Then set `Records: done`; a later change to code or the design doc sets it back to `pending`.
-   A missing record is never created: a task with no work item and no product records updates only the docs
-   the repository already keeps, plus an ADR for a decision that needs one.
    - each decision in the design doc that has no ADR yet and changes direction, scope, architecture,
      measurement or a working rule, or whose "why?" the code cannot answer, becomes an ADR `Proposed` with
      the advisor contract's template and store rules (`Source: /deliver <slug>`; `Basis`: the work item and

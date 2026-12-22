@@ -1,6 +1,6 @@
 # Agent Army skills catalog
 
-Agent Army 0.20.0 installs 2 skills: the `/deliver` engineering workflow and `/product`, which shows where
+Agent Army 0.20.1 installs 2 skills: the `/deliver` engineering workflow and `/product`, which shows where
 your product stands and runs its 15 stages (strategy, red team, market research, business case, validation,
 spec, architecture, delivery plan, go-to-market, positioning, first customers, metrics, UX, legal, launch
 readiness) from files inside the skill (`product/references/<stage>.md`, ADR-007). You never call a stage by
