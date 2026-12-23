@@ -180,7 +180,7 @@ try:
     body = skeleton.group(1)
     fields = re.findall(r'^- \*\*(.+?):\*\*', body, re.M)
     sections = re.findall(r'^## (.+)$', body, re.M)
-    assert fields == ['Work item', 'Base', 'Next', 'Records'], f'design doc header fields: {fields}'
+    assert fields == ['Work item', 'Base', 'Next', 'Records', 'Models'], f'design doc header fields: {fields}'
     assert sections == ['Goal', 'Done when', 'Out of scope', 'Places', 'Decisions', 'Tests', 'Review'], f'design doc sections: {sections}'
     prose_raw = deliver.split('## Design doc skeleton')[0]
     for name in sections + ['Next', 'Base', 'Records']:

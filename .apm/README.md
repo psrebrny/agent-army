@@ -1,6 +1,6 @@
 # Agent Army skills catalog
 
-Agent Army 0.20.1 installs 2 skills: the `/deliver` engineering workflow and `/product`, which shows where
+Agent Army 0.21.0 installs 2 skills: the `/deliver` engineering workflow and `/product`, which shows where
 your product stands and runs its 15 stages (strategy, red team, market research, business case, validation,
 spec, architecture, delivery plan, go-to-market, positioning, first customers, metrics, UX, legal, launch
 readiness) from files inside the skill (`product/references/<stage>.md`, ADR-007). You never call a stage by
@@ -115,7 +115,8 @@ the review record, and it is committed with the change. It reads only the record
 (searched by ID), copies what the work needs into the design doc and builds from that; a fresh subagent then
 updates the records before every report, which waits while the design doc says `Records: pending`.
 
-After the plan check `/deliver` stops only for a decision it is blocked on, until the report. The report says how the
+After the plan check `/deliver` stops only for a decision it is blocked on, or to switch to the model and effort
+the design doc picks for the work (`Models`, also used for the reviewer), until the report. The report says how the
 app behaves after the change, walks the change's data flow layer by layer as `file:line` steps, names the other
 places worth your look, says what you can skip and lists the commits it proposes, each in one plain sentence.
 Nothing is committed, pushed or merged without your yes. A task is one branch and one PR; a large one is built in

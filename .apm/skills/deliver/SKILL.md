@@ -1,13 +1,14 @@
 ---
 name: deliver
-description: Lite executor for agreed engineering work (a task, a work item or a milestone item by item) — one design doc confirmed with the user, implementation with regression tests, one fresh review, then records (work item status, ADRs, docs). After the plan check it works without stopping up to the report; nothing is committed, pushed or merged without the user's yes. Resumable from the design doc.
+description: Lite executor for agreed engineering work (a task, a work item or a milestone item by item) — one design doc confirmed with the user, implementation with regression tests, one fresh review, then records (work item status, ADRs, docs). After the plan check it works without stopping up to the report, except to switch to the model the design doc picks for the work; nothing is committed, pushed or merged without the user's yes. Resumable from the design doc.
 ---
 # /deliver — one plan check, tests, one fresh review, records
 
 `/deliver` builds a task, a work item `W-n` or a small fix in the main session. It has two
 planned pauses: the plan check, and the report that asks for a yes to commit. Between them the user is asked
-only for a decision the work is blocked on. It proves each changed behaviour with a regression test, gets one
-independent review and keeps the product records current.
+only for a decision the work is blocked on, or to switch to the model the design doc picks for the work. It
+proves each changed behaviour with a regression test, gets one independent review and keeps the product records
+current.
 ADR-003 explains why it has no planning pipeline: on the one large measured task (one run per arm) this flow
 scored higher than that pipeline at a fraction of the cost.
 
@@ -48,14 +49,21 @@ scored higher than that pipeline at a fraction of the cost.
    nobody has to reopen them.
    The first version covers the whole task, every part included (rule 10), and `Done when`
    says in one sentence when it is finished, with the acceptance as a checklist. Then show the user the goal,
-   when it is done, the places, the decisions you propose, any security or performance risk and what is out
-   of scope, in a few lines. When the change adds folders or a layer, or sets a convention for the first time
-   (state, routing, naming), show that too: the folder tree, what each layer may import and the convention you
-   propose. Then wait for one reply. Write what was agreed, accepted risks included, into `Decisions` as the
-   rules now in force with their reason, grouped by topic: never quote the conversation, and no speakers or
-   dates. Only what the user agreed to goes there. When a decision changes, rewrite its
-   line; git keeps the history. Then move `Next` past the plan check, which records the agreement, and set a
-   work item `in progress` (rule 8). Ask again later only when genuinely blocked.
+   when it is done, the places, the decisions you propose, any security or performance risk, what is out
+   of scope and `Models`, in a few lines. `Models` names the model and effort for the implementation and for
+   the review: the cheapest that should get it right the first time with margin, judged by the traps the code
+   showed. Go higher when an error would be costly or would not show in tests, lower when it is cheap and a
+   test catches it at once; never keep a model only because the session runs on it. Name the deciding trap,
+   or `none: tests catch it`. In Claude Code the models are `haiku`, `sonnet` and `opus`; elsewhere use the
+   tool's own names, or `session` where the tool cannot choose.
+   When the change adds folders or a layer, or sets a convention for the first time (state, routing, naming),
+   show that too: the folder tree, what each layer may import and the convention you propose.
+   Then wait for one reply. Write what was agreed, accepted risks included, into `Decisions` as the rules now
+   in force with their reason, grouped by topic: never quote the conversation, and no speakers or dates. Only
+   what the user agreed to goes there. When a decision changes, rewrite its line; git keeps the history.
+   Then move `Next` past the plan check, which records the agreement, and set a work item `in progress`
+   (rule 8). When the implementation model or effort differs from the session's, stop there and suggest
+   `/clear`, switching to them and `/deliver <slug>`. Ask again later only when genuinely blocked.
 4. **Implement** in the main session from the design doc and the code, inside the agreed places, including
    the docs and changelog the repository's conventions require. Open a record again only when the design doc
    does not answer a question, then add the answer to it. Tick each place `[x]` in the design doc as it is
@@ -81,8 +89,9 @@ scored higher than that pipeline at a fraction of the cost.
    bugs, at its default level (never `max` or `ultra` unless the user asks); then run the reviewer in
    `roles/code-reviewer.md` in a fresh context, its packet opening with `Correctness: reviewed separately`.
    Without `code-review`, the reviewer alone covers both. In Claude Code the reviewer is a general-purpose
-   subagent on the session model whose prompt is that file, then `---`, then the packet. In a tool without
-   subagents, follow the file in the main session and label the report `not independent`. The packet holds only:
+   subagent with the review model and effort from `Models` (the session's when the design doc has none),
+   whose prompt is that file, then `---`, then the packet. In a tool without subagents, follow the file in
+   the main session and label the report `not independent`. The packet holds only:
    - the design doc;
    - the comparison base, so committed, staged, unstaged and untracked changes are all in scope;
    - the removal list `scripts/removals.py` prints for that base (`python3 scripts/removals.py <base>`,
@@ -95,13 +104,14 @@ scored higher than that pipeline at a fraction of the cost.
    `rejected (why)` or `open (question)`. A finding that contradicts a recorded decision is reported, not applied; on
    `NEEDS_DECISION`, ask the user. Review again only after a fix that changed the design; a third round is not allowed.
 8. **Records**, always, before every report. Where subagents exist, a general-purpose subagent in a fresh
-   context does this step: its prompt is this rule, the design doc's path, the comparison base and the
-   evidence (tests, PR). It finds the affected records itself, edits only repo records (never code, never a
-   commit, never an external store, never an ADR `Accepted`, never the work item's own status) and returns at
-   most ten lines: each file with what changed, the ADRs it proposed, open questions. In the last part it
-   writes the records as of delivery; the main session sets the item's status (plan check, last commit).
-   Check its result with `git diff --stat`, not by rereading the records. Without subagents, do it in the
-   main session. Then set `Records: done`; a later change to code or the design doc sets it back to `pending`.
+   context (in Claude Code on `sonnet`) does this step: its prompt is this rule, the design doc's path, the
+   comparison base and the evidence (tests, PR). It finds the affected records itself, edits only repo
+   records (never code, never a commit, never an external store, never an ADR `Accepted`, never the work
+   item's own status) and returns at most ten lines: each file with what changed, the ADRs it proposed, open
+   questions. In the last part it writes the records as of delivery; the main session sets the item's status
+   (plan check, last commit). Check its result with `git diff --stat`, not by rereading the records. Without
+   subagents, do it in the main session. Then set `Records: done`; a later change to code or the design doc
+   sets it back to `pending`.
    - each decision in the design doc that has no ADR yet and changes direction, scope, architecture,
      measurement or a working rule, or whose "why?" the code cannot answer, becomes an ADR `Proposed` with
      the advisor contract's template and store rules (`Source: /deliver <slug>`; `Basis`: the work item and
@@ -138,7 +148,8 @@ scored higher than that pipeline at a fraction of the cost.
     the next item's branch starts from it. In the report of the last part, offer the reviewer's whole-change mode.
 11. **Loop breaker.** When the same action returns the same result twice (a command on unchanged files, a
     reread, the same fix), change the approach once. If that also fails, write the obstacle, what was
-    tried and the proposed next step into `Next` and ask the user.
+    tried and the proposed next step into `Next` and ask the user. When the work seems beyond the model (the same
+    test still fails after two fixes and the cause is unclear), that step names a stronger model or effort and why.
 12. **Report, then commit on a yes.** Nothing is committed, pushed, opened as a PR or merged without the user's
     yes: they see a change before it enters the history. Work on the task branch; when the work starts on the
     default branch, create it without an upstream (`git switch --no-track -c <name> origin/<default>`). Its first
@@ -180,6 +191,7 @@ scored higher than that pipeline at a fraction of the cost.
 - **Base:** <commit the work starts from>
 - **Next:** <one next step> | done
 - **Records:** pending | done
+- **Models:** implement <model>/<effort> · review <model>/<effort> — <the deciding trap> | none: tests catch it
 
 ## Goal
 <what the user will be able to do or see>

@@ -87,6 +87,12 @@ code: anything that becomes code is a work item you hand to `/deliver`.
 apm update -g psrebrny/agent-army    # or without -g for a per-repository install
 ```
 
+**0.21.0:** the design doc names a model and effort for the implementation and for the review (`Models`),
+picked at the plan check by the traps the code showed, not by the model the session runs on. When the
+implementation model differs, `/deliver` stops after the plan check and suggests `/clear`, the switch and
+`/deliver <slug>`. The reviewer runs on the review model, the records step on `sonnet`, and a run stuck on the
+same failing test names a stronger model in `Next`. Older design docs without `Models` still resume.
+
 **0.19.0:** a task is one branch and one PR: a large one is built in `## Part <n>` sections whose commits go to
 the same PR (older design docs with `## PR <n>` still resume). The task branch is created without an upstream, so a
 push never lands on the default branch. In Claude Code `/deliver` runs the built-in `/code-review` for
