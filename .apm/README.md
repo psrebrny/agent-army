@@ -1,6 +1,6 @@
 # Agent Army skills catalog
 
-Agent Army 0.21.1 installs 2 skills: the `/deliver` engineering workflow and `/product`, which shows where
+Agent Army 0.22.0 installs 2 skills: the `/deliver` engineering workflow and `/product`, which shows where
 your product stands and runs its 15 stages (strategy, red team, market research, business case, validation,
 spec, architecture, delivery plan, go-to-market, positioning, first customers, metrics, UX, legal, launch
 readiness) from files inside the skill (`product/references/<stage>.md`, ADR-007). You never call a stage by
@@ -13,41 +13,40 @@ Code does); otherwise ask the agent to follow the skill's `SKILL.md` in your too
 
 ## Not sure where to start? Run `/product`
 
-`/product` reads your product records and shows where you stand on a 14-stage journey, which earlier
-gaps put your next move at risk, and **one** next step. It judges stages by evidence, not by whether a
-file exists. It warns, never blocks, and offers to start the step: on your go it runs that stage with you,
-then returns to the map. Stage 7 goes to `/deliver M<n>`, which builds a milestone item by item.
+`/product` reads your product records and shows a movable roadmap: what is now, what is next, what keeps
+changing along the way, what must be in place before a release, and **one** next step with the model and effort
+it needs. It judges by evidence, not by whether a file exists. It warns, never blocks, and offers to start the
+step: on your go it runs that stage with you, then returns to the map. Building goes to `/deliver` (`S-n`, `W-n`
+or a whole milestone `M<n>`).
 
-- No product records yet → every stage is `missing` and the step is the strategy stage (`product-strategy`).
+- No product records yet → nothing is now, and the step is the strategy stage (`product-strategy`).
 - A stage that does not apply to you → `/product` asks "skip stage N on purpose?"; a yes with a reason
   becomes a `skip` record (`stage | reason | date | revisit when`) and the stage stops being flagged.
 - `/product stores` shows where each record type lives and moves one to another store on request; it
   also binds the read-only data sources (logs, error tracking, analytics, payments) stages may pull.
 
-| # | Stage | Done when | Should precede |
+| # | Stage | Gate holds when | Needed before |
 |---|---|---|---|
-| 1 | Problem & audience | register has Problem + Audience, ≥ 1 `F` from real conversations (≥ stated intent) | 3 |
-| 2 | Economics & pricing | business case has 3 scenarios, pricing model, break-even; key `A` listed with tests | 4, 14 |
-| 3 | Demand validated | ≥ 1 executed experiment with result vs threshold → Ship | 4 |
-| 4 | MVP scoped | stories with acceptance and priority, main UX flow for a UI, out of scope listed | 5, 6 |
-| 5 | Architecture decided | architecture ADRs `Accepted` for every layer the first slices touch; the backend one says where server code runs and what enforces access | 6 |
-| 6 | Delivery planned | the next milestone's work items are `ready` with outcome, acceptance and metric, the walking skeleton first; later milestones one line per item | 7 |
-| 7 | Built | the slices planned for launch are `delivered` with evidence | 11 |
-| 8 | Measurement verified | metrics collection status `verified` | 10 (paid spend), any data read |
-| 9 | Legal & formalities | no open launch-blocking legal item | 11, 13 |
-| 10 | Go-to-market ready | predictions + budget caps exist | 11 |
-| 11 | Launch ready | launch verdict without blockers | 12 |
-| 12 | Post-launch loop | weekly metric reads; post-launch findings recorded | — |
-| 13 | First paying customers | ≥ 1 payment or pre-order recorded as an `F` with source and date at committed behavior | 14 |
-| 14 | Revenue vs plan | ≥ 1 dated read of actuals against the business-case scenarios, with a decision | — |
+| 1 | Problem & audience | register has Problem + Audience, ≥ 1 `F` from real conversations (≥ stated intent) | other users |
+| 2 | Economics & pricing | business case has 3 scenarios, pricing model, break-even; key `A` listed with tests | selling |
+| 3 | Demand | ≥ 1 executed experiment with result vs threshold → Ship | selling; building more than a learning MVP of a product meant for sale |
+| 4 | MVP scope | the release's must stories have acceptance, screens and flow for a UI, out of scope listed | first use |
+| 5 | Architecture | architecture ADRs `Accepted` for every layer the release touches; the backend one says where server code runs and what enforces access | first use |
+| 6 | Delivery plan | every must story of the release has a place on the roadmap, the walking skeleton first; the next item is `ready` with outcome, acceptance and metric | first use |
+| 7 | Build | the stories the release includes are `delivered` with evidence | first use |
+| 8 | Measurement | metrics collection status `verified` | other users; paid spend, any data read |
+| 9 | Legal & formalities | no open legal item that blocks the release | other users |
+| 10 | Go-to-market | predictions + budget caps exist | selling; paid spend |
+| 11 | Launch readiness | launch verdict without blockers | other users |
+| 12 | Post-launch loop | after each release: weekly metric reads; findings recorded | — |
+| 13 | First paying customers | after selling starts: ≥ 1 payment or pre-order recorded as an `F` with source and date at committed behavior | — |
+| 14 | Revenue vs plan | after the first payments: ≥ 1 dated read of actuals against the business-case scenarios, with a decision | — |
 
-Each stage is `done`, `partial`, `missing`, `stale` (an ADR it relies on is `Needs review`, or an
-assumption behind its decision was disproved) or `skipped`. "Should precede" is advice: you can start
-anywhere, and `/product` names the risk of an earlier gap instead of stopping you.
-
-Stages 13 and 14 were added in 0.7.0 after stage 12, so existing `skip` records keep their numbers.
-In an existing project they show as `missing` until a record speaks to them (a payment or pre-order
-already in the register makes stage 13 `done`); `/product` names them as new, not as a change.
+Stages are areas you come back to in every cycle (idea, plan of the next slice, build, release, use), so none is
+ever finished. What a stage has is a gate for a release: `first use` (you or your own circle), `other users`,
+`selling`. A gate `holds`, is `open`, `stale` (an ADR it relies on is `Needs review`, or an assumption behind its
+decision was disproved) or `skipped`. You can change the order at any time; `/product` warns only when a change
+skips a gate. Stage numbers never change, because `skip` records cite them.
 
 ## Where records live
 
@@ -60,10 +59,16 @@ the repo as Markdown; an existing equivalent document or ADR directory takes pre
 | artifact (one narrative file per advisor) | — | each advisor | `docs/product/<advisor>.md` |
 | adr | `ADR-NNN` | advisors, `/deliver` | `docs/adr/NNN-<slug>.md` |
 | story | `S-n` | `product-spec` | `docs/product/spec.md` |
-| work_item | `W-n` | `delivery-plan`; advisors for fixes | `docs/product/delivery-plan.md` |
+| roadmap | `M<n>` | `delivery-plan` | `docs/product/spec.md` (Roadmap, Do not lose) |
+| work_item | `W-n` | `delivery-plan`; `/deliver` for a story whose turn it is; advisors for fixes | `docs/product/work-items.md` |
 | prediction | `P-n` | `go-to-market`, `first-customers`, `product-metrics` (one shared register) | `docs/product/go-to-market.md` |
-| skip | — | `/product` | `docs/product/journey.md` |
+| navigator state (skips, last snapshot, settled points) | — | `/product` | `.agent-army/journey.md` |
 | data (your exports, no personal data) | — | you; advisors pulling a bound data source (dated aggregates); `first-customers` (outreach tracker, anonymised IDs) | `docs/product/data/*.csv` |
+
+`spec.md` is the one product file you read: what the product should do and in what order. The work item store says
+what is being built now. In a repository set up before 0.22.0, `/product` offers once to move the roadmap from
+`delivery-plan.md` into `spec.md` and its own state from `journey.md` out of `docs/product/`; until you agree, the
+old files stay in use.
 
 You can keep a type in any tool your agent environment already has a connector for (a tracker, a docs
 tool). The choice is recorded per project in `.agent-army/stores.json`; Agent Army recommends no tool
@@ -71,7 +76,8 @@ and ships no tool-specific code. A work item's status lives only in its store; o
 "repo (default) or a connected tool?"; other types stay in the repo unless you change them with
 `/product stores`. With an external store the stage reads before it writes, never deletes, embeds the
 ID so a re-run updates instead of duplicating, and shows the first write batch of a session before
-sending it. If the connector is unavailable it stops and tells you; it never falls back to the repo.
+sending it. The one work item whose turn it is is created as `proposed` without asking: you read it there and
+confirm it. If the connector is unavailable it stops and tells you; it never falls back to the repo.
 Upgrades never write `stores.json`.
 
 **Data sources** are the read side: logs, error tracking, analytics or payments bound under `sources` in
@@ -86,15 +92,15 @@ changes alerts, dashboards or settings; that is a `fix` work item.
 | Skill or stage | Kind | Use it for | Writes |
 |---|---|---|---|
 | `/deliver` | engineering | build or resume agreed work: one plan check, regression tests, one fresh review, then a report that asks before any commit | code, tests, the design doc in `design-docs/`, work item status, `Proposed` ADRs, docs; uncommitted work ready for human review |
-| `/product` | navigator | where am I, what did I skip, what is the one next step | `skip` records and store bindings after you confirm; a one-line map snapshot |
+| `/product` | navigator | where am I, what did I skip, what is the one next step | `skip` records and store bindings after you confirm; its own state in `.agent-army/journey.md` |
 | `product-strategy` | stage | audience, problem, advantage, features, revenue model, out of scope | `brief.md` with the register |
 | `product-red-team` | stage | attack a brief, business case, GTM or launch plan before reality does | `product-red-team.md` |
 | `market-research` | stage | competitors, alternatives, prices, their channels, with dated sources | `market-research.md` |
 | `business-case` | stage | costs, revenue vs GMV, scenarios, break-even, pricing and a price test; actuals vs plan | `business-case.md` |
 | `validate-product` | stage | falsifiable experiments, materials, reading results; post-launch churn | `validation.md` |
-| `product-spec` | stage | MVP goal, stories with acceptance and priority, out of scope | `spec.md` (stories) |
+| `product-spec` | stage | MVP goal, stories with acceptance and priority, out of scope | `spec.md` |
 | `solution-architecture` | stage | architecture style, stack per layer, build vs buy | architecture ADRs + `solution.md` |
-| `delivery-plan` | stage | walking skeleton, vertical slices, spikes, in risk order | work items (`delivery-plan.md` or tracker) |
+| `delivery-plan` | stage | the roadmap (walking skeleton, vertical slices, spikes, in risk order) and the next work item | Roadmap in `spec.md`; the next `W-n` (`work-items.md` or tracker) |
 | `go-to-market` | stage | audience, offer, channels as written bets with budget caps | `go-to-market.md` (predictions, drafts) |
 | `positioning-offer` | stage | positioning, offer, messaging, objections, DRAFT landing and pricing copy | `positioning-offer.md` |
 | `first-customers` | stage | the first 10–50 paying customers: send cards, follow-ups, debriefs | `first-customers.md`, predictions, an anonymised tracker |
@@ -133,7 +139,7 @@ parts, with a report after each part and its commits pushed to the same PR.
 | "Is my plan solid?" | `product-red-team` on the plan file |
 | "Validated. What should version one do?" | `product-spec` |
 | "What should I build it on?" | `solution-architecture` |
-| "In what order do we build it?" | `delivery-plan`, then `/deliver W-n` per slice |
+| "In what order do we build it?" | `delivery-plan`, then `/deliver` per story |
 | "Does the product work as we intended? Where do people drop off?" | `product-metrics`: expectations per funnel step before the read, data sources, health against the targets from `solution-architecture` |
 | "People sign up but don't buy" | `product-metrics` to read the funnel (if collection is verified), `ux-review` of the purchase path, then `validate-product` post-launch or a price test from `business-case` |
 | "I have 500 PLN for my first users" | `go-to-market` |
@@ -147,7 +153,7 @@ parts, with a report after each part and its commits pushed to the same PR.
 ## Product stages in detail
 
 The navigator and all 15 stages read one shared contract before their first reply
-(`.agents/skills/product/advisor-contract.md`, tag `advisor-contract:v7`; on Claude it sits under
+(`.agents/skills/product/advisor-contract.md`, tag `advisor-contract:v8`; on Claude it sits under
 `.claude/skills/product/`), so they behave the same way where it matters:
 
 - **Small steps together.** Every turn opens with `step X of ~Y`, shows one piece and asks at most one
@@ -163,13 +169,13 @@ The navigator and all 15 stages read one shared contract before their first repl
   statuses and what you hand them; they do not review your source code. What was built reaches them
   as work item evidence written by `/deliver`. A claim about what is built is checked in the code
   (`git log` as the map, then grep and the named files), never taken from docs alone.
-- **Findings stay in the artifact, decisions go to ADRs.** Review findings change status with every
-  fix, so they live in the stage's own file; an ADR is written only when a decision is made.
+- **Findings stay in the artifact, only decisions that are hard to undo go to ADRs.** Review findings change
+  status with every fix, so they live in the stage's own file; other decisions stay in the record they concern.
 - **Write after a finding**, in place; no transcripts, empty files or placeholders. Only
   `product-strategy` edits the brief; the others append `proposed` rows under its Change proposals.
 - **Results** end with Conclusion (conditional) · Findings · What holds · Not assessed · Next step
   (the smallest, ≤ 1 week, within budget) · Conversation state, and the line
-  `stage N · full picture: /product`.
+  `stage N <name> · full picture: /product`.
 - **Never without your command:** writing product code, publishing, contacting people, spending
   money, deploying. Never claimed without evidence: legal compliance, completed validation, a working
   restore. Product stages add no gate to `/deliver`.
@@ -178,12 +184,12 @@ The navigator and all 15 stages read one shared contract before their first repl
 
 - **When:** "where am I?", "what next?", before building or spending money, after a pause.
 - **Reads:** only the status-bearing parts of each record, through its bound store.
-- **Output:** the 14-stage map as a table (last move with ↑ for a change since the last snapshot, what
-  moved, what is missing, the record to open; no completion bar), warnings about earlier
-  gaps, stale items, one next step with the offer to start it, Not assessed. On your go, "stage N" or a
-  job a stage does, it shows the map, runs that stage from `references/<stage>.md`, then shows the map
-  again; never two stages without a new go.
-- **Writes:** a `skip` record after you confirm it, a one-line map snapshot in `journey.md`, the records
+- **Output:** one table (now, next, along the way, the gates before each release, with the record to open; no
+  completion bar), what moved since last time, warnings about skipped gates, one next step with its model and
+  effort and the offer to start it, Not assessed. On your go, "stage N" or a job a stage does, it shows the map,
+  runs that stage from `references/<stage>.md`, then shows the map again; never two stages without a new go. It
+  suggests `/clear` after a stage writes its record and when a new topic starts.
+- **Writes:** a `skip` record after you confirm it, its own state in `.agent-army/journey.md`, the records
   index `docs/product/README.md` (each file with what it is, its owner and whether it is living, stale or
   closed), moves of closed notes into `docs/product/archive/` after you confirm, and in `/product stores`
   the bindings and migrated records, after you confirm. Never advisor artifacts.
@@ -281,17 +287,17 @@ The navigator and all 15 stages read one shared contract before their first repl
 
 ### `delivery-plan` — walking skeleton, then thin slices
 
-- **When:** after `spec.md` and the architecture ADRs; again after a delivered slice or milestone, a spec
-  delta, a new `fix` item or an ADR in `Needs review`.
+- **When:** after `spec.md` and the architecture ADRs; again after a delivered slice, a release checked in use,
+  a new idea, a spec delta, a new `fix` item or an ADR in `Needs review`.
 - **Reads:** stories, `solution.md` and its ADRs, `metrics.md`, open `fix` items, existing work items.
-- **Output:** W-1 walking skeleton, then vertical slices ("a user can …") with acceptance, stories,
-  metric, dependencies, size S/M/L; time-boxed spikes with an exit criterion; order by riskiest
-  assumption, then value, then dependency; the launch set, which always includes the payment slices
-  when the business case charges money. Only the next milestone is detailed; later ones are one line per
-  item plus a `Do not lose` list until they are next. Never hours; never tasks inside a slice.
-- **Writes:** `work_item` records through the bound store (asks once where they live, shows the first
-  batch). Items start `proposed` and, once detailed, become `ready` when you confirm the order; a
-  re-plan touches only items not yet delivered.
+- **Output:** the roadmap: a walking skeleton, then stories in build order per milestone and time-boxed spikes,
+  by riskiest assumption, then value, then dependency, with the release each milestone unblocks; the selling
+  release always includes the money path when the business case charges money. Only the next item gets a number
+  and its acceptance, stories, metric, dependencies and size S/M/L. An idea you ask to note is a `draft` story
+  under Someday. Never hours; never tasks inside a slice.
+- **Writes:** Roadmap and Do not lose in `spec.md`; the next `work_item` in its bound store (asks once where they
+  live) as `proposed`, `ready` once you confirm it there. A re-plan touches only what is not delivered and
+  removes what is.
 - **Example:** `/product "Plan the build."`
 
 ### `go-to-market` — predictions first, small bets
@@ -404,7 +410,8 @@ The navigator and all 15 stages read one shared contract before their first repl
 
 Product stages produce conversation and documents. Anything that becomes code is a work item `W-n`
 (`kind: slice | spike | fix`, status `proposed | ready | in progress | delivered (evidence)`). You start
-`/deliver` with a `ready` item; at the end it marks the item `delivered` with evidence in whichever store
+`/deliver` with a `ready` item or a story from the roadmap; at the end it marks the item `delivered` with evidence in
+whichever store
 it lives in (or asks you to, when that store's connector is unavailable), and `/product` reads that status.
 
 | Stage | Artifact | Standalone (conversation + docs only) | Hands off to `/deliver` (coding) |
@@ -416,8 +423,8 @@ it lives in (or asks you to, when that store's connector is unavailable), and `/
 | `validate-product` | `validation.md` | interviews, manual pre-orders, price tests, concierge tests, post-launch churn interviews | fake door, landing page, waitlist → `fix` work item |
 | `product-spec` | `spec.md` (stories) | MVP scope, priorities, stories, acceptance, out of scope | stories feed `delivery-plan`; no tech choices |
 | `solution-architecture` | ADRs + `solution.md` | architecture style, stack per layer, build vs buy, hosting, non-functional needs | the stack is input for the walking skeleton and every `/deliver` design doc; no code |
-| `delivery-plan` | work items | walking skeleton, vertical slices, spikes, order | **always**: each slice or spike is a work item `/deliver` executes from its own design doc |
-| `product` | skips, bindings | always; read-only map + one recommendation | — (may recommend `/deliver W-n` for a `ready` item) |
+| `delivery-plan` | Roadmap in `spec.md`, the next work item | walking skeleton, vertical slices, spikes, order | **always**: each slice or spike is a work item `/deliver` executes from its own design doc |
+| `product` | skips, bindings | always; read-only map + one recommendation | — (may recommend `/deliver S-n` or `/deliver W-n`) |
 | `go-to-market` | `go-to-market.md` + drafts | messages, prediction register, budget caps | landing or pricing page changes |
 | `positioning-offer` | `positioning-offer.md` | positioning, offer, objections, DRAFT page copy with a claims trace | landing or pricing page changes → `fix` work item |
 | `first-customers` | `first-customers.md` + tracker | send cards you send, follow-ups, debriefs | — (a page or checkout it needs → `fix` work item) |
@@ -453,26 +460,27 @@ can start midway, loop back or skip what does not apply.
 Decisions live in ADRs, by default `docs/adr/NNN-<slug>.md` (or the `adr` store bound in
 `stores.json`; an existing ADR directory and its numbering are reused).
 
-- **Who writes them:** the product stages (for example `product-strategy` for a segment or revenue
-  model change, `solution-architecture` for each stack choice, `product-metrics` for the analytics
-  tool) and `/deliver` at the end of a task, which proposes one (`Proposed`) for each significant
-  decision in the task's design doc that has no ADR yet.
-- **When:** a decision changes direction, scope, architecture, revenue model, segment, channel,
-  measurement or a working rule, or "why?" cannot be answered from the code.
-- **When not:** trivial fixes and conventional choices get no ADR.
+- **Who writes them:** the product stages (for example `product-strategy` for a revenue model change,
+  `solution-architecture` for each stack choice, `product-metrics` for the analytics tool) and `/deliver` at
+  the end of a task, which proposes one (`Proposed`) for each decision in the task's design doc that is hard to
+  undo and has no ADR yet.
+- **When:** only for a decision that is hard to undo: data, privacy, architecture, revenue model.
+- **When not:** how a screen behaves, what is measured and working rules stay in the design doc, `metrics.md` or
+  the repository's rules; a changed segment or direction stays in the brief.
 - **Status:** `Proposed` until you confirm the decision itself ("decide for me" is not a confirmation);
-  `Accepted` is not the same as implemented (the `Implementation` line under `Status` tracks that). After acceptance
-  only `Status` and `Implementation` change: a new decision is a new ADR with `Supersedes`, and the old
+  your yes to a merge also accepts the ADRs `/deliver` showed you. After acceptance only `Status` changes, and
+  an ADR never says what is built (the code, work items and story statuses do): a new decision is a new ADR with
+  `Supersedes`, and the old
   one becomes `Superseded by ADR-NNN`, or `Accepted; decision N superseded by ADR-NNN` when only part
   of it changes. A declined proposal becomes `Rejected (date, reason)`. When an assumption behind an ADR
-  is disproved, it becomes `Needs review` and `/product` marks the stages that rely on it `stale`. The
-  ADR directory's `README.md` indexes every ADR with its status and implementation.
+  is disproved, it becomes `Needs review` and `/product` marks the gates that rely on it `stale`. The
+  ADR directory's `README.md` lists every ADR with its decision, never its status.
 - **Template** (shared by every product stage and `/deliver`): Date, Status, Type
-  (`product | architecture | process`), Supersedes, Source; sections Context, Decision, Basis (register
-  IDs), Alternatives considered, Consequences, Revisit when, Implementation.
+  (`product | architecture`), Supersedes, Source; sections Context, Decision, Basis (register
+  IDs), Alternatives considered, Consequences, Revisit when.
 
-`design-docs/` files are `/deliver`'s plans and review records; they are never the only home of a
-rationale. An ADR wins over any other document, and the conflicting document gets fixed.
+`design-docs/` files are `/deliver`'s plans and review records, and the home of every decision that is not hard
+to undo. An ADR wins over any other document, and the conflicting document gets fixed.
 
 ## Attribution
 

@@ -52,8 +52,8 @@ claim traces to a fact or a tested assumption.
 8. Page copy comes only after the user accepts the positioning and offer. Then read
    `positioning-offer/page-copy.md` (relative to this file) and follow it. Copy is DRAFT; any page change is
    a `fix` work item, and you never write code.
-9. A change to segment, revenue model or category is a Change proposal on the brief, and an ADR
-   proposal when it changes direction.
+9. A change to segment, revenue model or category is a Change proposal on the brief; a new revenue model
+   also gets an ADR proposal.
 10. On a resume with new evidence (a validation result, a debrief, a price change), update only the
     claims, messages and objections it touches and name them.
 </rules>

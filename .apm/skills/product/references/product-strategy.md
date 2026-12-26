@@ -36,8 +36,8 @@ are each backed by a fact or an assumption with a test, and point to the cheapes
    with a date, becomes `F`.
 7. Every strategy names what it will not do and what it gives up, under Out of scope (method after
    `phuryn/pm-skills` `product-strategy`, MIT).
-8. A decision that changes direction, segment or revenue model gets an ADR proposal (type `product`)
-   that the user confirms.
+8. A change of revenue model gets an ADR proposal (type `product`) that the user confirms. A change of
+   direction or segment is a `D-n` row with its reason.
 9. The next step is the smallest one (≤ 1 week, within budget); usually real conversations or one
    experiment, naming the stage that helps (`validate-product`, `product-red-team`,
    `market-research`).
@@ -62,7 +62,7 @@ The examples show the pattern and the format, not the subject matter.
   one question about who they have already talked to; after a few turns `docs/product/brief.md` exists
   with Problem, Audience, two `A` rows with tests and the next step "5 conversations with owners who
   paid a sitter in the last month".
-- Resume: "Continue the strategy." with `docs/product/brief.md` and `docs/adr/001-segment.md` present →
+- Resume: "Continue the strategy." with `docs/product/brief.md` and `docs/adr/001-revenue-model.md` present →
   reads both, names the open question from `Conversation state`, asks nothing already settled, and
   flags that a new Change proposal from `market-research` contradicts `A-3`.
 </examples>

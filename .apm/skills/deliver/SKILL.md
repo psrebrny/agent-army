@@ -1,10 +1,10 @@
 ---
 name: deliver
-description: Lite executor for agreed engineering work (a task, a work item or a milestone item by item) — one design doc confirmed with the user, implementation with regression tests, one fresh review, then records (work item status, ADRs, docs). After the plan check it works without stopping up to the report, except to switch to the model the design doc picks for the work; nothing is committed, pushed or merged without the user's yes. Resumable from the design doc; also use it when asked to commit or merge a work item that has one.
+description: Lite executor for agreed engineering work (a task, a story, a work item or a milestone story by story) — one design doc confirmed with the user, implementation with regression tests, one fresh review, then records (work item status, ADRs, docs). After the plan check it works without stopping up to the report, except to switch to the model the design doc picks for the work; nothing is committed, pushed or merged without the user's yes. Resumable from the design doc; also use it when asked to commit or merge a work item that has one.
 ---
 # /deliver — one plan check, tests, one fresh review, records
 
-`/deliver` builds a task, a work item `W-n` or a small fix in the main session. It has two
+`/deliver` builds a task, a story `S-n`, a work item `W-n` or a small fix in the main session. It has two
 planned pauses: the plan check, and the report that asks for a yes to commit. Between them the user is asked
 only for a decision the work is blocked on, or to switch to the model the design doc picks for the work. It
 proves each changed behaviour with a regression test, gets one independent review and keeps the product records
@@ -25,16 +25,18 @@ scored higher than that pipeline at a fraction of the cost.
    - a work item `W-n`, with its stories, the ADRs it depends on, `solution.md` and, when it names a metric
      or event, `metrics.md`, from the stores the advisor contract names
      ([advisor-contract.md](../product/advisor-contract.md), "Record types"). Read only the sections that
-     name this item, its stories or those ADRs: search for the IDs, never print a whole record. An item
-     still `proposed` (its order not confirmed, or only one line so far) is built only after the user says
-     so; otherwise point to `/product` (stage 6, delivery plan);
-   - a milestone `M<n>`, or `next` for the first milestone with an item not `delivered`: take its work
-     items in order from the Milestones section of the delivery plan and build the first one not
-     `delivered` as a work item above, with its own design doc and plan check (an item `in progress`
-     resumes from its design doc, rule 9). Its report (rule 12) carries the milestone's tally, counted from
-     the store (`M2: 2/4 delivered`); after the yes to its commits, go straight to the next item's plan
-     check. A later `/deliver M<n>` resumes at the first item not delivered. After the milestone's last
-     item, point to `/product` (stage 6) to detail the next milestone;
+     name this item, its stories or those ADRs: search for the IDs, never print a whole record. When the item
+     is still `proposed`, say so at the plan check, with any earlier roadmap line it jumps; the yes there
+     confirms the item too;
+   - a story `S-n`: build its open work item. When it has none, create one as `proposed` in the bound store
+     (contract, "Work item") and, in the same step, name it in the status of every story it covers and on the
+     roadmap; then go on as above;
+   - a milestone `M<n>`, or `next` for the first milestone with something not delivered: take its lines in
+     order from the Roadmap (contract, "Record types") and build the first one not delivered as a story above (a line
+     without a story gets its item the same way), with its own design doc and plan check; one `in progress`
+     resumes from its design doc (rule 9). Its report (rule 12) carries the milestone's tally, counted
+     then (`M2: 2/4 delivered`); after the yes to its commits, go straight to the next line's plan check.
+     After the milestone's last line, point to `/product` to check it in use and re-plan;
    - an existing design doc or older blueprint to resume (rule 9).
 
    Without an argument, resume the one unfinished design doc (`Next` is not `done`) or older blueprint;
@@ -43,7 +45,7 @@ scored higher than that pipeline at a fraction of the cost.
    kebab-case name) with the skeleton below and `Next: plan check`. Read what the code can answer first and
    list every place the change touches. A change across several modules names each place (each option,
    endpoint or screen). Check the records this item reads (its work item, stories, the ADRs it depends on, the
-   delivery plan) against ADR statuses, work item statuses and `git log`: fix a stale status or next-step line
+   roadmap) against ADR statuses, work item statuses and `git log`: fix a stale status or next-step line
    those settle and show the rest at the plan check. Never assume `/product` ran before or will run after.
    Copy what the work needs from them (acceptance, limits, each ADR's decision) into the design doc, so
    nobody has to reopen them.
@@ -112,12 +114,10 @@ scored higher than that pipeline at a fraction of the cost.
    (plan check, last commit). Check its result with `git diff --stat`, not by rereading the records. Without
    subagents, do it in the main session. Then set `Records: done`; a later change to code or the design doc
    sets it back to `pending`.
-   - each decision in the design doc that has no ADR yet and changes direction, scope, architecture,
-     measurement or a working rule, or whose "why?" the code cannot answer, becomes an ADR `Proposed` with
-     the advisor contract's template and store rules (`Source: /deliver <slug>`; `Basis`: the work item and
-     stories). Write `→ ADR-NNN` beside that decision. Never mark one `Accepted` yourself;
-   - an ADR this work implements gets `Implementation: done (evidence)`, or `in progress (W-n)` while
-     items remain;
+   - a decision in the design doc that is hard to undo (data, privacy, architecture) and has no ADR yet
+     becomes an ADR `Proposed` with the advisor contract's template and store rules (`Source: /deliver
+     <slug>`; `Basis`: the work item and stories); write `→ ADR-NNN` beside it. Every other decision stays in
+     the design doc with its reason. Never mark one `Accepted` yourself;
    - a work item goes `in progress` after the plan check and `delivered (evidence)` once its last
      part is committed, without waiting for the merge (the user often merges outside the
      session); evidence is the PR or commit and the tests. The status goes in the item's bound store
@@ -125,13 +125,15 @@ scored higher than that pipeline at a fraction of the cost.
      the report to set it there;
    - when a work item becomes `delivered`, every record that says what comes next or where the work stands is
      brought up to date in the same step: each story it covers becomes `delivered (W-n)` when the delivered
-     items cover its whole acceptance, else `partial (W-n: what works; the rest)`; any status or next-step
-     line the delivery makes untrue (`solution.md`, a `Conversation state`), and for the brief a `proposed`
-     change instead. The item's status itself is written only in its bound store; other records link the item
-     and never repeat its status or a tally (advisor contract, "Stores");
+     items cover its whole acceptance, else `partial (W-n: what works; the rest)`; its settled `Do not lose`
+     entries and its open description leave the roadmap; any status or next-step line the delivery makes untrue
+     (`solution.md`, a `Conversation state`) is fixed, and for the brief a `proposed` change instead. Then read
+     only the ID and status of every story in the spec, and the spec's own status line, and fix what the
+     delivered items make untrue. The item's status itself is written only in its bound store; other records
+     link the item and never repeat its status or a tally (advisor contract, "Stores");
    - when open acceptance items move to a new work item so this one can be delivered, the new item carries
-     over the original's dependencies and deadlines ("before real data", "before M2") and goes into the
-     delivery plan where that deadline falls.
+     over the original's dependencies and deadlines ("before real data", "before M2") and goes on the
+     roadmap where that deadline falls.
 9. **Resume** from the design doc and `git diff`, never from the conversation. Open with one sentence on
    where the work stands, then do `Next`; while it still says `plan check`, nothing is agreed yet (rule 3). A
    blueprint from an older version (`00_CORE_MANIFEST.md`, `0X_PR_*.md`) is read once: copy its unfinished
@@ -144,7 +146,7 @@ scored higher than that pipeline at a fraction of the cost.
     decisions and planned tests, not only the first; the check covers all of them, and a new part asks again
     only when its places changed. Each part is one pass of rules 4–8 and ends with the report of rule 12 and
     commits on the same branch, pushed to the same PR; the next part starts after the yes to its commits. The
-    review packet names the part and uses its `Base`. While the previous milestone item's PR is not merged,
+    review packet names the part and uses its `Base`. While the PR of the milestone's previous item is not merged,
     the next item's branch starts from it. In the report of the last part, offer the reviewer's whole-change mode.
 11. **Loop breaker.** When the same action returns the same result twice (a command on unchanged files, a
     reread, the same fix), change the approach once. If that also fails, write the obstacle, what was
@@ -236,7 +238,7 @@ gets its own test. No new direction was decided, so no ADR; the report proposes 
 depends on ADR-007 (provider). The plan check proposes storing an idempotency key per event; the user
 agrees, and `Decisions` reads "One idempotency key per event, because the provider resends webhooks". Work
 item `in progress`; implementation, tests, review. At the end ADR-012 "Idempotency key per webhook event" is
-written as `Proposed`, ADR-007's `Implementation` is updated with the test names, and
+written as `Proposed` (stored data, hard to undo); how many times to retry stays in the design doc, and
 W-4 becomes `delivered (tests: test_webhook_retry.py)`. The report opens with what the user notices (a resent
 webhook no longer charges twice; refunds work as before), then follows the event's path: `webhooks/handler.py:41`
 (new: the key is stored before the event is handled; the other order handles it twice) → the new

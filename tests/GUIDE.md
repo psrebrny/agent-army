@@ -20,18 +20,18 @@ the contracts that must agree with each other:
 
 - `deliver/scripts/removals.py` lists deleted, renamed and rewritten content against a base, including
   uncommitted work;
-- `product/scripts/progress.py` draws the journey table for every stage of the `product/SKILL.md` map with
-  last move, ↑, what moved, what is missing and record, merges untouched stages, shows no completion count,
-  percentage or duration, and rejects an incomplete, repeated or unknown-state input, a date not in
-  DD.MM.YYYY, a `done` stage with something missing and an unfinished stage without it, and draws the work
-  items as a second table grouped by status with their ADR (rejecting an unknown status or a repeated id);
+- `product/scripts/progress.py` draws the map (now, next with the recommended step marked, along the way, the
+  gates before each release in order) with the stage names and gates of the `product/SKILL.md` map, shows no
+  count, percentage or duration, and rejects a release without all its gates, a map without a next step or a
+  release, an unknown release, stage or gate state, a repeated gate and a gate that holds without evidence;
 - a real `apm install` into a scratch repo deploys the 2 skills with the review roles, the shared advisor
   contract and every stage file under `product/references/`, and no live agent; an update removes a skill the
   package no longer ships (both skipped with a notice when `apm` is not installed);
 - `check.sh` fails on a copy of the repository broken in each way ADR-007 guards against: a stage missing
   from the router or from `product/references/`, frontmatter in a stage file, the old cross-folder contract
   pointer, a skill description over 1024 characters, a stage's file its stage never names, a stage named as
-  a slash command, and a stage shipped again as its own skill; and on a design doc skeleton without
+  a slash command, and a stage shipped again as its own skill; on an ADR field that says what is built (ADR-009); and
+  on a design doc skeleton without
   `Done when` (ADR-008) or a `/deliver` without the folders rule or the yes before a commit.
 
 The suite is offline apart from the locally installed `apm` executable; it does not call an LLM.

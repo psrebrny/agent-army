@@ -21,7 +21,7 @@ all repo knowledge lives in the repository, not in the skills.
 
 ## Deliver
 
-`/deliver "<task, work item W-n, milestone M<n> or small fix>"` works in any repository, with no setup:
+`/deliver "<task, story S-n, work item W-n, milestone M<n> or small fix>"` works in any repository, with no setup:
 
 1. it writes `design-docs/<slug>.md` for the whole task, every part included (goal, when it is done, every place
    the change touches, out of scope, proposed decisions, new folders and conventions) and waits for one reply;
@@ -37,8 +37,8 @@ all repo knowledge lives in the repository, not in the skills.
    one plain sentence. Nothing is committed, pushed or merged
    without your yes.
 
-Plain `/deliver` resumes the one unfinished design doc. `/deliver M2` builds milestone M2 of the delivery
-plan one work item at a time, each with its own plan check.
+Plain `/deliver` resumes the one unfinished design doc. `/deliver M2` builds milestone M2 of the roadmap
+one story at a time, each with its own plan check.
 A task is one branch and one PR; a large one is built in parts, one design doc with a section per part and a
 report after each part.
 ADR-003 in this repository records why 0.10.0 replaced the planning and per-task TDD
@@ -55,19 +55,20 @@ invoke the skill file directly (`<skills dir>/deliver/SKILL.md`, and the same fo
 | Skill | Use it for |
 |---|---|
 | `/deliver` | build or resume agreed work: one plan check, regression tests, one fresh review, records |
-| `/product` | where am I on the 14-stage product journey, the one next step, and running the stage that does the job |
+| `/product` | what is now, what is next, what the next release still needs, the one next step, and running the stage that does the job |
 
 `/product` shows the map whenever it starts or resumes a stage and picks the stage from what you ask for; you
 never type a stage name. Its 15 stages: strategy (audience, problem, revenue model), red team (attack a
 plan), market research (competitors and prices with dated sources), business case (costs, break-even,
 pricing, actuals vs plan), validation (falsifiable experiments, ready-to-send materials), spec (MVP stories
-with acceptance), solution architecture (stack per layer as ADRs), delivery plan (walking skeleton and slices
-as work items for `/deliver`), go-to-market (predictions with budget caps), positioning and offer (DRAFT copy
+with acceptance), solution architecture (stack per layer as ADRs), delivery plan (the roadmap and the
+next work item for `/deliver`), go-to-market (predictions with budget caps), positioning and offer (DRAFT copy
 traced to evidence), first customers (send cards you send, debriefs), metrics (decision questions, events,
 honest reads), UX review, legal review, launch readiness. The full catalog, with inputs, outputs, examples
 and what reaches `/deliver`, is [`.apm/README.md`](.apm/README.md).
 
-Product stages write conversation results to `docs/product/` and decisions to `docs/adr/` by default;
+Product stages write conversation results to `docs/product/` and decisions that are hard to undo to `docs/adr/` by
+default;
 `.agent-army/stores.json` can bind a record type to a connected tool instead. They never write product
 code: anything that becomes code is a work item you hand to `/deliver`.
 
@@ -86,6 +87,17 @@ code: anything that becomes code is a work item you hand to `/deliver`.
 ```bash
 apm update -g psrebrny/agent-army    # or without -g for a per-repository install
 ```
+
+**0.22.0:** `/product` shows a movable roadmap (now, next, along the way, the gates before each release) instead of
+stages to finish, and names the model and effort for the next step (ADR-009). `spec.md` is the one product file: it
+holds the roadmap, whose later lines are stories without `W-n` numbers; a work item is created, as `proposed`, only
+when its turn comes. `/product`'s own state moves to `.agent-army/journey.md`. On its first run in a repository with
+`docs/product/delivery-plan.md` or `journey.md` it offers the move and waits for your yes. ADRs are only for decisions
+that are hard to undo and lose the `Implementation` line (older ones keep it as history). `/deliver` takes a story
+(`/deliver S-8`) and keeps the statuses of all stories current (advisor contract v8).
+
+**0.21.1:** your yes to a merge, or your own request to merge, accepts the task's `Proposed` ADRs without another
+question, and `/deliver` also runs when you ask to commit or merge a work item that has a design doc.
 
 **0.21.0:** the design doc names a model and effort for the implementation and for the review (`Models`),
 picked at the plan check by the traps the code showed, not by the model the session runs on. When the

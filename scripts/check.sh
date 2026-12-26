@@ -158,10 +158,13 @@ check_skill() {
       && grep -q 'built-in `code-review`' "$f" \
       && grep -q 'Never assume `/product` ran' "$f" \
       && grep -q 'never print a whole record' "$f" \
-      && grep -q 'while `Records` is' "$f"; then
-      ok "deliver: layout at the plan check, simplest first, files by topic, data-flow report, one PR, own branch, records kept fresh, read by ID, written by a subagent"
+      && grep -q 'while `Records` is' "$f" \
+      && grep -q '   - a story `S-n`: build its open work item' "$f" \
+      && grep -q 'ID and status of every story' "$f" \
+      && grep -q 'hard to undo (data, privacy, architecture)' "$f"; then
+      ok "deliver: layout at the plan check, simplest first, files by topic, data-flow report, one PR, own branch, records kept fresh, read by ID, written by a subagent, stories by ID and kept current, ADRs only for what is hard to undo"
     else
-      bad "deliver lost a rule on layout, simplicity, folders, the data-flow report, one PR per task, the branch upstream, code-review, record freshness or record reading"
+      bad "deliver lost a rule on layout, simplicity, folders, the data-flow report, one PR per task, the branch upstream, code-review, record freshness or reading, stories or ADR scope"
     fi
   fi
 }
@@ -285,7 +288,7 @@ for name in product:
         errors.append(f'{name}: more than 12 rules')
     if '<objective>' not in text:
         errors.append(f'{name}: no <objective> section')
-# Journey stages: product/SKILL.md owns the map. The contract's stage list, every stage file's "Your stage",
+# Stages: product/SKILL.md owns the map. The contract's stage list, every stage file's "Your stage",
 # the Stages router's numbers and the catalog's stage table must name the same numbered stages, so a
 # new stage cannot reach one copy only (stage numbers are stable IDs that skip records cite).
 def stage_rows(text, width):
@@ -420,7 +423,7 @@ PY_ADR
   fi
 }
 
-# Repo records stay findable: docs/adr/README.md lists every ADR with the exact Status and Implementation lines, and
+# Repo records stay findable: docs/adr/README.md lists every ADR (each file has a Status line, ADR-009), and
 # docs/product/README.md links every file and folder in docs/product (experiments and archive included).
 check_record_indexes() {
   local out rc
@@ -435,20 +438,10 @@ if adr.is_dir():
     for f in sorted(adr.glob('[0-9][0-9][0-9]-*.md')):
         body = f.read_text()
         m = re.search(r'^- Status: (.+)$', body, re.M)
-        status = m.group(1).strip() if m else None
-        mi = re.search(r'^- Implementation: (.+)$', body, re.M)
-        impl = mi.group(1).strip() if mi else None
-        row = next((l for l in text.splitlines() if f'({f.name})' in l), None)
-        if status is None:
+        if not m:
             errors.append(f'{f.relative_to(root)}: no "- Status:" line')
-        elif row is None:
+        if f'({f.name})' not in text:
             errors.append(f'docs/adr/README.md: no row for {f.name}')
-        elif f'| {status} |' not in row:
-            errors.append(f'docs/adr/README.md: {f.name} status differs from the file ("{status}")')
-        if impl is None:
-            errors.append(f'{f.relative_to(root)}: no "- Implementation:" line under Status')
-        elif row is not None and not row.rstrip().endswith(f'| {impl} |'):
-            errors.append(f'docs/adr/README.md: {f.name} implementation differs from the file ("{impl}")')
 prod = root / 'docs/product'; pidx = prod / 'README.md'
 if prod.is_dir():
     text = pidx.read_text() if pidx.exists() else ''
@@ -703,8 +696,6 @@ RETIRED = {
         'planning now has a milestone ledger and a separate finish condition',
     'Deferred ideas': 'side ideas go to the manifest Out of scope',
     'Last manual configuration': 'merged into the Routing line',
-    '12-stage': 'the journey has 14 stages since 0.7.0',
-    '12 journey stages': 'the journey has 14 stages since 0.7.0',
     'risk reversal only if the user confirm': 'policy confirmation belongs to positioning-offer rule 5',
     '/ship': 'renamed to /deliver in 0.9.0 (Claude Code has a native /ship)',
     '**Execution Profile:**': 'a task has one Bottleneck line since 0.9.0',
@@ -788,11 +779,30 @@ RETIRED = {
     'Several PRs': 'a task is one PR; a large one is built in parts (0.19.0)',
     'ADR index row': 'the ADR index lists only ADR and decision (0.19.0)',
     'decision | status | implementation': 'the ADR index lists only ADR and decision (0.19.0)',
+    # 0.22.0 (ADR-009): one product file, a roadmap instead of stages to finish, fewer ADRs.
+    '-stage journey': '/product shows a movable roadmap, not a journey to finish (0.22.0)',
+    '-stage map': '/product shows a movable roadmap, not a journey to finish (0.22.0)',
+    'every stage is `missing`': 'gates hold, are open, stale or skipped (0.22.0)',
+    'Demand validated': 'stage names no longer say "done" (0.22.0)',
+    'MVP scoped': 'stage names no longer say "done" (0.22.0)',
+    'Architecture decided': 'stage names no longer say "done" (0.22.0)',
+    'Delivery planned': 'stage names no longer say "done" (0.22.0)',
+    'Measurement verified': 'stage names no longer say "done" (0.22.0)',
+    'docs/product/delivery-plan.md': 'the roadmap lives in spec.md, work items in work-items.md or a tracker (0.22.0)',
+    'docs/product/journey.md': 'the navigator state lives in .agent-army/journey.md (0.22.0)',
+    'Implementation: done': 'an ADR never says what is built (0.22.0)',
+    'Implementation: not started': 'an ADR never says what is built (0.22.0)',
+    'Change log': 'the roadmap keeps no change log; git does (0.22.0)',
+    'Imported must-haves ·': 'imported must-haves live in their stories (0.22.0)',
 }
 # The migration notes that tell users about a rename or retirement may name the old wording.
 DELIVER = {skills / 'deliver/SKILL.md'}
 PHRASE_OK = {phrase: DELIVER for phrase in ('00_CORE_MANIFEST', '.agent-army/agents', '../product/advisor-contract.md',
                                             '## PR <n>')}
+PRODUCT = skills / 'product'
+PHRASE_OK['docs/product/delivery-plan.md'] = PHRASE_OK['docs/product/journey.md'] = {
+    PRODUCT / 'SKILL.md', PRODUCT / 'advisor-contract.md', PRODUCT / 'references/delivery-plan.md',
+    PRODUCT / 'references/delivery-plan/old-layout.md'}
 apm = root / '.apm'
 contracts = list(skills.rglob('*.md')) + list((apm / 'commands').glob('*.md')) + [apm / 'README.md']
 hits = []

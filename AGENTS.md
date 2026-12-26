@@ -11,7 +11,7 @@ repository's own tests, hooks and CI, plus product skills that keep decisions an
 repo is the source, distributed as an **apm package**. `apm install` deploys only skills (globally with `-g`,
 or per repo). There is no setup step, no per-repo profile and no native agent copy: skills take the repo root
 from `git rev-parse --show-toplevel` and commands from the repo's own files. The only state in a target repo is
-`.agent-army/stores.json`.
+`.agent-army/` (`stores.json` and the navigator's `journey.md`).
 ADR-003 (`docs/adr/`) records why 0.10.0 replaced the planning and per-task TDD pipeline with the lite flow
 and removed `/bootstrap`.
 
@@ -28,7 +28,7 @@ No build step, no test suite, no installer script — apm is the install mechani
     `business-case`, `validate-product`, `product-spec`, `solution-architecture`, `delivery-plan`, `go-to-market`,
     `positioning-offer`, `first-customers`, `product-metrics`, `ux-review`, `legal-review`, `launch-readiness`;
     list `PRODUCT_STAGES` in `check.sh`), a stage's own files in `product/references/<stage>/`. Stage files have
-    no frontmatter, point at the shared contract `../advisor-contract.md` (`advisor-contract:v7`) and name their
+    no frontmatter, point at the shared contract `../advisor-contract.md` (`advisor-contract:v8`) and name their
     stage. A semantic change to the contract bumps the tag. Stages follow the Prompt Architect shape: purpose,
     `<objective>`, at most 12 `<rules>` (conditional where judgment is needed), `<output_format>`, optional
     `<escalation>`, `<examples>`; `check.sh` enforces the pointer, stage, objective, rule cap and routing.
@@ -42,9 +42,9 @@ No build step, no test suite, no installer script — apm is the install mechani
 - `.apm/skills/deliver/` — `SKILL.md` (the whole lite flow and the design doc skeleton), `roles/` (the three
   review roles: `code-reviewer`, `security-auditor`, `perf-auditor`) and `scripts/removals.py` (the removal
   list for the reviewer's packet).
-- `.apm/skills/product/scripts/progress.py` — draws the `/product` journey table (last move, what moved, what
-  is missing, record) from what the model judged from the records; it reads stage names from the
-  `product/SKILL.md` map, so there is one copy.
+- `.apm/skills/product/scripts/progress.py` — draws the `/product` map (now, next, along the way, the gates before
+  each release) from what the model judged from the records; it reads stage names and which release needs which
+  gate from the `product/SKILL.md` map, so there is one copy.
 - `docs/role-standard.md` — the quality bar for a review role (source repo only, not shipped).
 
 ## Agent architecture
@@ -79,7 +79,7 @@ links, description length). There is no model-based advisor evaluation; a repeat
 use becomes a stage fix in this repo (ADR-004).
 
 **Decisions and roadmap:** Agent Army is run as a product with its own skills: ADRs in `docs/adr/` (read ADR-001 before adding or growing a skill), product records in `docs/product/`.
-Each folder has a `README.md` index (ADR status and implementation; living records, experiments with a `Status:`
+Each folder has a `README.md` index (ADRs with their decision; living records, experiments with a `Status:`
 line, `archive/` for closed notes) that `check.sh` keeps equal to the files: update it in the same change.
 
 **Markdown:** `.markdownlint-cli2.jsonc` sets the structure rules; `scripts/md-hook.sh` (pre-commit) fixes them in staged files and rejects added lines over 120 columns. Wrap by hand at a sentence or clause boundary: an automatic rewrap would split phrases `check.sh` matches on one line.

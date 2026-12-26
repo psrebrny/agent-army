@@ -1,7 +1,7 @@
 # ADR-005: A guided journey: `/product` runs a stage on the user's go, `/deliver` builds a milestone
 
 - Date: 2026-12-03
-- Status: Accepted (maintainer, 2026-12-03)
+- Status: Accepted (maintainer, 2026-12-03); decisions 1 and 3 superseded in part by ADR-009
 - Implementation: done (package 0.12.0, PR #14, merged 2026-12-03)
 - Type: process
 - Supersedes: `/product` rule 1 ("Never run another skill or start `/deliver`: you name the step, the user

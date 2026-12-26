@@ -41,37 +41,41 @@ for needle in deleted.py old_name.py dropped_by_commit dropped_in_worktree; do
 done
 (cd "$REPO" && python3 "$REMOVALS" no-such-base >/dev/null 2>&1) && bad "an unknown base succeeded" || ok "an unknown base fails"
 
-printf '\n\033[1mGATE 2 · /product journey table\033[0m\n'
-STAGES="$(awk -F'|' 'NF==7 && $2 ~ /^ *[0-9]+ *$/' "$ROOT/.apm/skills/product/SKILL.md" | wc -l | tr -d ' ')"
-ALL="$(for i in $(seq 1 "$STAGES"); do printf '%s=missing;;;waiting ' "$i"; done)"
-OUT="$(python3 "$PROGRESS" $ALL 2>&1)"; RC=$?
-[ "$RC" -eq 0 ] && ok "progress.py renders every stage of the SKILL.md map ($STAGES)" || bad "progress.py failed: $OUT"
-case "$OUT" in *"| 1–$STAGES |"*) ok "an untouched journey is one merged row" ;; *) bad "untouched journey not merged: $OUT" ;; esac
-OUT="$(python3 "$PROGRESS" --name demo --next 3 --changed 1 '1=done;05.12.2026;brief written;;docs/product/brief.md' \
-  2=done '3=missing;;;E-1 prepared, not run' '4=partial;01.12.2026;3 must stories;acceptance for S-3;docs/product/spec.md' \
-  '5=skipped;;;skipped: no need' $(for i in $(seq 6 13); do printf '%s=missing;;;waiting ' "$i"; done) \
-  '14=stale;02.12.2026;actuals read;A-4 disproved;docs/product/business-case.md' 2>&1)"; RC=$?
-[ "$RC" -eq 0 ] && ok "progress.py accepts states, dates and phrases" || bad "progress.py failed: $OUT"
-for needle in "| Last move | What moved | What is missing | Record |" "↑ 05.12.2026" "| 01.12.2026 |" "▶ 3" \
-  "E-1 prepared, not run" "| 6–13 |" "docs/product/spec.md"; do
-  case "$OUT" in *"$needle"*) ok "table shows '$needle'" ;; *) bad "table misses '$needle': $OUT" ;; esac
+printf '\n\033[1mGATE 2 · /product map\033[0m\n'
+MAP="$ROOT/.apm/skills/product/SKILL.md"
+gates(){ # gates <release>: one open gate per stage the SKILL.md map needs before that release
+  awk -F'|' -v r="$1" 'NF==7 && $2 ~ /^ *[0-9]+ *$/ {split($6,c,";"); gsub(/^ +| +$/,"",c[1]); gsub(/ /,"",$2); if (c[1]==r) printf "%s=open;waiting ", $2}' "$MAP"
+}
+NEXT='6=detail S-5;next on the roadmap;docs/product/spec.md'
+for r in "first use" "other users" selling; do
+  [ -n "$(gates "$r")" ] && OUT="$(python3 "$PROGRESS" --next "$NEXT" --before "$r" $(gates "$r") 2>&1)" \
+    && ok "progress.py draws every gate the map needs before $r" || bad "gates before $r failed: $OUT"
 done
-case "$OUT" in *%*|*"done 2 of"*|*" min"*|*" h "*) bad "table shows a count, percentage or duration" ;; *) ok "no completion count, percentage or duration" ;; esac
-python3 "$PROGRESS" '1=done;;;;' >/dev/null 2>&1 && bad "an incomplete journey succeeded" || ok "an incomplete journey fails"
-python3 "$PROGRESS" $ALL '1=missing;;;x' >/dev/null 2>&1 && bad "a repeated stage succeeded" || ok "a repeated stage fails"
-OUT="$(python3 "$PROGRESS" $ALL --task 'W-2;in progress;a user can print;ADR-003' --task 'W-5;ready;fix margin;-' 2>&1)"; RC=$?
-[ "$RC" -eq 0 ] && ok "progress.py draws a task table" || bad "task table failed: $OUT"
-for needle in "| Task | Outcome | Status | Decision |" "| W-5 | fix margin | ready | — |" "| W-2 | a user can print | in progress | ADR-003 |"; do
-  case "$OUT" in *"$needle"*) ok "tasks show '$needle'" ;; *) bad "tasks miss '$needle': $OUT" ;; esac
+OUT="$(python3 "$PROGRESS" --name demo --now '7=W-3 a user can print;in progress;docs/product/spec.md' --next "$NEXT" \
+  --next '8=check the new events;before the first read;' --along '4=changes with every slice' \
+  --before selling $(gates selling) --before "first use" '4=holds;3 must stories;docs/product/spec.md' \
+  '5=stale;A-4 disproved;docs/adr' '6=open;W-3 has no metric;' '7=skipped;built elsewhere;' 2>&1)"; RC=$?
+[ "$RC" -eq 0 ] && ok "progress.py accepts work, steps and gate states" || bad "progress.py failed: $OUT"
+for needle in "| When | What | Where it stands | Record |" "| Now | W-3 a user can print (7 Build) | in progress |" \
+  "| ▶ Next | detail S-5 (6 Delivery plan) |" "| Next | check the new events (8 Measurement) |" \
+  "| Along the way | 4 MVP scope |" "| Before first use | 4 MVP scope | holds: 3 must stories |" "stale: A-4 disproved"; do
+  case "$OUT" in *"$needle"*) ok "map shows '$needle'" ;; *) bad "map misses '$needle': $OUT" ;; esac
 done
-case "$OUT" in *"| W-5 "*"| W-2 "*) ok "tasks are grouped by status" ;; *) bad "tasks not ordered by status: $OUT" ;; esac
-python3 "$PROGRESS" $ALL --task 'W-2;doing;x;-' >/dev/null 2>&1 && bad "an unknown task status succeeded" || ok "an unknown task status fails"
-python3 "$PROGRESS" $ALL --task 'W-2;ready;x;-' --task 'W-2;ready;y;-' >/dev/null 2>&1 && bad "a repeated task succeeded" || ok "a repeated task fails"
-python3 "$PROGRESS" '1=maybe;;;x' >/dev/null 2>&1 && bad "an unknown state succeeded" || ok "an unknown state fails"
-REST="$(for i in $(seq 2 "$STAGES"); do printf '%s=missing;;;waiting ' "$i"; done)"
-python3 "$PROGRESS" '1=done;2026-12-08' $REST >/dev/null 2>&1 && bad "a date not in DD.MM.YYYY succeeded" || ok "a date not in DD.MM.YYYY fails"
-python3 "$PROGRESS" '1=done;;;something' $REST >/dev/null 2>&1 && bad "a done stage with something missing succeeded" || ok "a done stage with something missing fails"
-python3 "$PROGRESS" 1=partial $REST >/dev/null 2>&1 && bad "a partial stage without what is missing succeeded" || ok "a partial stage must say what is missing"
+case "$OUT" in *"Before first use"*"Before selling"*) ok "releases come in order" ;; *) bad "releases out of order: $OUT" ;; esac
+case "$OUT" in *%*|*" of 14"*|*" min"*) bad "map shows a count, percentage or duration" ;; *) ok "no count, percentage or duration" ;; esac
+rejects(){ # rejects <label> <args...>: progress.py must fail with its own message, not a traceback
+  local label="$1" out; shift
+  if out="$(python3 "$PROGRESS" "$@" 2>&1)"; then bad "$label succeeded"
+  else case "$out" in "progress.py: "*) ok "$label fails" ;; *) bad "$label crashed: $out" ;; esac; fi
+}
+rejects "a release without all its gates" --next "$NEXT" --before "first use" '4=open;x'
+rejects "a map without a next step" --before selling $(gates selling)
+rejects "a map without a release" --next "$NEXT"
+rejects "an unknown release" --next "$NEXT" --before someday '4=open;x'
+rejects "a repeated gate" --next "$NEXT" --before selling $(gates selling) '2=open;x'
+rejects "an unknown gate state" --next "$NEXT" --before selling $(gates selling) '4=done;x'
+rejects "a gate that holds without evidence" --next "$NEXT" --before selling $(gates selling) '4=holds'
+rejects "an unknown stage" --next '99=x' --before selling $(gates selling)
 
 printf '\n\033[1mGATE 3 · apm install\033[0m\n'
 if ! command -v apm >/dev/null 2>&1; then
@@ -160,6 +164,8 @@ mutate "a sub-file pointing at SKILL.md rules fails" "inside /product, SKILL.md 
 mutate "a stage shipped again as its own skill fails" 'registry vs .apm/skills dirs' \
   "mkdir ../validate-product && printf -- '---\nname: validate-product\ndescription: \"x\"\n---\n' > ../validate-product/SKILL.md"
 
+mutate "a shipped ADR status field for what is built fails" 'an ADR never says what is built' \
+  "printf 'Implementation: done (PR 1)\n' >> advisor-contract.md"
 mutate "a design doc skeleton without Done when fails" 'design doc sections' \
   "sed -i.bak '/^## Done when/d' ../deliver/SKILL.md && rm ../deliver/SKILL.md.bak"
 mutate "deliver without the folders rule fails" 'deliver lost a rule on layout' \

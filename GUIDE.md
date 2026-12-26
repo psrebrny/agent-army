@@ -39,7 +39,7 @@ not obvious. `/deliver` needs no setup.
 ## Command cheatsheet
 
 - `/deliver "<task>"` — build or resume agreed work up to human review.
-- `/product` — where you stand on the product journey, and the one next step.
+- `/product` — what is now, what is next, what the next release still needs, and the one next step.
 
 ## Updating
 

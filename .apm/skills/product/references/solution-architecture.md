@@ -40,11 +40,10 @@ architecture ADR the user confirms, within the business case's operating-cost ce
 7. In an existing product, read the stack from its manifests (package files, lockfiles, infrastructure
    config) and keep it; a change needs an ADR with an explicit reason and a migration slice for
    `delivery-plan`. Do not review the code's quality. When the product was built before its records
-   (`git log` shows features, no ADR records them), offer a one-time backfill inventory: from commit
-   subjects, manifests and the repo's own rules, one ADR per decision already built, each claim checked
-   in the code (contract rule 3), `Proposed` until the user confirms, then `Accepted` with
-   `Implementation: done (<commit>; checked in code <date>: <what>)`. After it, state grows only through
-   `/deliver`.
+   (`git log` shows features, no story or ADR records them), offer a one-time backfill inventory from commit
+   subjects, manifests and the repo's own rules, each claim checked in the code (contract rule 3): one ADR per
+   built decision that is hard to undo, `Proposed` until the user confirms it, and the list of built features
+   for `product-spec` to record as `delivered` stories. After it, state grows only through `/deliver`.
 8. Sum the monthly operating cost of the chosen layers (sourced figures or `A` rows) and compare it
    with the business-case ceiling; when it does not fit, say so plainly before any ADR is accepted.
 9. List non-functional must-haves (privacy, availability, data residency, cost ceiling) and open
@@ -96,8 +95,9 @@ The examples show the pattern and the format, not the subject matter.
 - Brownfield, adding payments: "We need subscriptions in our existing Rails app." → reads the Gemfile
   and existing ADRs, keeps Rails, compares a payment provider with a merchant of record (linking the
   `legal-review` VAT finding), proposes one ADR and lists "webhook retries" as an open risk for a spike.
-- Backfill: "The editor and PDF export work, but /product says stage 7 is missing." → step 1 of ~5; reads
-  `git log` and the manifests, lists the built decisions (editor, PDF export, print in one click), greps
-  each in the code and its tests, proposes one ADR per decision with `Implementation: done (<commit>;
-  checked in code <date>: …)` and writes it `Accepted` only after the user confirms each.
+- Backfill: "The editor and PDF export work, but /product does not show them as built." → step 1 of ~5; reads
+  `git log` and the manifests, greps each built feature (editor, PDF export, print in one click) in the code
+  and its tests, proposes one ADR for the decision that is hard to undo (the PDF renderer and its file schema),
+  `Accepted` only after the user confirms it, and hands the three features to `product-spec` as stories
+  `delivered (<commit>; checked in code <date>)`.
 </examples>

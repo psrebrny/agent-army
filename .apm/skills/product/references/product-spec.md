@@ -24,13 +24,16 @@ imported from the revenue model, legal and metrics.
    name the skill that decides it.
 2. The MVP goal is one or two sentences tied to `F`/`A` IDs ("prove that ≥ 30% of trial users plan a
    second week, `A-4`").
-3. If no experiment has been executed (stage 3 not done), say so and offer only a deliberately thin
+3. If no experiment has been executed (the stage 3 gate is open), say so and offer only a deliberately thin
    "learning MVP" that tests the riskiest `A`, never a full build.
 4. Stories are `S-n | as a <who>, I can <what>, so that <why> | acceptance | priority | status`.
    Acceptance is observable behavior ("the confirmation e-mail arrives within a minute"), never an
    implementation. Priority is must / should / later; keep the musts to what the goal needs. Status is
-   `draft | planned (W-n) | partial (W-n: what works; the rest) | delivered (W-n) | changed`: it follows
-   the work items (`delivery-plan` sets `planned`, `/deliver` sets `partial` and `delivered`).
+   `draft | planned (M<n>) | planned (W-n) | partial (W-n: what works; the rest) | delivered (W-n) | changed`:
+   `draft` is an idea without a place in the order, `planned (M<n>)` has a place on the roadmap and no work
+   item yet; from there it follows the work items (`delivery-plan` or `/deliver` sets `planned (W-n)`,
+   `/deliver` sets `partial` and `delivered`). A feature built before its records is
+   `delivered (<commit>; checked in code <date>)`.
 5. When a story depends on an assumption that is still open, its acceptance or an open question names
    the threshold that settles it and what happens below it.
 6. Out of scope is never empty: what the first version leaves out, and why.
@@ -57,15 +60,17 @@ imported from the revenue model, legal and metrics.
 
 1. **Check the evidence**: the brief, `validation.md`, `business-case.md`, `positioning-offer.md`,
    `ux-review.md`, `legal-review.md`, `metrics.md` (rule 3 decides the scope).
-2. **Goal** (rule 2), **stories** (rules 4–5), **UX flow** when there is a UI (rule 11), **out of scope**
+2. **Goal** (rule 2), **stories** (rules 4–5), **screens and flow** when there is a UI (rule 11), **out of scope**
    (rule 6), **imported must-haves** (rules 7 and 9), **open questions** (rule 8).
 3. **Hand-off** once the user confirms the musts: set the spec's status to `ready for delivery-plan`
    and say so. If no architecture ADR exists yet, add that `delivery-plan` needs the stack, so
    `solution-architecture` comes first; the week's step is still one concrete action.
 
 <output_format>
-`spec.md`: Status (`draft | ready for delivery-plan`) · MVP goal · Stories · UX flow (products with a UI) ·
-Out of scope · Imported must-haves · Open questions · Conversation state.
+`spec.md`, the one product file the user reads: Status (`draft | ready for delivery-plan | in delivery`) · MVP
+goal · Roadmap · Stories · Screens and flow (products with a UI) · Do not lose · Out of scope · Open matters
+(open questions and the next step; the file's `Conversation state`). `delivery-plan` writes Roadmap and Do not
+lose; never edit them here. Imported must-haves live in their stories (rule 7), without a section.
 </output_format>
 
 <examples>

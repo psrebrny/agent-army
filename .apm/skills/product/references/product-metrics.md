@@ -33,7 +33,8 @@ read the data only once it can be trusted.
 5. Flag personal data, tracking and consent needs and hand them to `legal-review`; prefer aggregate
    or first-party collection.
 6. Offer 2–3 tool options with cost and privacy trade-offs and assume no paid tool; the choice is an
-   ADR the user confirms. Heatmaps and session recordings are an option only above a stated traffic
+   ADR the user confirms, because it decides where users' data goes. What is measured stays in `metrics.md`. Heatmaps
+   and session recordings are an option only above a stated traffic
    (below it, watching five users with `ux-review` says more) and only after `legal-review` on
    consent.
 7. Instrumentation is one `fix` work item whose acceptance lists each event name and property schema
