@@ -1,6 +1,6 @@
 ---
 name: deliver
-description: Lite executor for agreed engineering work (a task, a work item or a milestone item by item) — one design doc confirmed with the user, implementation with regression tests, one fresh review, then records (work item status, ADRs, docs). After the plan check it works without stopping up to the report, except to switch to the model the design doc picks for the work; nothing is committed, pushed or merged without the user's yes. Resumable from the design doc.
+description: Lite executor for agreed engineering work (a task, a work item or a milestone item by item) — one design doc confirmed with the user, implementation with regression tests, one fresh review, then records (work item status, ADRs, docs). After the plan check it works without stopping up to the report, except to switch to the model the design doc picks for the work; nothing is committed, pushed or merged without the user's yes. Resumable from the design doc; also use it when asked to commit or merge a work item that has one.
 ---
 # /deliver — one plan check, tests, one fresh review, records
 
@@ -170,10 +170,12 @@ scored higher than that pipeline at a fraction of the cost.
     - the Conventional Commits you propose, in order (a grouping move, the work, the records that cite it),
       each with one plain sentence on what it holds;
     - before a push, PR or merge is asked for (here or later in the session), every `Proposed` ADR the change
-      implements, each with its decision in a few lines, to accept first. Then one question.
+      implements, each with its decision in a few lines; say that a yes to the merge accepts them. Then one question.
 
     A yes covers the commits listed, with this work's files only; push and PR only when the question named them.
-    The user's answer on each ADR (status, decisions it supersedes) is written before the merge.
+    The user agreed the design doc, so their yes to the merge, or their own request to merge, accepts those ADRs: set
+    each `Accepted` and the decisions it supersedes before the merge, on the same branch, without asking again. One
+    whose decision changed after the plan check and was never shown to them, or that they object to, stays `Proposed`.
     The last commit, with the records, also sets `delivered` (rule 8) and `Next: done`. Afterwards say in one line what
     was committed and where. That ends a stage: first write into the design doc what exists only in the conversation
     (decisions, the state of manual steps, open questions), then suggest `/clear` (or a new session) and
