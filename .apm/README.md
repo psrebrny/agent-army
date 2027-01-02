@@ -1,6 +1,6 @@
 # Agent Army skills catalog
 
-Agent Army 0.23.0 installs 2 skills: the `/deliver` engineering workflow and `/product`, which shows where
+Agent Army 0.23.1 installs 2 skills: the `/deliver` engineering workflow and `/product`, which shows where
 your product stands and runs its 15 stages (strategy, red team, market research, business case, validation,
 spec, architecture, delivery plan, go-to-market, positioning, first customers, metrics, UX, legal, launch
 readiness) from files inside the skill (`product/references/<stage>.md`, ADR-007). You never call a stage by
@@ -110,8 +110,9 @@ changes alerts, dashboards or settings; that is a `fix` work item.
 | `launch-readiness` | stage | launch verdict per area with evidence | `launch-readiness.md` |
 
 `code-reviewer`, `security-auditor` and `perf-auditor` are review roles that `/deliver` runs, not skills
-you call: the reviewer once per change, an auditor when the change touches what it guards (queries and
-stored data; sign-in, access and personal data) or you ask, and both in a milestone's closing review. ADR-003 (in
+you call: the reviewer once per change, an auditor when the change touches what it guards (a schema,
+growing data or a path that runs often; sign-in, access and personal data) or you ask, and in a milestone's closing
+review. ADR-003 (in
 this source repo) explains why
 0.10.0 dropped the planning and per-task TDD roles: on the one large measured task (one run per arm), one plan check,
 regression tests and one fresh review scored higher than the full pipeline at a fraction of the cost.
@@ -196,7 +197,8 @@ The navigator and all 15 stages read one shared contract before their first repl
   suggests `/clear` after a stage writes its record and when a new topic starts.
 - **Writes:** a `skip` record after you confirm it, its own state in `.agent-army/journey.md`, the records
   index `docs/product/README.md` (each file with what it is, its owner and whether it is living, stale or
-  closed), the closing review of each milestone (UX, performance, security) in `docs/product/milestone-review.md`,
+  closed), the closing review of each milestone (all of UX,
+  performance and security before a release, otherwise what the work touched) in `docs/product/milestone-review.md`,
   moves of closed notes into `docs/product/archive/` after you confirm, and in `/product stores`
   the bindings and migrated records, after you confirm. Never advisor artifacts.
 - **Example:** `/product "I want to start building next week. What now?"`

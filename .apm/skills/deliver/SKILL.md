@@ -60,7 +60,7 @@ scored higher than that pipeline at a fraction of the cost.
    tool's own names, or `session` where the tool cannot choose.
    When the change adds folders or a layer, or sets a convention for the first time (state, routing, naming),
    show that too: the folder tree, what each layer may import and the convention you propose.
-   For each new piece with its own logic (a screen, window, store, service, endpoint), find the closest existing
+   For each new piece with its own logic (a module, service, endpoint, screen, command), find the closest existing
    one and say what happens to it: reused, its shared part extracted in this change, or written differently and why.
    Name the auditors the change needs (rule 6).
    Then wait for one reply. Write what was agreed, accepted risks included, into `Decisions` as the rules now
@@ -80,11 +80,11 @@ scored higher than that pipeline at a fraction of the cost.
      design that has neither problem. When rewriting, ask the same of every old guard instead of carrying it
      over; a guard against data loss or a security hole goes only when the new design covers that case. Name
      each dropped guard in the report.
-   - **New pattern.** When the change introduces a pattern that several places will follow (how a window holds its
-     state, how a store is laid out), build one place first, with its test, set `Next: yes to the pattern`, show it
-     as `file:line` with the choices it makes, and wait for one reply before copying it to the rest. What was agreed
-     goes into `Decisions`, and a convention that outlives the task into `AGENTS.md` in the same part. Only a new
-     pattern has this pause, once.
+   - **New pattern.** When the change introduces a pattern that several places will follow (how an endpoint
+     validates input, how a screen holds its state), build one place first, with its test, set `Next: yes to the
+     pattern`, show it as `file:line` with the choices it makes, and wait for one reply before copying it to the
+     rest. What was agreed goes into `Decisions`, and a convention that outlives the task into `AGENTS.md` in the
+     same part. Only a new pattern has this pause, once.
    - **Folders.** Before adding a file, look at its folder: when it already mixes topics, or would with this
      file, group it by topic first (only paths and imports change). Stage that move and leave later edits
      unstaged, so it can become its own commit (rule 12). A grouping the plan check did not show is
@@ -92,10 +92,11 @@ scored higher than that pipeline at a fraction of the cost.
 5. **Regression tests.** For each changed behaviour, add or adjust a test that fails without the change.
    Expected values come from the task and `Decisions`, never from the implementation. Reuse an existing
    test that already catches the regression instead of adding a duplicate. Never weaken, skip or delete a
-   test to get a pass. When the change adds or alters a server query, read `references/query-tests.md` before the
-   plan check. Run the focused tests while working, then the relevant suite once at the end. `Tests`
-   holds the command and its last result only. Tick a `Done when` item only with evidence (a test, a
-   check you ran); one that needs the user (a real device, a deployment) stays open and goes in the report.
+   test to get a pass. When the change adds or alters a query to a server or database, read
+   `references/query-tests.md` before the plan check. Run the focused tests while working, then the relevant suite
+   once at the end. `Tests` holds the command and its last result only. Tick a `Done when` item only with evidence
+   (a test, a check you ran); one that needs the user (a real device, a deployment) stays open and goes in the
+   report.
 6. **One fresh review.** When the tests pass, review once. In Claude Code, when the Skill tool lists the
    built-in `code-review`, first run it on the change since `Base` (committed and uncommitted) for correctness
    bugs, at its default level (never `max` or `ultra` unless the user asks); then run the reviewer in
@@ -110,14 +111,14 @@ scored higher than that pipeline at a fraction of the cost.
      relative to this file).
 
    Never pass your own reasoning or a summary of the work. The change itself decides on the
-   auditors, which get the same packet: `roles/perf-auditor.md` when it adds or changes a query, a table, an index
-   or a loop over stored data; `roles/security-auditor.md` when it touches sign-in, permissions, access rules,
-   personal data or what leaves the app; either one when the user asks. Otherwise the code reviewer's own checks
-   are enough.
+   auditors, which get the same packet: `roles/perf-auditor.md` when it changes a schema or an index, or a query or
+   loop over data that grows or on a path that runs often; `roles/security-auditor.md` when it touches sign-in,
+   permissions, access rules, personal data or what leaves the app; either one when the user or the repository's
+   rules ask. Otherwise the code reviewer's own checks are enough.
 7. **Fix and re-verify.** Fix the clearly valid findings. Add a test for each fixed behaviour and see it fail
    without the fix: before writing the fix, or by undoing the fix in a scratch copy. Rewrite a test that passes
    either way; a finding no test can catch says why. Look for the same mistake in the sibling places (the other
-   stores, screens or endpoints) and fix it there with a test too, adding them to `Places`. Rerun the tests and
+   modules, endpoints or screens) and fix it there with a test too, adding them to `Places`. Rerun the tests and
    record every finding of each review once under `Review`, with its current outcome: `fixed` with its test,
    `rejected (why)`, `open (question)` or `deferred (where it went)`.
    The user's PR comments, unsent ones included, are findings too: propose a reply to each with its outcome, and
@@ -184,11 +185,11 @@ scored higher than that pipeline at a fraction of the cost.
       items and the records written (ADRs proposed, work item status);
     - the places worth a human look, as many as the change's complexity needs, never the whole diff. Lead with
       the change's data flow: each path a value takes through the layers this change touches, down and back up
-      (view → screen state → store → API → database and back), one step per line as `file:line` and what to
-      check there, marking the steps this change added or changed; code from before it gets one line of context
-      at most. Then the other places (a pattern later code will copy, access to private data, something hard to
-      undo), what can be skipped and what guards it (a test, a type, a lint rule). The PR description carries
-      the same;
+      (for example view → state → API → database and back, or command → service → file), one step per line as
+      `file:line` and what to check there, marking the steps this change added or changed; code from before it gets
+      one line of context at most. Then the other places (a pattern later code will copy, access to private data,
+      something hard to undo), what can be skipped and what guards it (a test, a type, a lint rule). The PR
+      description carries the same;
     - the Conventional Commits you propose, in order (a grouping move, the work, the records that cite it),
       each with one plain sentence on what it holds;
     - before a push, PR or merge is asked for (here or later in the session), every `Proposed` ADR the change

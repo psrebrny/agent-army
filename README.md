@@ -88,6 +88,11 @@ code: anything that becomes code is a work item you hand to `/deliver`.
 apm update -g psrebrny/agent-army    # or without -g for a per-repository install
 ```
 
+**0.23.1:** the rules added in 0.23.0 no longer assume a web app on Postgres. The performance auditor runs for a schema
+or index change, growing data or a path that runs often, not for every query. A milestone gets all three closing
+reviews only before a release, otherwise those its work touched. A repository that wants more says so in its
+`AGENTS.md`, and that wins. Older reviewer rules tied to React are general too.
+
 **0.23.0:** `/deliver` asks a question that waits for you, PR comments included, before any commit, push or merge, and
 never merges over it. The change decides on the auditors, named at the plan check: performance for queries and stored
 data, security for sign-in, access rules and personal data. A new code pattern is shown on one place before it is

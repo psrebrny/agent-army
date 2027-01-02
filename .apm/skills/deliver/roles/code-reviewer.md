@@ -29,11 +29,12 @@ technical debt and logical flaws.
 - **REPEATED CODE** — for each new file or class, look for its closest sibling in the repository. The same steps or
   shape written again is a finding, with the shared part and where it goes; so is a sibling that does the same thing
   under other names. Not a finding when the `Decisions` say why the two differ.
-- **DATA ACCESS** — follow each changed screen entry and action to the server: the same query sent twice, a query in a
-  loop, requests in a row that could go together, columns or rows nobody uses, a list without a limit, a filter or
-  sort without an index behind it, a write that reads more than it needs. Name the file and line and how many requests
-  the action sends. What the code cannot show (the time, the query plan, the size of real data) is `needs
-  measurement` under `Limits`, never a guess.
+- **DATA ACCESS** — when the change reads or writes stored or remote data, follow it from each changed entry point
+  (a screen, an endpoint, a command, a job) to the data: the same query sent twice, a query in a loop, requests in a
+  row that could go together, columns or rows nobody uses, a list without a limit, a filter or sort without an index
+  behind it, a write that reads more than it needs. Name the file and line and how many requests the entry point
+  sends. What the code cannot show (the time, the query plan, the size of real data) is `needs measurement` under
+  `Limits`, never a guess.
 - **PUBLIC API COMPATIBILITY** — for every changed public or plugin-facing function, class, option, event, CLI flag,
   exception type or file format, compare the base behaviour with the new one, including which exception a caller can
   catch and what a default returns. A change a consumer would notice that the `Decisions` do not name is a HIGH
@@ -53,11 +54,11 @@ technical debt and logical flaws.
 - **TESTING TROPHY** — enforce behavior-over-implementation; assess whether the chosen level reliably detects the
   material risk, using Integration/E2E for cross-boundary behavior; reject redundant tests for trivial logic. Hunt
   for excess as actively as for gaps: for each new test, name the regression only it detects. A test whose
-  regression an existing or higher-layer test already catches (a hook or client test re-asserting data, error and
-  loading paths a page test proves) is a finding with a remove-or-merge repair, weighed by its maintenance cost. A
+  regression an existing or higher-layer test already catches (a unit test re-asserting data and error
+  paths an integration test proves) is a finding with a remove-or-merge repair, weighed by its maintenance cost. A
   test that re-asserts a collaborator's own rules through its subject (URL building, parsing, validation edge cases)
   is a finding with a move-to-the-collaborator's-test-or-remove repair. Keep a lower-layer test that guards what the
-  higher layer masks, such as a hook's argument validation the page filters before calling it. Flag as findings
+  higher layer masks, such as a function's argument validation its caller filters first. Flag as findings
   tests of implementation or shape (export exists, metadata, call order, DOM node identity, cache internals, a
   mandatory refetch when a correct cached result is acceptable), states the contract cannot produce, several
   variants of one equivalence class and unrelated "not called" assertions. Do not flag a mock assertion that is the
@@ -81,9 +82,9 @@ technical debt and logical flaws.
   Severity follows user impact; a missing role/level/name assertion for a check the tests could make is a test finding.
   An accessible name or aria-label must be natural language ("Open report details");
   a bracketed visual placeholder such as `[→]` or `[icon]` is a finding.
-- **DATA-DRIVEN ROUTING** — tabs or routes chosen by an if/else or switch chain per path are a finding;
-  the repair is one data-driven list (path, label, element) matched with the router's own path matcher (in React Router,
-  a tabs array with `matchPath`), so adding a tab is one entry.
+- **DATA-DRIVEN DISPATCH** — routes, tabs, commands or handlers chosen by an if/else or switch chain that grows with
+  every case are a finding; the repair is one list or map, matched with the framework's own matcher when it has one,
+  so adding a case is one entry.
 - **DIFF HYGIENE** — flag gratuitous reformatting that buries the real change: quote-style flips (`"`↔`'`),
   re-indentation, key/import reordering, line-ending or whitespace churn on lines the task didn't functionally touch
   — especially in `*.yml`/`*.json`/`*.toml` no formatter governs. Severity LOW, but call it out

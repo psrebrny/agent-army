@@ -41,7 +41,7 @@ No build step, no test suite, no installer script — apm is the install mechani
   when a native command isn't registered, invoke the skill directly by its `.agents/skills/…/SKILL.md` path.)
 - `.apm/skills/deliver/` — `SKILL.md` (the whole lite flow and the design doc skeleton), `roles/` (the three
   review roles: `code-reviewer`, `security-auditor`, `perf-auditor`), `references/query-tests.md` (read when a
-  change touches a server query) and `scripts/removals.py` (the removal list for the reviewer's packet).
+  change touches a query) and `scripts/removals.py` (the removal list for the reviewer's packet).
 - `.apm/skills/product/milestone-review.md` — the closing review of a milestone (UX, performance, security), run by
   the navigator; it uses the auditors in `deliver/roles/`.
 - `.apm/skills/product/scripts/progress.py` — draws the `/product` map (now, next, along the way, the gates before
@@ -56,8 +56,8 @@ regression tests, records); one fresh review role checks the result:
 
 - `code-reviewer` — once per change; verdict: `APPROVED` / `CHANGES_REQUESTED` / `NEEDS_DECISION`
 - `security-auditor` — read-only, secrets + injection scan, when the change touches what it guards
-- `perf-auditor` — read-only, measure-first performance audit, when the change touches queries or
-  stored data; `/product` runs both auditors in a milestone's closing review
+- `perf-auditor` — read-only, measure-first performance audit, when the change touches a schema, growing
+  data or a path that runs often; `/product` runs both auditors in the closing review of a milestone before a release
 
 **Control layer:** the target repository's own hooks, pre-commit and CI. Agent Army installs none.
 
@@ -141,8 +141,12 @@ exist because each was broken once and reached `main` unnoticed.
    read-only unless the skill says otherwise). `SKILL.md` names each file with the condition for reading or
    running it, e.g. "run `scripts/removals.py <base>` for the review packet"; `check.sh` fails on an
    unnamed or missing file. A role contract stays one file: a subagent receives only that file's text.
-7. **Review the whole diff against the base before merge**, including removed lines (`git diff
-   <base>...HEAD`, or `python3 .apm/skills/deliver/scripts/removals.py <base>`), against rules 1–6. Report what
+7. **Shipped text stays general.** A rule must make sense for a library, a CLI, a backend and an app with a screen; one
+   that fits only some of them names its condition ("when the change has a visible UI"). A framework, database or
+   vendor appears only as an example. A note from one repository is generalised before it lands here; what is true
+   only there goes into that repository's `AGENTS.md`.
+8. **Review the whole diff against the base before merge**, including removed lines (`git diff
+   <base>...HEAD`, or `python3 .apm/skills/deliver/scripts/removals.py <base>`), against rules 1–7. Report what
    was found and fixed in the PR body.
 
 ## Hard rules

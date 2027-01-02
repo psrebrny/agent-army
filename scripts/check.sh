@@ -809,6 +809,7 @@ RETIRED = {
     # 0.23.0: the change decides on the auditors; an idea is a story, never a note elsewhere.
     'auditors on request': 'the change decides on the auditors (0.23.0)',
     'Only when the user asks or the design doc names': 'the change decides on the auditors (0.23.0)',
+    'DATA-DRIVEN ROUTING': 'shipped text stays general; DATA-DRIVEN DISPATCH (0.23.1)',
     'an idea the user wants noted': 'every product idea is a draft story in spec.md (0.23.0)',
     'An idea the user asks to': 'every product idea is a draft story in spec.md (0.23.0)',
 }

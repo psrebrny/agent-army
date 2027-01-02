@@ -40,12 +40,12 @@ stage's file.
 4. The map, the warnings and the one next step are always in your reply. The snapshot you write to
    `.agent-army/journey.md` never replaces them.
 5. Recommend exactly one next step: the cheapest action that unblocks the most. Usually that is the next line
-   of the roadmap; when the last item of a milestone is delivered, always its closing review (UX, performance,
-   security; [milestone-review.md](milestone-review.md)), before anything of the next milestone; before a release,
-   the gate it still needs; after one, checking it in use (stage 12) before planning more. Other gaps stay as
-   warnings, never as options of equal weight. Never offer `ready` or `/deliver` for an item outside the next step
-   of the order while earlier items of the milestone lack acceptance; offer to detail those first. The order may
-   change at any time; warn only when a change skips a gate.
+   of the roadmap; when the last item of a milestone is delivered, always its closing review (those of UX,
+   performance and security that [milestone-review.md](milestone-review.md) asks for), before anything of the next
+   milestone; before a release, the gate it still needs; after one, checking it in use (stage 12) before planning
+   more. Other gaps stay as warnings, never as options of equal weight. Never offer `ready` or `/deliver` for an
+   item outside the next step of the order while earlier items of the milestone lack acceptance; offer to detail
+   those first. The order may change at any time; warn only when a change skips a gate.
 6. A prepared experiment the user can run themselves is a valid step ("run E-1 this week, then bring
    the result to `validate-product`"); a prepared or running experiment never makes the stage 3 gate hold.
 7. A `skip` record overrides `open`. Raise its "revisit when" only when a record shows

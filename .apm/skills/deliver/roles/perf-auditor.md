@@ -27,10 +27,11 @@ Algorithmic complexity / nested loops · N+1 queries & chatty I/O · I/O or awai
 3. List hotspots with hypothesis; mark which need a measurement BEFORE changing.
 
 **Whole-app mode** (the packet names an app with a user interface, not one change): measure before reading the code.
-On the production build, started locally with test data, with a slow network and processor: the web vitals, the time
-until each screen has all its data, the requests each screen sends, and the memory left after many rounds of all
-screens. Use the repository's own command when it has one. Compare with the numbers of the last milestone in the
-packet, then look in the code for the cause of what is slow or got worse. Stop every process you started.
+On the production build, started locally with test data, with a slow network and processor: how fast it starts and
+responds (the web vitals in a browser, the platform's own measures elsewhere), the time until each screen has all
+its data, the requests each screen sends, and the memory left after many rounds of all screens. Use the repository's
+own command when it has one. Compare with the numbers of the last milestone in the packet, then look in the code for
+the cause of what is slow or got worse. Stop every process you started.
 
 ## Output — emit this exact skeleton (the structure IS the contract; never improvise)
 
