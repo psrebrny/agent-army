@@ -13,5 +13,5 @@ a later decision supersedes an earlier one by number. `scripts/check.sh` fails w
 | [ADR-005](005-guided-journey.md) | Guided journey: `/product` runs a stage on the user's go, `/deliver` builds a milestone |
 | [ADR-006](006-claude-code-first-tool-support.md) | Claude Code is the one supported tool; the others should work, untested |
 | [ADR-007](007-one-product-skill-with-stage-references.md) | Two skills: `product` with the stages as references, and `deliver` |
-| [ADR-008](008-deliver-without-stops-and-socrates.md) | `/deliver` asks twice: at the plan check and before commits, once per PR; it teaches nothing |
+| [ADR-008](008-deliver-without-stops-and-socrates.md) | `/deliver` asks twice, at the plan check and before commits, and once more on a new code pattern; it teaches nothing |
 | [ADR-009](009-one-product-file-and-a-roadmap-map.md) | One product file (`spec.md` with the roadmap); `/product` shows a movable roadmap; ADRs only for what is hard to undo |

@@ -13,7 +13,7 @@ the contracts that must agree with each other:
 - `/deliver`'s design doc skeleton and its rules name the same fields; it points at the advisor contract for
   records and carries no ADR template copy;
 - `/deliver` names exactly the three shipped review roles;
-- `code-reviewer` keeps clean-packet isolation and its public API and places/scope checks;
+- `code-reviewer` keeps clean-packet isolation and its public API, places/scope, repeated code and data access checks;
 - the skill registry in `check.sh` equals the skill folders and command wrappers.
 
 `smoke.sh` creates scratch Git repositories and verifies:

@@ -42,14 +42,16 @@ assumption first — and detail only the next item for `/deliver`.
 6. The roadmap outlines the whole way and its order may change at any time; only the next item is detailed. A
    later line has no `W-n`: an item gets its number only when you write its acceptance, just before it is
    built. Ask then only what changes scope or order; list the other open questions in the item for the design
-   doc. What the work found for a later story goes to `Do not lose`, under that story. An idea the user asks to
-   note is a `draft` story and one line under Someday, nice-to-haves last: never create a work item for it, set
+   doc. What the work found for a later story goes to `Do not lose`, under that story. An idea of the user is a
+   `draft` story and one line under Someday (contract rule 10), nice-to-haves last: never create a work item for it, set
    it `ready` or offer to build it before its turn.
 7. Create the detailed item in its bound store as `proposed` without asking first and give its link: the user
    reads it there. Set `ready` only after the user confirms that item; then the next step is `/deliver`, not
    more planning. Only `/deliver` sets `in progress` and `delivered`.
 8. A re-plan touches only what is not delivered: say what moved, what was added or dropped and why, and absorb
-   new `fix` items into the order. It also prunes: a delivered milestone keeps one line with its stories, and a
+   new `fix` items and open technical debt into the order, each debt item as a line with its `W-n` and the reason it
+   stands there, before the next item that touches the same code when it can. It also prunes: a delivered milestone
+   keeps one line with its stories, and a
    `Do not lose` entry goes once its story is delivered. Before removing a line, check that what is still open
    in it lives in a story, a work item, a design doc or an ADR. Keep no change log and no archive of the
    roadmap: the work item store and git are the archive; a reason an undelivered story still depends on moves
@@ -63,7 +65,7 @@ assumption first — and detail only the next item for `/deliver`.
 ## Method
 
 1. **Read inputs**: stories and the roadmap (`spec.md`), the ADRs' decisions and statuses, open technical
-   risks (`solution.md`), events (`metrics.md`), open `fix` work items from other advisors, and existing work
+   risks (`solution.md`), events (`metrics.md`), open `fix` and technical debt work items, and existing work
    items through their bound store.
 2. **Skeleton, slices, spikes** (rules 1–4), **order and milestones** (rules 5–6), **ADR coverage**
    (rule 10).

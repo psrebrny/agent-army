@@ -1,6 +1,6 @@
 # Agent Army skills catalog
 
-Agent Army 0.22.0 installs 2 skills: the `/deliver` engineering workflow and `/product`, which shows where
+Agent Army 0.23.0 installs 2 skills: the `/deliver` engineering workflow and `/product`, which shows where
 your product stands and runs its 15 stages (strategy, red team, market research, business case, validation,
 spec, architecture, delivery plan, go-to-market, positioning, first customers, metrics, UX, legal, launch
 readiness) from files inside the skill (`product/references/<stage>.md`, ADR-007). You never call a stage by
@@ -110,7 +110,9 @@ changes alerts, dashboards or settings; that is a `fix` work item.
 | `launch-readiness` | stage | launch verdict per area with evidence | `launch-readiness.md` |
 
 `code-reviewer`, `security-auditor` and `perf-auditor` are review roles that `/deliver` runs, not skills
-you call: the reviewer once per change, the auditors on request. ADR-003 (in this source repo) explains why
+you call: the reviewer once per change, an auditor when the change touches what it guards (queries and
+stored data; sign-in, access and personal data) or you ask, and both in a milestone's closing review. ADR-003 (in
+this source repo) explains why
 0.10.0 dropped the planning and per-task TDD roles: on the one large measured task (one run per arm), one plan check,
 regression tests and one fresh review scored higher than the full pipeline at a fraction of the cost.
 
@@ -121,8 +123,11 @@ the review record, and it is committed with the change. It reads only the record
 (searched by ID), copies what the work needs into the design doc and builds from that; a fresh subagent then
 updates the records before every report, which waits while the design doc says `Records: pending`.
 
-After the plan check `/deliver` stops only for a decision it is blocked on, or to switch to the model and effort
-the design doc picks for the work (`Models`, also used for the reviewer), until the report. The report says how the
+After the plan check `/deliver` stops only for a decision it is blocked on, to switch to the model and effort
+the design doc picks for the work (`Models`, also used for the reviewer), or to show the first place of a new code
+pattern before copying it, until the report. Every bug a review finds leaves a test seen failing without the fix. An
+open question of yours, PR comments included, is asked before any commit, push or merge, and nothing is merged until
+you answer it or say to merge without it. The report says how the
 app behaves after the change, walks the change's data flow layer by layer as `file:line` steps, names the other
 places worth your look, says what you can skip and lists the commits it proposes, each in one plain sentence.
 Nothing is committed, pushed or merged without your yes. A task is one branch and one PR; a large one is built in
@@ -153,7 +158,7 @@ parts, with a report after each part and its commits pushed to the same PR.
 ## Product stages in detail
 
 The navigator and all 15 stages read one shared contract before their first reply
-(`.agents/skills/product/advisor-contract.md`, tag `advisor-contract:v8`; on Claude it sits under
+(`.agents/skills/product/advisor-contract.md`, tag `advisor-contract:v9`; on Claude it sits under
 `.claude/skills/product/`), so they behave the same way where it matters:
 
 - **Small steps together.** Every turn opens with `step X of ~Y`, shows one piece and asks at most one
@@ -191,7 +196,8 @@ The navigator and all 15 stages read one shared contract before their first repl
   suggests `/clear` after a stage writes its record and when a new topic starts.
 - **Writes:** a `skip` record after you confirm it, its own state in `.agent-army/journey.md`, the records
   index `docs/product/README.md` (each file with what it is, its owner and whether it is living, stale or
-  closed), moves of closed notes into `docs/product/archive/` after you confirm, and in `/product stores`
+  closed), the closing review of each milestone (UX, performance, security) in `docs/product/milestone-review.md`,
+  moves of closed notes into `docs/product/archive/` after you confirm, and in `/product stores`
   the bindings and migrated records, after you confirm. Never advisor artifacts.
 - **Example:** `/product "I want to start building next week. What now?"`
 
@@ -293,8 +299,8 @@ The navigator and all 15 stages read one shared contract before their first repl
 - **Output:** the roadmap: a walking skeleton, then stories in build order per milestone and time-boxed spikes,
   by riskiest assumption, then value, then dependency, with the release each milestone unblocks; the selling
   release always includes the money path when the business case charges money. Only the next item gets a number
-  and its acceptance, stories, metric, dependencies and size S/M/L. An idea you ask to note is a `draft` story
-  under Someday. Never hours; never tasks inside a slice.
+  and its acceptance, stories, metric, dependencies and size S/M/L. Every product idea of yours is a `draft`
+  story under Someday; open technical debt has its place in the order. Never hours; never tasks inside a slice.
 - **Writes:** Roadmap and Do not lose in `spec.md`; the next `work_item` in its bound store (asks once where they
   live) as `proposed`, `ready` once you confirm it there. A re-plan touches only what is not delivered and
   removes what is.

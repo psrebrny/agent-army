@@ -28,7 +28,7 @@ No build step, no test suite, no installer script — apm is the install mechani
     `business-case`, `validate-product`, `product-spec`, `solution-architecture`, `delivery-plan`, `go-to-market`,
     `positioning-offer`, `first-customers`, `product-metrics`, `ux-review`, `legal-review`, `launch-readiness`;
     list `PRODUCT_STAGES` in `check.sh`), a stage's own files in `product/references/<stage>/`. Stage files have
-    no frontmatter, point at the shared contract `../advisor-contract.md` (`advisor-contract:v8`) and name their
+    no frontmatter, point at the shared contract `../advisor-contract.md` (`advisor-contract:v9`) and name their
     stage. A semantic change to the contract bumps the tag. Stages follow the Prompt Architect shape: purpose,
     `<objective>`, at most 12 `<rules>` (conditional where judgment is needed), `<output_format>`, optional
     `<escalation>`, `<examples>`; `check.sh` enforces the pointer, stage, objective, rule cap and routing.
@@ -40,8 +40,10 @@ No build step, no test suite, no installer script — apm is the install mechani
   `.claude/skills`. The skills may be installed globally or per repo. (apm's own placement varies by tool/version;
   when a native command isn't registered, invoke the skill directly by its `.agents/skills/…/SKILL.md` path.)
 - `.apm/skills/deliver/` — `SKILL.md` (the whole lite flow and the design doc skeleton), `roles/` (the three
-  review roles: `code-reviewer`, `security-auditor`, `perf-auditor`) and `scripts/removals.py` (the removal
-  list for the reviewer's packet).
+  review roles: `code-reviewer`, `security-auditor`, `perf-auditor`), `references/query-tests.md` (read when a
+  change touches a server query) and `scripts/removals.py` (the removal list for the reviewer's packet).
+- `.apm/skills/product/milestone-review.md` — the closing review of a milestone (UX, performance, security), run by
+  the navigator; it uses the auditors in `deliver/roles/`.
 - `.apm/skills/product/scripts/progress.py` — draws the `/product` map (now, next, along the way, the gates before
   each release) from what the model judged from the records; it reads stage names and which release needs which
   gate from the `product/SKILL.md` map, so there is one copy.
@@ -53,8 +55,9 @@ No build step, no test suite, no installer script — apm is the install mechani
 regression tests, records); one fresh review role checks the result:
 
 - `code-reviewer` — once per change; verdict: `APPROVED` / `CHANGES_REQUESTED` / `NEEDS_DECISION`
-- `security-auditor` — read-only, secrets + injection scan, on request
-- `perf-auditor` — read-only, measure-first performance audit, on request
+- `security-auditor` — read-only, secrets + injection scan, when the change touches what it guards
+- `perf-auditor` — read-only, measure-first performance audit, when the change touches queries or
+  stored data; `/product` runs both auditors in a milestone's closing review
 
 **Control layer:** the target repository's own hooks, pre-commit and CI. Agent Army installs none.
 

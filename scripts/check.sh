@@ -108,10 +108,10 @@ PY
       bad "reviewer missing clean-packet isolation"
     fi
     local missing="" principle
-    for principle in 'SIMPLICITY' 'SECURITY' 'REPOSITORY CONVENTIONS' 'REMOVAL CHECK' 'UI SEMANTICS'; do
+    for principle in 'SIMPLICITY' 'SECURITY' 'REPOSITORY CONVENTIONS' 'REPEATED CODE' 'DATA ACCESS' 'REMOVAL CHECK' 'UI SEMANTICS'; do
       grep -q "^- \*\*$principle\*\*" "$f" || missing="$missing [$principle]"
     done
-    [ -z "$missing" ] && ok "reviewer keeps simplicity, security, conventions, removal and UI checks" || bad "reviewer lost:$missing"
+    [ -z "$missing" ] && ok "reviewer keeps simplicity, security, conventions, repeated code, data access, removal and UI checks" || bad "reviewer lost:$missing"
     # The two checks the 2026-11 experiments showed a pipeline missing (ADR-003).
     if grep -q 'PUBLIC API COMPATIBILITY' "$f" && grep -q 'PLACES AND SCOPE' "$f" && grep -q '`Decisions`' "$f"; then
       ok "reviewer checks public API compatibility and scope against the design doc"
@@ -165,6 +165,18 @@ check_skill() {
       ok "deliver: layout at the plan check, simplest first, files by topic, data-flow report, one PR, own branch, records kept fresh, read by ID, written by a subagent, stories by ID and kept current, ADRs only for what is hard to undo"
     else
       bad "deliver lost a rule on layout, simplicity, folders, the data-flow report, one PR per task, the branch upstream, code-review, record freshness or reading, stories or ADR scope"
+    fi
+    # 0.23.0: questions, audits and tests the maintainer had to ask for by hand.
+    if grep -q 'A general yes does not answer it' "$f" \
+      && grep -q 'Never merge until it is answered' "$f" \
+      && grep -q "The user's PR comments" "$f" \
+      && grep -q 'The change itself decides on the' "$f" \
+      && grep -q '^   - \*\*New pattern\.\*\*' "$f" \
+      && grep -q 'find the closest existing' "$f" \
+      && grep -q 'see it fail' "$f"; then
+      ok "deliver: open questions before commit and merge, auditors by what the change touches, a new pattern shown once, closest existing code, tests seen failing"
+    else
+      bad "deliver lost a rule on open questions, PR comments, auditors, new patterns, repeated code or tests seen failing"
     fi
   fi
 }
@@ -794,6 +806,11 @@ RETIRED = {
     'Implementation: not started': 'an ADR never says what is built (0.22.0)',
     'Change log': 'the roadmap keeps no change log; git does (0.22.0)',
     'Imported must-haves ·': 'imported must-haves live in their stories (0.22.0)',
+    # 0.23.0: the change decides on the auditors; an idea is a story, never a note elsewhere.
+    'auditors on request': 'the change decides on the auditors (0.23.0)',
+    'Only when the user asks or the design doc names': 'the change decides on the auditors (0.23.0)',
+    'an idea the user wants noted': 'every product idea is a draft story in spec.md (0.23.0)',
+    'An idea the user asks to': 'every product idea is a draft story in spec.md (0.23.0)',
 }
 # The migration notes that tell users about a rename or retirement may name the old wording.
 DELIVER = {skills / 'deliver/SKILL.md'}

@@ -1,14 +1,14 @@
 ---
 name: deliver
-description: Lite executor for agreed engineering work (a task, a story, a work item or a milestone story by story) — one design doc confirmed with the user, implementation with regression tests, one fresh review, then records (work item status, ADRs, docs). After the plan check it works without stopping up to the report, except to switch to the model the design doc picks for the work; nothing is committed, pushed or merged without the user's yes. Resumable from the design doc; also use it when asked to commit or merge a work item that has one.
+description: Lite executor for agreed engineering work (a task, a story, a work item or a milestone story by story) — one design doc confirmed with the user, implementation with regression tests, one fresh review, then records (work item status, ADRs, docs). After the plan check it works without stopping up to the report, except to switch to the model the design doc picks for the work or to show the first place of a new code pattern; nothing is committed, pushed or merged without the user's yes. Resumable from the design doc; also use it when asked to commit or merge a work item that has one.
 ---
 # /deliver — one plan check, tests, one fresh review, records
 
 `/deliver` builds a task, a story `S-n`, a work item `W-n` or a small fix in the main session. It has two
-planned pauses: the plan check, and the report that asks for a yes to commit. Between them the user is asked
-only for a decision the work is blocked on, or to switch to the model the design doc picks for the work. It
-proves each changed behaviour with a regression test, gets one independent review and keeps the product records
-current.
+planned pauses: the plan check, and the report that asks for a yes to commit. A change that introduces a code
+pattern has one more, on its first place (rule 4). Between them the user is asked only for a decision the work is
+blocked on, or to switch to the model the design doc picks for the work. It proves each changed behaviour with a
+regression test, gets one independent review and keeps the product records current.
 ADR-003 explains why it has no planning pipeline: on the one large measured task (one run per arm) this flow
 scored higher than that pipeline at a fraction of the cost.
 
@@ -36,7 +36,7 @@ scored higher than that pipeline at a fraction of the cost.
      without a story gets its item the same way), with its own design doc and plan check; one `in progress`
      resumes from its design doc (rule 9). Its report (rule 12) carries the milestone's tally, counted
      then (`M2: 2/4 delivered`); after the yes to its commits, go straight to the next line's plan check.
-     After the milestone's last line, point to `/product` to check it in use and re-plan;
+     After the milestone's last line, point to `/product` for the milestone's closing review;
    - an existing design doc or older blueprint to resume (rule 9).
 
    Without an argument, resume the one unfinished design doc (`Next` is not `done`) or older blueprint;
@@ -60,6 +60,9 @@ scored higher than that pipeline at a fraction of the cost.
    tool's own names, or `session` where the tool cannot choose.
    When the change adds folders or a layer, or sets a convention for the first time (state, routing, naming),
    show that too: the folder tree, what each layer may import and the convention you propose.
+   For each new piece with its own logic (a screen, window, store, service, endpoint), find the closest existing
+   one and say what happens to it: reused, its shared part extracted in this change, or written differently and why.
+   Name the auditors the change needs (rule 6).
    Then wait for one reply. Write what was agreed, accepted risks included, into `Decisions` as the rules now
    in force with their reason, grouped by topic: never quote the conversation, and no speakers or dates. Only
    what the user agreed to goes there. When a decision changes, rewrite its line; git keeps the history.
@@ -70,12 +73,18 @@ scored higher than that pipeline at a fraction of the cost.
    the docs and changelog the repository's conventions require. Open a record again only when the design doc
    does not answer a question, then add the answer to it. Tick each place `[x]` in the design doc as it is
    done and keep `Next` current, so a stopped run can resume. Anything outside the agreed scope is a question
-   to the user, never a silent addition; the one exception is a grouping move (Folders, below).
+   to the user, never a silent addition; the exceptions are a grouping move (Folders, below) and the same
+   mistake in a sibling place (rule 7).
    - **Simplest first.** Before writing a piece with its own logic, name the simplest version that could work and
      what exactly breaks it, and add only what fixes that. When two problems need two guards, look for one
      design that has neither problem. When rewriting, ask the same of every old guard instead of carrying it
      over; a guard against data loss or a security hole goes only when the new design covers that case. Name
      each dropped guard in the report.
+   - **New pattern.** When the change introduces a pattern that several places will follow (how a window holds its
+     state, how a store is laid out), build one place first, with its test, set `Next: yes to the pattern`, show it
+     as `file:line` with the choices it makes, and wait for one reply before copying it to the rest. What was agreed
+     goes into `Decisions`, and a convention that outlives the task into `AGENTS.md` in the same part. Only a new
+     pattern has this pause, once.
    - **Folders.** Before adding a file, look at its folder: when it already mixes topics, or would with this
      file, group it by topic first (only paths and imports change). Stage that move and leave later edits
      unstaged, so it can become its own commit (rule 12). A grouping the plan check did not show is
@@ -83,7 +92,8 @@ scored higher than that pipeline at a fraction of the cost.
 5. **Regression tests.** For each changed behaviour, add or adjust a test that fails without the change.
    Expected values come from the task and `Decisions`, never from the implementation. Reuse an existing
    test that already catches the regression instead of adding a duplicate. Never weaken, skip or delete a
-   test to get a pass. Run the focused tests while working, then the relevant suite once at the end. `Tests`
+   test to get a pass. When the change adds or alters a server query, read `references/query-tests.md` before the
+   plan check. Run the focused tests while working, then the relevant suite once at the end. `Tests`
    holds the command and its last result only. Tick a `Done when` item only with evidence (a test, a
    check you ran); one that needs the user (a real device, a deployment) stays open and goes in the report.
 6. **One fresh review.** When the tests pass, review once. In Claude Code, when the Skill tool lists the
@@ -99,11 +109,20 @@ scored higher than that pipeline at a fraction of the cost.
    - the removal list `scripts/removals.py` prints for that base (`python3 scripts/removals.py <base>`,
      relative to this file).
 
-   Never pass your own reasoning or a summary of the work. Only when the user asks or the design doc names
-   that risk, give the same packet to `roles/security-auditor.md` or `roles/perf-auditor.md`.
-7. **Fix and re-verify.** Fix the clearly valid findings, add a test for each fixed behaviour, rerun the
-   tests and record every finding of each review once under `Review`, with its current outcome: `fixed`,
-   `rejected (why)` or `open (question)`. A finding that contradicts a recorded decision is reported, not applied; on
+   Never pass your own reasoning or a summary of the work. The change itself decides on the
+   auditors, which get the same packet: `roles/perf-auditor.md` when it adds or changes a query, a table, an index
+   or a loop over stored data; `roles/security-auditor.md` when it touches sign-in, permissions, access rules,
+   personal data or what leaves the app; either one when the user asks. Otherwise the code reviewer's own checks
+   are enough.
+7. **Fix and re-verify.** Fix the clearly valid findings. Add a test for each fixed behaviour and see it fail
+   without the fix: before writing the fix, or by undoing the fix in a scratch copy. Rewrite a test that passes
+   either way; a finding no test can catch says why. Look for the same mistake in the sibling places (the other
+   stores, screens or endpoints) and fix it there with a test too, adding them to `Places`. Rerun the tests and
+   record every finding of each review once under `Review`, with its current outcome: `fixed` with its test,
+   `rejected (why)`, `open (question)` or `deferred (where it went)`.
+   The user's PR comments, unsent ones included, are findings too: propose a reply to each with its outcome, and
+   post it with the push the user agreed to (an unsent one is answered in the report). Leave the thread of an
+   `open` one unresolved. A finding that contradicts a recorded decision is reported, not applied; on
    `NEEDS_DECISION`, ask the user. Review again only after a fix that changed the design; a third round is not allowed.
 8. **Records**, always, before every report. Where subagents exist, a general-purpose subagent in a fresh
    context (in Claude Code on `sonnet`) does this step: its prompt is this rule, the design doc's path, the
@@ -160,8 +179,9 @@ scored higher than that pipeline at a fraction of the cost.
     language, short enough to read in one go; never report or set `Next: yes to commit` while `Records` is
     `pending`:
     - how the app behaves after the change: what the user will see and do differently, and what stays as it was;
-    - what changed, the test command and result, the review findings and what happened to each, the open
-      `Done when` items and the records written (ADRs proposed, work item status);
+    - what changed, the test command and result, the review findings and what happened to each (for a fixed one,
+      the test that guards it, seen failing without the fix), the replies to PR comments, the open `Done when`
+      items and the records written (ADRs proposed, work item status);
     - the places worth a human look, as many as the change's complexity needs, never the whole diff. Lead with
       the change's data flow: each path a value takes through the layers this change touches, down and back up
       (view → screen state → store → API → database and back), one step per line as `file:line` and what to
@@ -174,12 +194,19 @@ scored higher than that pipeline at a fraction of the cost.
     - before a push, PR or merge is asked for (here or later in the session), every `Proposed` ADR the change
       implements, each with its decision in a few lines; say that a yes to the merge accepts them. Then one question.
 
+    Before every commit, push or merge, also when the user asks for it in plain words, read `Next`, the `open`
+    findings and the unresolved PR threads. If one waits for the user's decision, ask it first, as the only question:
+    whose comment it is, the options, your recommendation. A general yes does not answer it. The user may put it off
+    for a commit or push; then `Next` keeps the question and the PR description opens with `Do not merge: <question>`.
+    Never merge until it is answered or the user says to merge without it; then record it as `deferred`.
+
     A yes covers the commits listed, with this work's files only; push and PR only when the question named them.
     The user agreed the design doc, so their yes to the merge, or their own request to merge, accepts those ADRs: set
     each `Accepted` and the decisions it supersedes before the merge, on the same branch, without asking again. One
     whose decision changed after the plan check and was never shown to them, or that they object to, stays `Proposed`.
-    The last commit, with the records, also sets `delivered` (rule 8) and `Next: done`. Afterwards say in one line what
-    was committed and where. That ends a stage: first write into the design doc what exists only in the conversation
+    The last commit, with the records, also sets `delivered` (rule 8) and `Next: done`, unless `Next` keeps a question.
+    Afterwards say in one line what was committed and where. That ends a stage: first write into the design doc
+    what exists only in the conversation
     (decisions, the state of manual steps, open questions), then suggest `/clear` (or a new session) and
     `/deliver <slug>` to go on, and picking the model again when the next stage differs in kind. Never suggest it
     mid-stage. A repository rule on commits or branches wins.
@@ -217,7 +244,7 @@ scored higher than that pipeline at a fraction of the cost.
 - <command> → <last result>
 
 ## Review
-- <finding> → fixed | rejected (why) | open (question)
+- <finding> → fixed (test: <name>, seen failing without the fix) | rejected (why) | open (question) | deferred (where)
 ```
 
 Keep it short: the design doc is the plan, the state and the review record in one file. It is committed

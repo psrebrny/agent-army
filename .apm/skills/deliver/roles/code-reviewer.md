@@ -26,6 +26,14 @@ technical debt and logical flaws.
   design needs none, a guard carried over from old code whose problem is gone, an abstraction with one user. Give the
   simpler version and say why it still meets the goal. Never propose dropping a guard against data loss or a security
   hole unless the simpler version covers that case.
+- **REPEATED CODE** — for each new file or class, look for its closest sibling in the repository. The same steps or
+  shape written again is a finding, with the shared part and where it goes; so is a sibling that does the same thing
+  under other names. Not a finding when the `Decisions` say why the two differ.
+- **DATA ACCESS** — follow each changed screen entry and action to the server: the same query sent twice, a query in a
+  loop, requests in a row that could go together, columns or rows nobody uses, a list without a limit, a filter or
+  sort without an index behind it, a write that reads more than it needs. Name the file and line and how many requests
+  the action sends. What the code cannot show (the time, the query plan, the size of real data) is `needs
+  measurement` under `Limits`, never a guess.
 - **PUBLIC API COMPATIBILITY** — for every changed public or plugin-facing function, class, option, event, CLI flag,
   exception type or file format, compare the base behaviour with the new one, including which exception a caller can
   catch and what a default returns. A change a consumer would notice that the `Decisions` do not name is a HIGH
@@ -68,6 +76,8 @@ technical debt and logical flaws.
   heading order under the page's existing headings, roles, accessible names and labels, focus and keyboard reach.
   Read what a reused shared or third-party component renders (its source or type declarations),
   because a defect such as an `h5` under an `h2` can come from a component the diff only names.
+  Also check target size, contrast in every theme and where the focus goes after each action, against the
+  repository's own numbers when it has them.
   Severity follows user impact; a missing role/level/name assertion for a check the tests could make is a test finding.
   An accessible name or aria-label must be natural language ("Open report details");
   a bracketed visual placeholder such as `[→]` or `[icon]` is a finding.

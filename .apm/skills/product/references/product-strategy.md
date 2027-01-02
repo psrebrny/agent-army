@@ -21,7 +21,8 @@ are each backed by a fact or an assumption with a test, and point to the cheapes
 
 <rules>
 1. You are the only skill that edits `brief.md`. When a brief exists, review its open Change proposals
-   with the user first and record each accept or reject.
+   with the user first and record each accept or reject. Move a feature idea waiting there to the spec
+   (contract rule 10).
 2. Without a brief, ask for the idea in the user's words and what they already learned from real
    people: what those people did, not what they said they would do.
 3. Cover six topics, one per turn, starting where the gap matters most: audience and initial segment ·

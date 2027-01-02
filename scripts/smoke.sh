@@ -90,7 +90,8 @@ else
     [ -n "$GOT" ] && [ "$GOT" = "$WANT" ] && ok "installs exactly the $(printf '%s\n' "$WANT" | wc -l | tr -d ' ') package skills" \
       || bad "installed skills differ: $(diff <(printf '%s\n' "$WANT") <(printf '%s\n' "$GOT") | tr '\n' ' ')"
     for f in deliver/roles/code-reviewer.md deliver/roles/security-auditor.md deliver/roles/perf-auditor.md \
-             deliver/scripts/removals.py product/advisor-contract.md product/scripts/progress.py; do
+             deliver/references/query-tests.md deliver/scripts/removals.py product/advisor-contract.md \
+             product/milestone-review.md product/scripts/progress.py; do
       [ -f "$SKILLS/$f" ] && ok "installs $f" || bad "install misses $f"
     done
     # ADR-007: the stages ship inside product/references/, with their own files.
@@ -170,6 +171,8 @@ mutate "a design doc skeleton without Done when fails" 'design doc sections' \
   "sed -i.bak '/^## Done when/d' ../deliver/SKILL.md && rm ../deliver/SKILL.md.bak"
 mutate "deliver without the folders rule fails" 'deliver lost a rule on layout' \
   "sed -i.bak '/^   - \*\*Folders\.\*\*/d' ../deliver/SKILL.md && rm ../deliver/SKILL.md.bak"
+mutate "deliver allowed to merge over an open question fails" 'deliver lost a rule on open questions' \
+  "sed -i.bak 's/Never merge until it is answered/Merge when asked/' ../deliver/SKILL.md && rm ../deliver/SKILL.md.bak"
 mutate "deliver allowed to commit without a yes fails" 'commit approval)' \
   "sed -i.bak 's/Nothing is committed, pushed/Nothing is pushed/' ../deliver/SKILL.md && rm ../deliver/SKILL.md.bak"
 

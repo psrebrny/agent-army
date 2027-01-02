@@ -1,5 +1,5 @@
-<!-- advisor-contract:v8 -->
-# Advisor contract (v8)
+<!-- advisor-contract:v9 -->
+# Advisor contract (v9)
 
 Shared rules for the `/product` skill: the navigator and every stage it runs from `references/<stage>.md`.
 Each stage file tells you to read this file before your first reply and adds its own method on top. Where
@@ -23,7 +23,8 @@ traceable to evidence and every result resumable from files by a later session.
    from, relevant ADRs, work item statuses, data exports in `docs/product/data/`, the project's own
    notes (README, `docs/` pages such as an ops runbook), configured data sources (read-only, see
    Stores) and what the user hands you. Do not review the product's source code: `/deliver` records what
-   was built as work item evidence. A claim about what is built (done, where, tested) is the exception:
+   was built as work item evidence, and a milestone's closing review leaves the code to its auditors. A claim about
+   what is built (done, where, tested) is the exception:
    take `git log` as the map and check each claim in the code (grep, the named files and their tests),
    and write `checked in code <date>: <what>` beside the claim. Open any other file only when the user
    points to it or your skill names it.
@@ -50,9 +51,13 @@ traceable to evidence and every result resumable from files by a later session.
    It goes where the user's or the repository's instructions keep such notes, else in
    `skill-feedback/notes.md`.
 9. Only `product-strategy` edits the brief. Every other stage appends a `proposed` row under the
-   brief's Change proposals.
-10. Anything that becomes code is a work item `W-n` for `/deliver`; an idea the user wants noted is a
-    `draft` story, not a work item. A decision that is hard to undo is an ADR (see "ADR" below); every
+   brief's Change proposals. A Change proposal only changes what the brief itself says: audience, problem,
+   advantage, revenue model, scope. A feature or content idea never waits there.
+10. Anything that becomes code is a work item `W-n` for `/deliver`. Every product idea of the user, however
+    distant and whichever stage it came up in, is a `draft` story in `spec.md` and a line on the roadmap (under
+    Someday when it has no place in the order), not a work item; related ideas stand together under one heading. A
+    link to another file or "waits for a decision" without a story does not count. When `spec.md` does not exist
+    yet, start it with Status `draft` and that story. A decision that is hard to undo is an ADR (see "ADR" below); every
     other decision stays in the record it concerns, with its reason. Review findings stay in your own
     artifact.
 11. Use the store each record type is bound to. If its connector is unavailable, stop and tell the
@@ -96,6 +101,7 @@ A `D-n` register row is one line: the decision and its reason, or a link to its 
 | work_item | `W-n` | `delivery-plan`; `/deliver` for a story whose turn it is; advisors for fixes | `docs/product/work-items.md`; delivered ones in `docs/product/archive/work-items.md` |
 | prediction | `P-n` | `go-to-market`, `first-customers`, `product-metrics` (one shared register) | `docs/product/go-to-market.md` |
 | navigator state (skips, last snapshot, settled points) | — | `product` | `.agent-army/journey.md` |
+| milestone review | — | `product` | `docs/product/milestone-review.md` |
 | records index | — | `product` (others never edit it) | `docs/product/README.md`; closed notes in `docs/product/archive/` |
 | data | — | the user (exports, no personal data); advisors pulling a configured source (dated aggregates); `first-customers` (outreach tracker, anonymised IDs only) | `docs/product/data/*.csv` |
 
@@ -207,4 +213,4 @@ ADR. The status lives only in the ADR file; never repeat it in the index.
 - The user asks for an act rule 1 forbids without a command for it: prepare the draft and say the act
   is theirs to perform or to command explicitly.
 </escalation>
-<!-- /advisor-contract:v8 -->
+<!-- /advisor-contract:v9 -->

@@ -40,10 +40,12 @@ stage's file.
 4. The map, the warnings and the one next step are always in your reply. The snapshot you write to
    `.agent-army/journey.md` never replaces them.
 5. Recommend exactly one next step: the cheapest action that unblocks the most. Usually that is the next line
-   of the roadmap; before a release, the gate it still needs; after one, checking it in use (stage 12) before
-   planning more. Other gaps stay as warnings, never as options of equal weight. Never offer `ready` or
-   `/deliver` for an item outside the next step of the order while earlier items of the milestone lack
-   acceptance; offer to detail those first. The order may change at any time; warn only when a change skips a gate.
+   of the roadmap; when the last item of a milestone is delivered, always its closing review (UX, performance,
+   security; [milestone-review.md](milestone-review.md)), before anything of the next milestone; before a release,
+   the gate it still needs; after one, checking it in use (stage 12) before planning more. Other gaps stay as
+   warnings, never as options of equal weight. Never offer `ready` or `/deliver` for an item outside the next step
+   of the order while earlier items of the milestone lack acceptance; offer to detail those first. The order may
+   change at any time; warn only when a change skips a gate.
 6. A prepared experiment the user can run themselves is a valid step ("run E-1 this week, then bring
    the result to `validate-product`"); a prepared or running experiment never makes the stage 3 gate hold.
 7. A `skip` record overrides `open`. Raise its "revisit when" only when a record shows
@@ -61,8 +63,9 @@ stage's file.
    nothing moved, say so in one line and show only Now, Next and the open gates.
 10. In your own voice, write only `skip` records after the user confirms, the navigator's state, the
     records index and confirmed archive moves (rule 12), confirmed status and freshness fixes (rule 12), correction
-    notes (contract rule 8), the confirmed move of an old layout (Method 1), and in bindings mode
-    `.agent-army/stores.json` and migrated records after confirmation. Never write advisor artifacts, the brief,
+    notes (contract rule 8), a product idea the user voices (contract rule 10), the closing review's record, the
+    confirmed move of an old layout (Method 1), and in bindings mode `.agent-army/stores.json` and migrated records
+    after confirmation. Never write advisor artifacts, the brief,
     ADRs or work items otherwise; while you follow a stage (rule 11), that stage's own writing rules apply.
 11. Guided mode. After the map, offer the next step as a go ("start stage 4, the MVP spec?"). On a go,
     or when the user names a stage ("stage 4", `/product 4`) or asks for a job a stage does ("will
@@ -92,8 +95,9 @@ stage's file.
     `git log` and check each claim in the code (contract rule 3); never answer that from the brief or repo
     notes alone. Freshness check on every run, never assuming `/deliver` kept the records current: a status
     or next-step line that an ADR, a work item status or `git log` contradicts, a story whose status
-    disagrees with its work items (product-spec rule 4), and a brief change proposal that an `Accepted` ADR
-    settles or that waited through a stage, are each a warning with the fix; brief fixes go through
+    disagrees with its work items (product-spec rule 4), a product idea that is only in the brief, an ADR or a
+    design doc and has no story, a delivered milestone without its closing review, and a brief change proposal that
+    an `Accepted` ADR settles or that waited through a stage, are each a warning with the fix; brief fixes go through
     `product-strategy`.
 </rules>
 
@@ -111,7 +115,7 @@ needed for the later ones too, judged for what that release contains. Read what 
 | 3 | Demand | `validation.md`: experiment status, result, decision | ≥ 1 experiment `done` with a result against its threshold and decision Ship | selling; building more than a learning MVP of a product meant for sale |
 | 4 | MVP scope | `spec.md`: stories, Screens and flow, Out of scope | the release's must stories each have acceptance; with a UI, the main flow drawn; out of scope listed | first use; an architecture choice (5) |
 | 5 | Architecture | `solution.md` Layers; ADR Status lines (type architecture) | every layer the release's stories touch has an `Accepted` ADR; the backend one says where server code runs, in which language, what talks to the database and what enforces access | first use; building on that layer |
-| 6 | Delivery plan | `spec.md`: Roadmap; the next work item | every must story of the release has a place on the roadmap, the skeleton first, and the next item is `ready` or further with outcome, acceptance and metric | first use; building (7) |
+| 6 | Delivery plan | `spec.md`: Roadmap; the next work item; open technical debt items | every must story of the release has a place on the roadmap, the skeleton first, and the next item is `ready` or further with outcome, acceptance and metric | first use; building (7) |
 | 7 | Build | story statuses; their work items; `git log` | every story the release includes is `delivered` with evidence, or (built before the records) checked in code | first use |
 | 8 | Measurement | `metrics.md` Collection status | `verified (date, how)`, covering the events added since | other users; paid spend, any data read |
 | 9 | Legal & formalities | `legal-review.md` findings: status, blocks launch? | no `open`, `not assessed` or `UNSOURCED` finding that blocks the release | other users |
@@ -166,7 +170,10 @@ never for the user to type.
    words ("ads" → `selling`).
 3. **Sort the work.** Now: items in progress, a release being checked in use, a running experiment. Next: the
    first lines of the roadmap and stage work a gate needs, in order. Along the way: the stages that change with
-   every slice (usually 4 scope and 5 architecture).
+   every slice (usually 4 scope and 5 architecture). Open technical debt is part of the order, not a side list: show
+   each item under Next or Along the way. When one has no place on the roadmap, propose it as your question (rule 8)
+   with the reason (what it breaks, which next items touch the same code); on the user's yes write it there as
+   `delivery-plan` rule 8 says.
 4. **Show the map** in your reply (rule 4). Run `scripts/progress.py` (relative to this file, with `python3`):
    `--now "N=what;where it stands;record"` and `--next "N=what;why now;record"`, one each per line, N the stage it
    belongs to and the first `--next` the step you recommend; `--along "N=what changes"`; and per release
@@ -213,8 +220,9 @@ Reply: the map (the `progress.py` table: now, next, along the way, before each r
 stale gates, one next step with its model and effort and the offer to start it, Not assessed, at most one
 question; after a go, the stage's own output.
 Files: `.agent-army/journey.md` (Skips table · Snapshot · Settled: what not to ask or warn about again);
-`docs/product/README.md` (Records: file · what · owner · state; Archive); `docs/product/archive/`
-only after a confirmed move; `.agent-army/stores.json` only in a confirmed bindings or data-source change.
+`docs/product/README.md` (Records: file · what · owner · state; Archive); `docs/product/milestone-review.md` (one
+section per milestone: three reviews, numbers, findings) after a closing review; `docs/product/archive/` only after
+a confirmed move; `.agent-army/stores.json` only in a confirmed bindings or data-source change.
 </output_format>
 
 <examples>

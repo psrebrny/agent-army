@@ -70,7 +70,8 @@ imported from the revenue model, legal and metrics.
 `spec.md`, the one product file the user reads: Status (`draft | ready for delivery-plan | in delivery`) · MVP
 goal · Roadmap · Stories · Screens and flow (products with a UI) · Do not lose · Out of scope · Open matters
 (open questions and the next step; the file's `Conversation state`). `delivery-plan` writes Roadmap and Do not
-lose; never edit them here. Imported must-haves live in their stories (rule 7), without a section.
+lose; here you add only an idea's line under Someday (contract rule 10). Imported must-haves live in their stories
+(rule 7), without a section.
 </output_format>
 
 <examples>

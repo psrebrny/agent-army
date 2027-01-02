@@ -22,7 +22,9 @@
 ## Decision
 
 1. `/deliver` has two planned pauses: the plan check, and the report that asks for a yes to commit, once per PR.
-   After that yes a milestone goes straight to the next item's plan check.
+   After that yes a milestone goes straight to the next item's plan check. A change that introduces a code pattern
+   several places will follow has one more pause, on its first place: a code layout can only be judged by seeing code
+   (0.23.0).
 2. Nothing is committed, pushed, opened as a PR or merged without the user's yes. The report lists the proposed
    commits, each with one plain sentence on what it holds.
 3. The design doc covers the whole task before the plan check, says when it is done, and holds the decisions in

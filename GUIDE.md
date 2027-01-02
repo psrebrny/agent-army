@@ -30,8 +30,8 @@ For a per-repository install, also declare `targets: [claude]` (or your tool) in
    look (as many as the change needs), what you can skip and the commits it proposes. Nothing is committed, pushed or merged
    without your yes.
 
-Plain `/deliver` resumes the one unfinished design doc. Ask for `security-auditor` or `perf-auditor` when a
-change needs that pass.
+Plain `/deliver` resumes the one unfinished design doc. The plan check names `security-auditor` or
+`perf-auditor` when the change touches what they guard; ask for either at any time.
 
 Test commands, hooks, pre-commit and CI are the repository's own; write them down in `AGENTS.md` if they are
 not obvious. `/deliver` needs no setup.

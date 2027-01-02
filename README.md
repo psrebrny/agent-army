@@ -88,6 +88,15 @@ code: anything that becomes code is a work item you hand to `/deliver`.
 apm update -g psrebrny/agent-army    # or without -g for a per-repository install
 ```
 
+**0.23.0:** `/deliver` asks a question that waits for you, PR comments included, before any commit, push or merge, and
+never merges over it. The change decides on the auditors, named at the plan check: performance for queries and stored
+data, security for sign-in, access rules and personal data. A new code pattern is shown on one place before it is
+copied. Every bug a review finds leaves a test seen failing without the fix, also in the sibling places. Server
+queries get tests for the number of requests and the query plan; the reviewer also checks repeated code, data access,
+target size, contrast and focus. `/product` closes a milestone only after a UX, performance and security review
+(`docs/product/milestone-review.md`), gives open technical debt a place in the order, and keeps every product idea as
+a `draft` story in `spec.md`, never in the brief (advisor contract v9).
+
 **0.22.0:** `/product` shows a movable roadmap (now, next, along the way, the gates before each release) instead of
 stages to finish, and names the model and effort for the next step (ADR-009). `spec.md` is the one product file: it
 holds the roadmap, whose later lines are stories without `W-n` numbers; a work item is created, as `proposed`, only
